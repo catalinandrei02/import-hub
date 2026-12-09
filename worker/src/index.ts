@@ -108,6 +108,14 @@ async function tr(q: URLSearchParams, env: Env) {
   return text ? { text, lang } : { error: "unavailable" };
 }
 
+// Today's ECB rates (CAD and USD → EUR). The client sends the date in Romania as ?d=, so the 1-day cache turns over at 00:00.
+async function rates() {
+  const get = async (b: string) => (await (await fetch(`https://api.frankfurter.dev/v1/latest?base=${b}&symbols=EUR`)).json() as any).rates.EUR as number;
+  const [cadEur, usdEur] = await Promise.all([get("CAD"), get("USD")]);
+  if (!(cadEur > 0 && usdEur > 0)) return { error: "unavailable" };
+  return { cadEur: Math.round(cadEur * 10000) / 10000, usdEur: Math.round(usdEur * 10000) / 10000 };
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url), origin = req.headers.get("origin") || "";
@@ -124,10 +132,11 @@ export default {
       else if (url.pathname === "/car") body = await car(url.searchParams);
       else if (url.pathname === "/models") body = await models(url.searchParams, env);
       else if (url.pathname === "/tr") body = await tr(url.searchParams, env);
+      else if (url.pathname === "/rates") body = await rates();
       else body = { error: "not found" };
     } catch { body = { error: "unavailable" }; }
     const status = body.error ? (body.error === "unavailable" ? 502 : 400) : 200;
-    const res = new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? `public, max-age=${url.pathname === "/tr" || url.pathname === "/models" ? 604800 : 900}` : "no-store", ...cors } });
+    const res = new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? `public, max-age=${url.pathname === "/tr" || url.pathname === "/models" ? 604800 : url.pathname === "/rates" ? 86400 : 900}` : "no-store", ...cors } });
     if (status === 200) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   },

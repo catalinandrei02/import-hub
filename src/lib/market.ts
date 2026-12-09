@@ -49,6 +49,13 @@ export function getModels(make: string): Promise<string[]> {
   if (!make) return Promise.resolve([]);
   return (modelCache[make] ||= api(`/models?make=${encodeURIComponent(slug(make))}`).then(r => r.models as string[]).catch(() => { delete modelCache[make]; return []; }));
 }
+/** Today's exchange rates (ECB, via our Worker); the date in Romania is the cache key, so they change every night at 00:00. */
+let ratesP: Promise<{ cadEur: number; usdEur: number } | null> | null = null;
+export function getRates() {
+  if (MOCK) return Promise.resolve(null);
+  const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
+  return ratesP ??= api(`/rates?d=${d}`).then((r: any) => (r?.cadEur > 0 && r?.usdEur > 0 ? { cadEur: r.cadEur, usdEur: r.usdEur } : null)).catch(() => null);
+}
 export const getCar = (u: string): Promise<MarketCar> => api(`/car?u=${encodeURIComponent(u)}`);
 /** The seller's description translated into the page language (Workers AI). */
 export const translateDesc = (u: string, lang: string): Promise<{ text: string }> => api(`/tr?u=${encodeURIComponent(u)}&lang=${lang}&v=4`);

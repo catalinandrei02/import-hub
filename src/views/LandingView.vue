@@ -12,6 +12,7 @@ import heroCar from "../assets/hero-car.jpg";
 import heroCarSm from "../assets/hero-car-sm.jpg";
 import { useRoute, useRouter } from "vue-router";
 import { ALL_MAKES, TOP_MAKES } from "../lib/makes";
+import { getRates } from "../lib/market";
 import { MARKET } from "../i18n/market";
 import { getModels } from "../lib/market";
 
@@ -24,10 +25,12 @@ watch(() => route.query.s, async s => { if (typeof s === "string" && s) { await 
 
 // Calculator: the hub's formula, up to the car cleared in NL (no RO transport, no RAR), plus our fee.
 const price = ref("30000"), dealer = ref(true);
+const rates = ref({ ...DEF_COSTS }); // today's CAD/USD → EUR, falls back to the defaults
+getRates().then(r => { if (r) rates.value = { ...DEF_COSTS, ...r }; });
 const eur = (n: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" : lang.value === "fr" ? "fr-FR" : "ro-RO", { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(n);
 const calc = computed(() => {
   const p = Number(String(price.value).replace(/[^\d.]/g, "")) || 0;
-  const r = landed(p, dealer.value, DEF_COSTS);
+  const r = landed(p, dealer.value, rates.value);
   const vals = [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, ROAD_CLUJ_EUR, r.rar, FEE_EUR];
   return { vals, total: r.total - r.road + ROAD_CLUJ_EUR + FEE_EUR };
 });
@@ -118,7 +121,7 @@ function find() {
           <tr v-for="(r, i) in L.rows" :key="r" v-show="i !== 1 || dealer"><td>{{ r }}</td><td class="n">{{ eur(calc.vals[i]) }}</td></tr>
           <tr class="tot"><td>{{ L.total }}</td><td class="n">{{ eur(calc.total) }}</td></tr>
         </tbody></table>
-        <p class="note">{{ L.calcNote }}</p>
+        <p class="note">{{ L.calcNote.replace("{rate}", rates.cadEur.toFixed(3).replace(".", lang === "en" ? "." : ",")) }}</p>
       </div>
     </div></section>
 

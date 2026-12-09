@@ -8,7 +8,7 @@ import { MARKET, tw } from "../i18n/market";
 import { FEE_EUR, LANDING, ROAD_CLUJ_EUR } from "../i18n/landing";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
-import { getCar, marketReady, translateDesc, type MarketCar } from "../lib/market";
+import { getCar, marketReady, translateDesc, type MarketCar, getRates } from "../lib/market";
 import { cad, fmt } from "../lib/format";
 import { submitLead } from "../data/store";
 import PublicHead from "../components/PublicHead.vue";
@@ -26,10 +26,12 @@ const car = ref<MarketCar | null>(null), error = ref(false), loading = ref(true)
   loading.value = false;
 })();
 
+const rates = ref({ ...DEF_COSTS }); // today's CAD/USD → EUR, falls back to the defaults
+getRates().then(r => { if (r) rates.value = { ...DEF_COSTS, ...r }; });
 const eur = (v: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" : lang.value === "fr" ? "fr-FR" : "ro-RO", { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(v);
 const cost = computed(() => {
   if (!car.value?.p) return null;
-  const r = landed(car.value.p, dealer.value, DEF_COSTS);
+  const r = landed(car.value.p, dealer.value, rates.value);
   return { vals: [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, ROAD_CLUJ_EUR, r.rar, FEE_EUR], total: r.total - r.road + ROAD_CLUJ_EUR + FEE_EUR };
 });
 const specRows = computed(() => {
@@ -111,7 +113,7 @@ async function send() {
 
         <section v-if="cost" class="mc-sec mc-cost"><h2>{{ M.costH }}</h2><p class="note">{{ M.costLead }}</p>
           <label class="se-ck"><input v-model="dealer" type="checkbox"> {{ M.gst }}</label>
-          <p class="note">{{ LANDING[lang].gstInfo }}</p>
+          <p class="note">{{ LANDING[lang].gstInfo }} {{ LANDING[lang].calcNote.replace("{rate}", rates.cadEur.toFixed(3).replace(".", lang === "en" ? "." : ",")) }}</p>
           <dl class="mc-costs"><div v-for="(v, i) in cost.vals" :key="i" :class="{ zero: !v }"><dt>{{ M.cost[i] }}</dt><dd>{{ eur(v) }}</dd></div>
             <div class="tot"><dt>{{ M.total }}</dt><dd>{{ eur(cost.total) }}</dd></div></dl></section>
 

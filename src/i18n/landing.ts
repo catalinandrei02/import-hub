@@ -17,7 +17,7 @@ type L = {
 };
 const ro: L = {
   cars: "Mașini de vânzare",
-  gstInfo: "GST este taxa federală pe vânzări din Canada, 5 % din preț. O adaugă dealerii la factură. Dacă mașina se cumpără pe o firmă, nu plătești GST-ul de 5 %. Unii dealeri o scot la mașinile exportate, dacă primesc dovada exportului; întrebăm noi de fiecare dată. Contează și mai departe: vama din Olanda calculează taxa vamală și TVA-ul pe prețul plătit, cu tot cu GST.",
+  gstInfo: "GST e taxa de 5 % din Canada, adăugată de dealer. Nu se plătește dacă mașina se cumpără pe o firmă.",
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
   cta: "Contact", login: "Intră", hubOpen: "Deschide hub-ul",
   h1: "Mașina ta din Québec",
@@ -45,7 +45,7 @@ const ro: L = {
   price: "Prețul din anunț (CAD)", seller: "Cumpărător", dealer: "Persoană fizică (cu GST)", priv: "Firmă (fără GST)",
   rows: ["Mașina", "GST 5 % (dealer)", "Transport maritim (orientativ)", "Asigurare maritimă 1,5 %", "Taxă vamală 10 % (orientativ)", "TVA 21 %", "Vamă și port (NL)", "Transport Olanda → Cluj (orientativ)", "RAR (omologare)", "Taxa Québec Auto (TVA inclus)"],
   total: "Total estimat, în Cluj",
-  calcNote: "Estimare cu cursul de 0,64 €/CAD. Taxa noastră de 1.500 € acoperă doar verificarea și intermedierea; celelalte rânduri sunt costuri separate, plătite la costul real. Transportul (maritim și Olanda → Cluj) și vama sunt orientative; asigurarea maritimă e 1,5 % din prețul mașinii. Oferta finală are cursul și prețurile zilei.",
+  calcNote: "Curs de azi: {rate} €/CAD. Transportul și vama sunt orientative.",
   priceH: "Un singur preț",
   packs: [["Import complet", "1.500 €", "Pe mașină, TVA inclus. Verificare, inspecție, negociere, acte și export. Transportul și vama, prin parteneri."], ["Doar inspecție", "150 €", "Tester, test drive și raport cu poze. Se scade din 1.500 € dacă mergi mai departe."], ["La reprezentanță", "Extra", "Opțional, la oricare din cele două: inspecție în 200 de puncte la reprezentanța mărcii. Plătești cât cere ea."]],
   priceNote: "Containerul, taxele de import, transportul și RAR-ul se plătesc separat, la cost. Le vezi în calculator.",
@@ -70,7 +70,7 @@ const ro: L = {
 };
 const en: L = {
   cars: "Cars for sale",
-  gstInfo: "GST is Canada's federal sales tax, 5 % of the price. Dealers add it to the invoice. If the car is bought by a company, you don't pay the 5 % GST. Some dealers drop it for exported cars when they get proof of export; we ask every time. It matters further on too: Dutch customs work out duty and VAT on the price paid, GST included.",
+  gstInfo: "GST is Canada's 5 % tax, added by the dealer. It isn't paid if the car is bought by a company.",
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
   cta: "Contact", login: "Sign in", hubOpen: "Open the hub",
   h1: "Your car from Québec",
@@ -98,7 +98,7 @@ const en: L = {
   price: "Listed price (CAD)", seller: "Buyer", dealer: "Individual (with GST)", priv: "Company (no GST)",
   rows: ["The car", "GST 5 % (dealer)", "Ocean freight (indicative)", "Marine insurance 1.5 %", "Customs duty 10 % (indicative)", "VAT 21 %", "Customs and port (NL)", "Transport Netherlands → Cluj (indicative)", "RAR (registration approval)", "Québec Auto fee (VAT incl.)"],
   total: "Estimated total, in Cluj",
-  calcNote: "Estimate at 0.64 €/CAD. Our 1,500 € fee covers only checking and brokering; the other lines are separate costs, paid at cost. Transport (sea and Netherlands → Cluj) and customs are indicative; marine insurance is 1.5 % of the car price. The final offer uses the day's rates and prices.",
+  calcNote: "Today's rate: {rate} €/CAD. Transport and customs are estimates.",
   priceH: "One price",
   packs: [["Full import", "1,500 €", "Per car, VAT included. Checks, inspection, negotiation, papers and export. Transport and customs through partners."], ["Inspection only", "150 €", "Tester, test drive and photo report. Deducted from the 1,500 € if you go ahead."], ["At the dealership", "Extra", "Optional, with either one: a 200-point inspection at the brand's dealership. You pay what it charges."]],
   priceNote: "Container, import taxes, transport and RAR are paid separately, at cost. See them in the calculator.",
@@ -123,7 +123,7 @@ const en: L = {
 };
 const fr: L = {
   cars: "Véhicules à vendre",
-  gstInfo: "La TPS est la taxe fédérale sur les ventes au Canada, 5 % du prix. Les concessionnaires l'ajoutent à la facture. Si le véhicule est acheté par une entreprise, vous ne payez pas la TPS de 5 %. Certains concessionnaires la retirent pour un véhicule exporté s'ils reçoivent la preuve d'exportation; nous le demandons à chaque fois. Elle compte aussi plus loin: la douane néerlandaise calcule les droits et la TVA sur le prix payé, TPS comprise.",
+  gstInfo: "La TPS est la taxe de 5 % du Canada, ajoutée par le concessionnaire. Elle n'est pas payée si le véhicule est acheté par une entreprise.",
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
   cta: "Contact", login: "Se connecter", hubOpen: "Ouvrir le hub",
   h1: "Votre auto du Québec",
@@ -151,7 +151,7 @@ const fr: L = {
   price: "Prix de l'annonce ($ CA)", seller: "Acheteur", dealer: "Particulier (avec TPS)", priv: "Entreprise (sans TPS)",
   rows: ["Le véhicule", "TPS 5 % (concessionnaire)", "Fret maritime (indicatif)", "Assurance maritime 1,5 %", "Droits de douane 10 % (indicatif)", "TVA 21 %", "Douane et port (NL)", "Transport Pays-Bas → Cluj (indicatif)", "RAR (homologation)", "Frais Québec Auto (TVA incl.)"],
   total: "Total estimé, à Cluj",
-  calcNote: "Estimation à 0,64 €/$ CA. Nos frais de 1 500 € couvrent seulement la vérification et le courtage ; les autres lignes sont des coûts séparés, payés au prix coûtant. Le transport (maritime et Pays-Bas → Cluj) et la douane sont indicatifs ; l'assurance maritime est de 1,5 % du prix. L'offre finale utilise les taux du jour.",
+  calcNote: "Taux du jour : {rate} €/$ CA. Transport et douane sont indicatifs.",
   priceH: "Un seul prix",
   packs: [["Importation complète", "1 500 €", "Par véhicule, TVA incluse. Vérifications, inspection, négociation, documents et exportation. Transport et douane par nos partenaires."], ["Inspection seule", "150 €", "Outil de diagnostic, essai routier et rapport photo. Déduit des 1 500 € si vous continuez."], ["Chez le concessionnaire", "Extra", "En option, avec l'une ou l'autre : inspection en 200 points chez le concessionnaire de la marque. Vous payez son prix."]],
   priceNote: "Conteneur, taxes d'importation, transport et RAR se paient à part, au coût. Voir le calculateur.",
