@@ -88,8 +88,6 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
           <label><span class="sr-only">{{ L.sPrice }}</span><input id="lp-price" v-model="priceMax" inputmode="numeric" maxlength="7" :placeholder="L.phPriceMax"></label>
           <button class="cta" type="submit" data-act="lp-find">{{ L.sGo }}</button>
         </form>
-        <p class="lp-findnote">📍 {{ L.sArea }} · {{ L.sAreaNote }} · <button class="link" type="button" @click="go('calculator')">{{ L.ctaCalc }}</button></p>
-        <ul class="lp-proof"><li v-for="p in L.proof" :key="p">{{ p }}</li></ul>
       </div>
     </section>
 
