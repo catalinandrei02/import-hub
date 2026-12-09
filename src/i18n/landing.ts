@@ -47,7 +47,7 @@ const ro: L = {
   total: "Total estimat, în Cluj",
   calcNote: "Estimare cu cursul de 0,64 €/CAD. Taxa noastră de 1.500 € acoperă doar verificarea și intermedierea; celelalte rânduri sunt costuri separate, plătite la costul real. Transportul (maritim și Olanda → Cluj) și vama sunt orientative; asigurarea maritimă e 1,5 % din prețul mașinii. Oferta finală are cursul și prețurile zilei.",
   priceH: "Un singur preț",
-  packs: [["Import complet", "1.500 €", "Pe mașină, TVA inclus. Verificare, inspecție, negociere, acte și export. Transportul și vama, prin parteneri."], ["Doar inspecție", "150 €", "Tester, test drive și raport cu poze. Se scade din 1.500 € dacă mergi mai departe."], ["La reprezentanță", "Extra", "Inspecție în 200 de puncte, la cerere. Plătești cât cere reprezentanța."]],
+  packs: [["Import complet", "1.500 €", "Pe mașină, TVA inclus. Verificare, inspecție, negociere, acte și export. Transportul și vama, prin parteneri."], ["Doar inspecție", "150 €", "Tester, test drive și raport cu poze. Se scade din 1.500 € dacă mergi mai departe."], ["La reprezentanță", "Extra", "Opțional, la oricare din cele două: inspecție în 200 de puncte la reprezentanța mărcii. Plătești cât cere ea."]],
   priceNote: "Containerul, taxele de import, transportul și RAR-ul se plătesc separat, la cost. Le vezi în calculator.",
   faqH: "Întrebări",
   faq: [
@@ -100,7 +100,7 @@ const en: L = {
   total: "Estimated total, in Cluj",
   calcNote: "Estimate at 0.64 €/CAD. Our 1,500 € fee covers only checking and brokering; the other lines are separate costs, paid at cost. Transport (sea and Netherlands → Cluj) and customs are indicative; marine insurance is 1.5 % of the car price. The final offer uses the day's rates and prices.",
   priceH: "One price",
-  packs: [["Full import", "1,500 €", "Per car, VAT included. Checks, inspection, negotiation, papers and export. Transport and customs through partners."], ["Inspection only", "150 €", "Tester, test drive and photo report. Deducted from the 1,500 € if you go ahead."], ["At the dealership", "Extra", "200-point inspection, on request. You pay what the dealership charges."]],
+  packs: [["Full import", "1,500 €", "Per car, VAT included. Checks, inspection, negotiation, papers and export. Transport and customs through partners."], ["Inspection only", "150 €", "Tester, test drive and photo report. Deducted from the 1,500 € if you go ahead."], ["At the dealership", "Extra", "Optional, with either one: a 200-point inspection at the brand's dealership. You pay what it charges."]],
   priceNote: "Container, import taxes, transport and RAR are paid separately, at cost. See them in the calculator.",
   faqH: "Questions",
   faq: [
@@ -153,7 +153,7 @@ const fr: L = {
   total: "Total estimé, à Cluj",
   calcNote: "Estimation à 0,64 €/$ CA. Nos frais de 1 500 € couvrent seulement la vérification et le courtage ; les autres lignes sont des coûts séparés, payés au prix coûtant. Le transport (maritime et Pays-Bas → Cluj) et la douane sont indicatifs ; l'assurance maritime est de 1,5 % du prix. L'offre finale utilise les taux du jour.",
   priceH: "Un seul prix",
-  packs: [["Importation complète", "1 500 €", "Par véhicule, TVA incluse. Vérifications, inspection, négociation, documents et exportation. Transport et douane par nos partenaires."], ["Inspection seule", "150 €", "Outil de diagnostic, essai routier et rapport photo. Déduit des 1 500 € si vous continuez."], ["Chez le concessionnaire", "Extra", "Inspection en 200 points, sur demande. Vous payez le prix du concessionnaire."]],
+  packs: [["Importation complète", "1 500 €", "Par véhicule, TVA incluse. Vérifications, inspection, négociation, documents et exportation. Transport et douane par nos partenaires."], ["Inspection seule", "150 €", "Outil de diagnostic, essai routier et rapport photo. Déduit des 1 500 € si vous continuez."], ["Chez le concessionnaire", "Extra", "En option, avec l'une ou l'autre : inspection en 200 points chez le concessionnaire de la marque. Vous payez son prix."]],
   priceNote: "Conteneur, taxes d'importation, transport et RAR se paient à part, au coût. Voir le calculateur.",
   faqH: "Questions",
   faq: [
