@@ -912,14 +912,21 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .themebtn:hover { color: var(--ink); border-color: var(--line-2) } .themebtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
 :root[data-theme="day"] {
   color-scheme: light;
-  --bg: #f1f4f9; --card: #fafbfd; --surface: #e8edf5; --surface-2: #dde4ef; --soft: #e8edf5; --soft-hover: #dbe3ef;
-  --line: #d2dae7; --line-2: #b1bed2; --ink: #0e1a2e; --ink-2: #46566f; --ink-3: #66758d;
-  --panel: #e8edf5; --on-panel: #0e1a2e; --on-panel-2: #46566f; --panel-line: #d2dae7;
-  --hero: #f1f4f9; --on-hero: #0e1a2e; --on-hero-2: #46566f; --hero-field: #fafbfd; --hero-field-ink: #0e1a2e;
-  --cta: #2a66e8; --on-cta: #fafbfd; --cta-hover: #1f55c8; --accent: #2a66e8; --focus: #2a66e8; --red: #c8283b;
-  --art: #c6d1e2; --art-2: #a4b3ca; --switch-on: #2a66e8; --switch-off: #b1bed2; --thumb: #fafbfd; --deep-line: #d2dae7;
-  --on-deep: #0e1a2e; --on-deep-2: #46566f; --shadow: rgba(14, 26, 46, .12); --scrim: rgba(14, 26, 46, .45);
+  --bg: #f3f5f9; --surface: #fcfdfe; --surface-2: #eef2f7; --card: #f7f9fc; --soft: #eef2f7; --soft-hover: #e3e9f2;
+  --line: #dde3ec; --line-2: #b9c4d4; --ink: #0b1626; --ink-2: #3d4b61; --ink-3: #5f6d84;
+  --panel: #eef2f7; --on-panel: #0b1626; --on-panel-2: #3d4b61; --panel-line: #dde3ec;
+  --hero: #f3f5f9; --on-hero: #0b1626; --on-hero-2: #3d4b61; --hero-field: #fcfdfe; --hero-field-ink: #0b1626;
+  --cta: #2a66e8; --on-cta: #fcfdfe; --cta-hover: #1f55c8; --accent: #2a66e8; --focus: #2a66e8; --red: #c8283b;
+  --art: #c6d1e2; --art-2: #a4b3ca; --switch-on: #2a66e8; --switch-off: #b9c4d4; --thumb: #fcfdfe; --deep-line: #dde3ec;
+  --on-deep: #0b1626; --on-deep-2: #3d4b61; --shadow: rgba(11, 22, 38, .12); --scrim: rgba(11, 22, 38, .45);
+  --day-card: 0 1px 2px rgba(11, 22, 38, .05), 0 6px 20px rgba(11, 22, 38, .05);
 }
+/* Day: cards are near-white sheets with a hairline and a soft shadow on a light grey page; alternate bands a shade darker. */
+[data-theme="day"] .lp-alt { background: #e9eef5 }
+[data-theme="day"] :is(.lp-why article, .lp-how li, .lp-packs article:not(.featured), .lp-sent, .glass, .car, .se-card, .mk-side, .mc-sec, .mc-info, .lp-faq) { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--day-card) }
+[data-theme="day"] :is(.lp-why, .lp-how, .lp-packs) { gap: 14px }
+[data-theme="day"] .lp-faq { padding-inline: 18px; margin-bottom: 8px }
+[data-theme="day"] .topbar { background: rgba(252, 253, 254, .92); border-bottom: 1px solid var(--line) }
 :root[data-theme="night"] { color-scheme: dark }
 [data-theme="day"] .lp-head { background: rgba(241, 244, 249, .9) }
 [data-theme="day"] .lp-head .brand, [data-theme="day"] .gate .brand { color: var(--ink) }
