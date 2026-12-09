@@ -140,7 +140,7 @@ function find() {
     </div></section>
 
     <section id="colaborari" class="lp-band"><div class="lp-in">
-      <h2>{{ L.partH }}</h2><p>{{ L.partLead }}</p>
+      <h2>{{ L.partH }}</h2>
       <div class="lp-partners"><a v-for="p in L.part" :key="p[0]" :href="p[2]" target="_blank" rel="noopener"><span class="lp-logo"><img :src="LOGOS[p[0]]" :alt="p[0]" loading="lazy"></span><strong class="sr-only">{{ p[0] }}</strong><span>{{ p[1] }}</span></a></div>
     </div></section>
     <section id="oferta" class="lp-band lp-alt"><div class="lp-in lp-form-wrap">
