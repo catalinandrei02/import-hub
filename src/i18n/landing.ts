@@ -17,7 +17,7 @@ type L = {
 };
 const ro: L = {
   cars: "Mașini de vânzare",
-  gstInfo: "GST este taxa federală pe vânzări din Canada, 5 % din preț. O adaugă dealerii la factură; vânzătorii particulari nu o percep. Unii dealeri o scot la mașinile exportate, dacă primesc dovada exportului; întrebăm noi de fiecare dată. Contează și mai departe: vama din Olanda calculează taxa vamală și TVA-ul pe prețul plătit, cu tot cu GST.",
+  gstInfo: "GST este taxa federală pe vânzări din Canada, 5 % din preț. O adaugă dealerii la factură; vânzătorii particulari nu o percep. Dacă mașina se cumpără pe o firmă, nu plătești GST-ul de 5 %. Unii dealeri o scot la mașinile exportate, dacă primesc dovada exportului; întrebăm noi de fiecare dată. Contează și mai departe: vama din Olanda calculează taxa vamală și TVA-ul pe prețul plătit, cu tot cu GST.",
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
   cta: "Cere o ofertă", login: "Intră", hubOpen: "Deschide hub-ul",
   h1: "Mașina ta din Québec",
@@ -70,7 +70,7 @@ const ro: L = {
 };
 const en: L = {
   cars: "Cars for sale",
-  gstInfo: "GST is Canada's federal sales tax, 5 % of the price. Dealers add it to the invoice; private sellers don't charge it. Some dealers drop it for exported cars when they get proof of export; we ask every time. It matters further on too: Dutch customs work out duty and VAT on the price paid, GST included.",
+  gstInfo: "GST is Canada's federal sales tax, 5 % of the price. Dealers add it to the invoice; private sellers don't charge it. If the car is bought by a company, you don't pay the 5 % GST. Some dealers drop it for exported cars when they get proof of export; we ask every time. It matters further on too: Dutch customs work out duty and VAT on the price paid, GST included.",
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
   cta: "Ask for an offer", login: "Sign in", hubOpen: "Open the hub",
   h1: "Your car from Québec",
@@ -123,7 +123,7 @@ const en: L = {
 };
 const fr: L = {
   cars: "Véhicules à vendre",
-  gstInfo: "La TPS est la taxe fédérale sur les ventes au Canada, 5 % du prix. Les concessionnaires l'ajoutent à la facture; les vendeurs particuliers ne la facturent pas. Certains concessionnaires la retirent pour un véhicule exporté s'ils reçoivent la preuve d'exportation; nous le demandons à chaque fois. Elle compte aussi plus loin: la douane néerlandaise calcule les droits et la TVA sur le prix payé, TPS comprise.",
+  gstInfo: "La TPS est la taxe fédérale sur les ventes au Canada, 5 % du prix. Les concessionnaires l'ajoutent à la facture; les vendeurs particuliers ne la facturent pas. Si le véhicule est acheté par une entreprise, vous ne payez pas la TPS de 5 %. Certains concessionnaires la retirent pour un véhicule exporté s'ils reçoivent la preuve d'exportation; nous le demandons à chaque fois. Elle compte aussi plus loin: la douane néerlandaise calcule les droits et la TVA sur le prix payé, TPS comprise.",
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
   cta: "Demander une offre", login: "Se connecter", hubOpen: "Ouvrir le hub",
   h1: "Votre auto du Québec",
