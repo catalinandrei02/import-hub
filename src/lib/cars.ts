@@ -7,7 +7,8 @@ export function carTrim(c: Car): string {
   const d = decodeVin(c.vin);
   return c.trim || (d.err || d.trim === "?" ? "" : d.trim);
 }
-export const carLabel = (c: Car) => carName(c) + (carTrim(c) ? " " + carTrim(c) : "") + (c.seller ? " · " + c.seller : "");
+// Client files: the client first, then their car.
+export const carLabel = (c: Car) => [c.client, carName(c) + (carTrim(c) ? " " + carTrim(c) : "")].filter(Boolean).join(" · ");
 export const history = (c: Car) => (Array.isArray(c.priceHistory) ? c.priceHistory : []).filter(h => h && typeof h.price === "number");
 export function priceDelta(c: Car): number {
   const h = history(c);

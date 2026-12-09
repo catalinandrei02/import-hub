@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { canWrite, state } from "../data/store";
 import NoCar from "../components/NoCar.vue";
 import { carLabel } from "../lib/cars";
@@ -12,12 +12,10 @@ import HeroSection from "../components/HeroSection.vue";
 import StatusBanner from "../components/StatusBanner.vue";
 import CarPicker from "../components/CarPicker.vue";
 import ProgressRing from "../components/ProgressRing.vue";
-import SellerSwitch from "../components/SellerSwitch.vue";
 
 const car = computed(() => state.cars.find(c => c._id === ui.selCar) || null);
-// The car's seller type picks the list (dealer or private); with no car, a switch previews either.
-const preview = ref<Seller>("dealer");
-const seller = computed<Seller>(() => (car.value ? sellerOf(car.value) : preview.value));
+// Dealers only (Dec 2026): one list for every client.
+const seller = computed<Seller>(() => sellerOf(car.value));
 const steps = computed(() => stepsFor(lang.value, seller.value));
 const done = computed(() => steps.value.filter(s => car.value?.steps?.[s.key]).length);
 const phases = computed(() => {
@@ -31,14 +29,13 @@ const next = computed(() => { const s = steps.value.find(x => !car.value?.steps?
 
 <template>
   <HeroSection small :title="t.proc.h" :lead="t.proc.lead">
-    <template #proof><span v-if="car"><b>{{ done }}</b> {{ fill(t.proc.of, { n: steps.length }) }} · {{ carLabel(car) }}</span><span v-else>{{ t.proc.pickHint }}</span></template>
+    <template #proof><span v-if="car"><b>{{ done }}</b> {{ fill(t.proc.of, { n: steps.length }) }} · {{ carLabel(car) }}</span><span v-else>{{ t.hub.pick }}</span></template>
   </HeroSection>
   <div class="content">
     <div class="main">
       <StatusBanner />
-      <NoCar v-if="!car" :hint="t.proc.pickHint" />
+      <NoCar v-if="!car" :hint="t.hub.pick" />
       <section class="glass pad" style="display:grid;gap:24px">
-        <SellerSwitch v-model="preview" :car="car" />
         <div v-for="p in phases" :key="p.name" class="group">
           <h2 class="label">{{ p.name }}</h2>
           <ol class="tl">
@@ -65,7 +62,7 @@ const next = computed(() => { const s = steps.value.find(x => !car.value?.steps?
       <section class="glass pad" style="display:grid;gap:12px">
         <template v-if="car"><h3 class="label">{{ t.cars.progress }}</h3>
           <div class="ringrow"><ProgressRing :n="done" :total="steps.length" /><div><p class="big">{{ done }} {{ fill(t.proc.of, { n: steps.length }) }}</p><p class="note">{{ next }}</p></div></div></template>
-        <p v-else class="note">{{ t.proc.pickHint }}</p>
+        <p v-else class="note">{{ t.hub.pick }}</p>
       </section>
     </aside>
   </div>

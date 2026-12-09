@@ -6,6 +6,7 @@ import type { Lang } from "./content";
 // v3 strings (website shell, sign-in, hero). Every key exists in all three languages.
 const V3 = {
   ro: {
+    hub: {"clients":"Clienți","add":"Adaugă client","pick":"Alege un client","newReq":"Cereri noi de pe site","home": "Acasă", "messages": "Mesaje", "settings": "Setări", "hi": "Bună, {n}", "hiAnon": "Bună", "stages": "Mașini pe etape", "newMsgs": "Mesaje noi", "noMsgs": "Niciun mesaj nou.", "allMsgs": "Toate mesajele", "todo": "De făcut", "noTodo": "Nimic de făcut acum.", "next": "Urmează", "allDone": "Toți pașii sunt bifați", "msgsH": "Mesaje de pe site", "msgsNone": "Încă niciun mesaj.", "toCar": "Fă mașină din mesaj", "client": "Client", "clientName": "Nume client", "clientPhone": "Telefon client", "noClient": "Fără client", "ratesH": "Tarife", "ratesAuto": "Cursul se ia automat în fiecare zi (BCE): {cad} €/CAD, {usd} €/USD.", "teamH": "Echipa", "all": "Toate", "saveHub": "Salvează în hub", "savedHub": "E deja în hub", "stepsH": "Pași", "docsH": "Documente", "of": "{d} din {n}"},
     brand: { line1: "pentru mașini", line2: "din Québec în România" },
     langL: "Limba",
     equip: {
@@ -115,6 +116,7 @@ const V3 = {
     foot: { line: "Costuri orientative. Verifică întotdeauna oferta reală și cursul zilei.", data: "Datele familiei", sources: "Surse oficiale" },
   },
   en: {
+    hub: {"clients":"Clients","add":"Add client","pick":"Pick a client","newReq":"New requests from the site","home": "Home", "messages": "Messages", "settings": "Settings", "hi": "Hi, {n}", "hiAnon": "Hi", "stages": "Cars by stage", "newMsgs": "New messages", "noMsgs": "No new messages.", "allMsgs": "All messages", "todo": "To do", "noTodo": "Nothing to do right now.", "next": "Next", "allDone": "All steps ticked", "msgsH": "Messages from the site", "msgsNone": "No messages yet.", "toCar": "Make a car from it", "client": "Client", "clientName": "Client name", "clientPhone": "Client phone", "noClient": "No client", "ratesH": "Rates", "ratesAuto": "The exchange rate is updated automatically every day (ECB): {cad} €/CAD, {usd} €/USD.", "teamH": "Team", "all": "All", "saveHub": "Save to hub", "savedHub": "Already in the hub", "stepsH": "Steps", "docsH": "Documents", "of": "{d} of {n}"},
     brand: { line1: "for cars", line2: "from Québec to Romania" },
     langL: "Language",
     equip: {
@@ -224,6 +226,7 @@ const V3 = {
     foot: { line: "Costs are estimates. Always check the real quote and today's rate.", data: "Family data", sources: "Official sources" },
   },
   fr: {
+    hub: {"clients":"Clients","add":"Ajouter un client","pick":"Choisir un client","newReq":"Nouvelles demandes du site","home": "Accueil", "messages": "Messages", "settings": "Réglages", "hi": "Bonjour, {n}", "hiAnon": "Bonjour", "stages": "Véhicules par étape", "newMsgs": "Nouveaux messages", "noMsgs": "Aucun nouveau message.", "allMsgs": "Tous les messages", "todo": "À faire", "noTodo": "Rien à faire pour l'instant.", "next": "Ensuite", "allDone": "Toutes les étapes sont cochées", "msgsH": "Messages du site", "msgsNone": "Aucun message pour l'instant.", "toCar": "Créer un véhicule", "client": "Client", "clientName": "Nom du client", "clientPhone": "Téléphone du client", "noClient": "Sans client", "ratesH": "Tarifs", "ratesAuto": "Le taux est mis à jour automatiquement chaque jour (BCE) : {cad} €/$ CA, {usd} €/$ US.", "teamH": "Équipe", "all": "Tous", "saveHub": "Enregistrer dans le hub", "savedHub": "Déjà dans le hub", "stepsH": "Étapes", "docsH": "Documents", "of": "{d} sur {n}"},
     brand: { line1: "pour les véhicules", line2: "du Québec vers la Roumanie" },
     langL: "Langue",
     equip: {

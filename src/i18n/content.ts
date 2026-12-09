@@ -592,7 +592,8 @@ const STEP_TEXT: Record<Lang, Record<number, Record<Seller, string>>> = {
     8: { dealer: "Le concessionnaire apporte le véhicule chez GO Transport (180 Graveline, Saint-Laurent). C'est la condition de la vente sans taxes.", private: "Le vendeur apporte le véhicule chez GO Transport (180 Graveline, Saint-Laurent) ou Viamar le ramasse (~185 USD à Montréal). Appelez 24 h avant." },
   },
 };
-export const sellerOf = (c?: { sellerType?: string } | null): Seller => (c?.sellerType === "private" ? "private" : "dealer");
+// Dealers only since Dec 2026 (owner's decision): every client file uses the dealer steps and documents.
+export const sellerOf = (_c?: { sellerType?: string } | null): Seller => "dealer";
 
 export interface StepView { i: number; key: string; phase: string; title: string; desc: string; who: string; docs: string }
 /** The steps for one kind of seller, in phase order (new steps slot into their phase), with the right wording. */

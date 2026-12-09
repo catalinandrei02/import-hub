@@ -37,6 +37,8 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
     match /cars/{id} { allow read, write: if isMember(); }
+    // Client files (Dec 2026): the client, their car, steps and documents. Members only.
+    match /clients/{id} { allow read, write: if isMember(); }
     // PDFs (Carfax reports): a small description plus the file in pieces of base64 text under 1 MB each.
     match /files/{fileId} {
       allow read, delete: if isMember();

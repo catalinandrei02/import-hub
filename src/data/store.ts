@@ -5,10 +5,17 @@ import type { AccessRequest, Car, Contact, Member, PriceRun, Scan, SearchSetting
 import { DEF_COSTS, DEF_SEARCH, type Costs } from "../lib/constants";
 import { numCosts } from "../lib/costs";
 import { firebaseConfig } from "../firebase.config";
+import { getRates } from "../lib/market";
+
+// Exchange rates come every day from the ECB (our Worker); the rest of config/costs is set in Settings.
+let liveRates: { cadEur: number; usdEur: number } | null = null;
+getRates().then(r => { if (r) { liveRates = r; Object.assign(state.costs, r); } });
 
 export type AuthState = "none" | "loading" | "signedOut" | "denied" | "ok";
 export type DataState = "idle" | "loading" | "ok" | "stale" | "off";
 
+/** Client files (Dec 2026 rebuild: one document per client, with their car, steps and documents). Old `cars` docs are no longer read. */
+export const COL = "clients";
 export const state = reactive({
   auth: "loading" as AuthState,
   user: null as { uid: string; name: string; photo: string | null } | null,
@@ -53,7 +60,7 @@ function subscribe(b: Backend) {
   state.data = "loading";
   staleTimer = setTimeout(() => { if (state.data === "loading") state.data = "stale"; }, 10_000);
   unsubs.push(
-    b.watchCollection("cars", (docs, cache) => {
+    b.watchCollection(COL, (docs, cache) => {
       state.cars = docs.map(d => ({ _id: d.id, ...d.data }) as Car);
       if (!cache) { state.carsLoaded = true; ready(); } else if (docs.length) state.carsLoaded = true;
     }, onErr),
@@ -61,7 +68,7 @@ function subscribe(b: Backend) {
       state.contacts = docs.map(d => ({ _id: d.id, ...d.data }) as Contact);
       if (!cache || docs.length) state.contactsLoaded = true;
     }, onErr),
-    b.watchDoc("config/costs", d => { state.costs = numCosts(d); state.costsAt = (d?.updatedAt as string) || ""; }, onErr),
+    b.watchDoc("config/costs", d => { state.costs = { ...numCosts(d), ...(liveRates || {}) }; state.costsAt = (d?.updatedAt as string) || ""; }, onErr),
     b.watchDoc("config/search", d => { state.search = { ...DEF_SEARCH, ...(d || {}) } as SearchSettings; }, onErr),
     b.watchDoc("config/scan", d => { state.scan = d as Scan | null; }, onErr),
     b.watchDoc("config/prices", (d, cache) => { state.prices = d as PriceRun | null; if (!cache) state.pricesLoaded = true; }, () => { state.pricesLoaded = true; }),

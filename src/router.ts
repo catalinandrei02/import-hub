@@ -1,15 +1,11 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 
-// Hash URLs (#/costs) so GitHub Pages never 404s on refresh or shared links.
+// Hash URLs (#/clients) so GitHub Pages never 404s on refresh or shared links.
+// Hub (Dec 2026 rebuild, owner's direction): Clients · Steps · Documents. Settings (team, rates, extension) sit in the avatar menu.
 export const SECTIONS = [
-  { path: "/cars", key: "cars", component: () => import("./views/CarsView.vue") },
-  { path: "/costs", key: "costs", component: () => import("./views/CostsView.vue") },
+  { path: "/clients", key: "clients", component: () => import("./views/CarsView.vue") },
   { path: "/steps", key: "process", component: () => import("./views/StepsView.vue") },
   { path: "/documents", key: "docs", component: () => import("./views/DocsView.vue") },
-  // Not in the main menu (owner's request); still reachable at #/contacts.
-  { path: "/contacts", key: "contacts", component: () => import("./views/ContactsView.vue"), hidden: true },
-  { path: "/search", key: "search", component: () => import("./views/FindView.vue") }, // search engine (AutoTrader + CarGurus, live)
-  { path: "/search/settings", key: "searchSettings", component: () => import("./views/SearchView.vue"), hidden: true }, // daily auto-search settings
 ] as const;
 
 export const router = createRouter({
@@ -19,7 +15,11 @@ export const router = createRouter({
     { path: "/masini", name: "market", component: () => import("./views/MarketView.vue"), meta: { public: true } }, // public live car search
     { path: "/masina", name: "marketCar", component: () => import("./views/MarketCarView.vue"), meta: { public: true } }, // public car page
     ...SECTIONS.map(s => ({ path: s.path, name: s.key, component: s.component })),
-    { path: "/admin", name: "admin", component: () => import("./views/AdminView.vue") }, // from the avatar menu, admins only
+    { path: "/admin", name: "admin", component: () => import("./views/AdminView.vue") }, // Settings, from the avatar menu
+    // Old hub addresses: the bookmark and the extension still open #/cars?add=…
+    { path: "/cars", redirect: to => ({ path: "/clients", query: to.query }) },
+    { path: "/hub", redirect: "/clients" }, { path: "/costs", redirect: "/admin" }, { path: "/contacts", redirect: "/clients" },
+    { path: "/search/:rest(.*)*", redirect: "/masini" },
     { path: "/:any(.*)*", redirect: "/" },
   ],
   scrollBehavior: () => ({ top: 0 }),

@@ -2,7 +2,7 @@
 import AIcon from "./AIcon.vue";
 import { computed, onMounted, reactive, ref } from "vue";
 import type { Car } from "../data/types";
-import { addDoc, canWrite, queue } from "../data/store";
+import { COL, addDoc, admin, canWrite, isAdmin, queue } from "../data/store";
 import { FLAGS, STATUSES } from "../lib/constants";
 import { carGst } from "../lib/costs";
 import { decodeVin } from "../lib/vin";
@@ -22,7 +22,8 @@ const old = props.car || {};
 const isNew = !old._id;
 const str = (v: unknown) => (v == null ? "" : String(v));
 const f = reactive({
-  title: str(old.title || "Audi Q5"), vin: str(old.vin), year: str(old.year), trim: str(old.trim), km: str(old.km), url: str(old.url),
+  client: str(old.client), phone: str(old.phone), email: str(old.email),
+  title: str(old.title), vin: str(old.vin), year: str(old.year), trim: str(old.trim), km: str(old.km), url: str(old.url),
   seller: str(old.seller), sellerType: old.sellerType || "dealer", contact: str(old.contact), stock: str(old.stock), location: str(old.location),
   status: old.status || "watching", price: str(old.price), offer: str(old.offer),
   gst: carGst({ gst: old.gst, sellerType: old.sellerType || "dealer" }), gstTouched: typeof old.gst === "boolean",
@@ -74,7 +75,7 @@ async function save() {
   const base: Record<string, any> = {};
   for (const [k, v] of Object.entries(old)) if (k !== "_id") base[k] = v;
   const data: Record<string, any> = Object.assign(base, {
-    title: f.title || "Audi Q5", year: parseNum(f.year), trim: f.trim, price, km: parseNum(f.km), status: f.status, seller: f.seller,
+    client: f.client.trim(), phone: f.phone.trim(), email: f.email.trim(), title: f.title.trim(), year: parseNum(f.year), trim: f.trim, price, km: parseNum(f.km), status: f.status, seller: f.seller,
     sellerType: f.sellerType, contact: f.contact, stock: f.stock, location: f.location, offer: parseNum(f.offer),
     gst: f.gst, acc: f.acc, cam: f.cam, vin: f.vin.toUpperCase().replace(/\s/g, ""), url: f.url, flags: f.flags, notes: f.notes, updatedAt: now,
     photos: f.photos.split(/\s+/).filter(u => /^https?:\/\//i.test(u)).slice(0, MAX_PHOTOS),
@@ -88,8 +89,9 @@ async function save() {
       Object.assign(data, { steps: {}, docs: {}, addedBy: "manual", addedAt: now });
       for (const [k, v] of Object.entries(extra.value)) if (v != null && k !== "priceHistory" && data[k] == null) data[k] = v;
       if (extra.value.priceHistory?.length) data.priceHistory = mergeHistory(extra.value.priceHistory as any, data.priceHistory); // the site's dated prices
-      ui.selCar = await addDoc("cars", data);
-    } else await queue("cars/" + old._id, b => b.set("cars/" + old._id, data));
+      ui.selCar = await addDoc(COL, data);
+      if (data.leadId && isAdmin.value) admin.leadStatus(data.leadId, "contacted").catch(() => {}); // the site request is now a client file
+    } else await queue(COL + "/" + old._id, b => b.set(COL + "/" + old._id, data));
     toast(t.value.costs.saved); ui.dialog = null;
   } catch { toast(t.value.c.error); } finally { busy.value = false; }
 }
@@ -97,7 +99,7 @@ async function del() {
   if (!armed.value) { armed.value = true; return; }
   const id = old._id!;
   try {
-    await queue("cars/" + id, b => b.remove("cars/" + id));
+    await queue(COL + "/" + id, b => b.remove(COL + "/" + id));
     // Its Carfax PDFs go too (best effort).
     for (const it of old.carfax || []) if (it.kind === "pdf" && it.fileId) deletePdf(it.fileId).catch(() => {});
     if (ui.selCar === id) { ui.selCar = ""; ui.detail = false; }
@@ -128,6 +130,11 @@ onMounted(() => { dlg.value?.showModal(); onVin(); if (props.autoFill) fillFromL
       </section>
       <div v-if="dup" class="banner dupbanner"><span class="msg"><span>{{ t.imp.dup }}</span></span><button class="btn" type="button" data-act="open-dup" @click="openDup">{{ t.imp.openDup }}</button></div>
       <div class="form">
+        <section class="group"><h3 class="label">{{ t.hub.client }}</h3>
+          <div class="row full"><div class="lab"><label for="d-client">{{ t.hub.clientName }}</label></div><div class="inp txt"><input id="d-client" v-model="f.client" maxlength="80" autocomplete="off"></div></div>
+          <div class="row"><div class="lab"><label for="d-phone">{{ t.hub.clientPhone }}</label></div><div class="inp txt"><input id="d-phone" v-model="f.phone" type="tel" maxlength="30" autocomplete="off"></div></div>
+          <div class="row"><div class="lab"><label for="d-email">Email</label></div><div class="inp txt"><input id="d-email" v-model="f.email" type="email" maxlength="120" autocomplete="off"></div></div>
+        </section>
         <section class="group"><h3 class="label">{{ F.gCar }}</h3>
           <div class="row full"><div class="lab"><label for="d-title">{{ F.title }}</label></div><div class="inp txt"><input id="d-title" v-model="f.title"></div></div>
           <div class="row full"><div class="lab"><label for="d-vin">{{ F.vin }}</label></div><div class="inp txt"><input id="d-vin" v-model="f.vin" class="mono" maxlength="17" spellcheck="false" @input="onVin"></div><VinInfo :vin="f.vin" /></div>
@@ -138,7 +145,6 @@ onMounted(() => { dlg.value?.showModal(); onVin(); if (props.autoFill) fillFromL
         </section>
         <section class="group"><h3 class="label">{{ F.gSeller }}</h3>
           <div class="row full"><div class="lab"><label for="d-seller">{{ F.seller }}</label></div><div class="inp txt"><input id="d-seller" v-model="f.seller"></div></div>
-          <div class="row full"><div class="lab"><label for="d-sellerType">{{ F.sellerType }}</label></div><div class="inp"><select id="d-sellerType" v-model="f.sellerType" @change="onSellerType"><option value="dealer">{{ F.dealer }}</option><option value="private">{{ F.private }}</option></select><span class="u" aria-hidden="true">▾</span></div></div>
           <div class="row full"><div class="lab"><label for="d-contact">{{ F.contact }}</label></div><div class="inp txt"><input id="d-contact" v-model="f.contact"></div></div>
           <div class="row full"><div class="lab"><label for="d-stock">{{ F.stock }}</label></div><div class="inp txt"><input id="d-stock" v-model="f.stock"></div></div>
           <div class="row full"><div class="lab"><label for="d-location">{{ F.location }}</label></div><div class="inp txt"><input id="d-location" v-model="f.location"></div></div>

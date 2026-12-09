@@ -3,7 +3,7 @@ import BrandLogo from "./BrandLogo.vue";
 import AIcon from "./AIcon.vue";
 import { useRoute } from "vue-router";
 import { SECTIONS } from "../router";
-const MENU = SECTIONS.filter(s => !("hidden" in s && s.hidden));
+const MENU = SECTIONS;
 import { lang, t } from "../i18n";
 import { canWrite, state } from "../data/store";
 import { signInWithHelp } from "../lib/signin";
@@ -18,13 +18,13 @@ const doSignIn = signInWithHelp;
 <template>
   <header class="topbar">
     <div class="wrap head">
-      <RouterLink class="brand" to="/cars">
+      <RouterLink class="brand" to="/clients">
         <BrandLogo />
       </RouterLink>
       <nav class="navrow" :aria-label="t.nav.main">
         <div class="tabs">
           <RouterLink v-for="s in MENU" :key="s.key" :to="s.path" :data-tab="s.key" :class="{ on: route.path === s.path }"
-            :aria-current="route.path === s.path ? 'page' : undefined">{{ (t.tabs as any)[s.key] }}</RouterLink>
+            :aria-current="route.path === s.path ? 'page' : undefined">{{ s.key === 'clients' ? t.hub.clients : (t.tabs as any)[s.key] }}</RouterLink>
         </div>
       </nav>
       <div class="hright">
@@ -37,7 +37,7 @@ const doSignIn = signInWithHelp;
         <template v-else>
           <button class="cta hide-sm" type="button" data-act="add-car" :disabled="!canWrite" @click="addCar">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.5" /></svg>
-            <span>{{ t.cars.add }}</span>
+            <span>{{ t.hub.add }}</span>
           </button>
           <UserMenu v-if="state.auth !== 'none'" />
         </template>

@@ -5,7 +5,7 @@ const tried = new Set<string>(); // cars whose photos were already fetched this 
 import AIcon from "./AIcon.vue";
 // Car detail drawer: right-hand sheet on desktop, full screen on phones.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { canWrite, queue, recordView, state } from "../data/store";
+import { COL, canWrite, queue, recordView, state } from "../data/store";
 import { carGst } from "../lib/costs";
 import { STATUSES } from "../lib/constants";
 import { carName, carTrim, countDone, history, safeUrl } from "../lib/cars";
@@ -39,7 +39,7 @@ const rows = computed(() => {
   return [
     [F.year, c.year || "—"], [F.trim, carTrim(c) || "—"], [F.km, c.km ? fmt(c.km) : "—"], [F.price, c.price ? cad(c.price) : "—"],
     [F.offer, c.offer ? cad(c.offer) : "—"], [F.gst, carGst(c) ? L.yes : L.no],
-    [F.sellerType, c.sellerType === "private" ? F.private : F.dealer], [F.contact, c.contact || "—"], [F.stock, c.stock || "—"],
+[F.contact, c.contact || "—"], [F.stock, c.stock || "—"],
     [F.acc, yn(c.acc)], [F.cam, yn(c.cam)],
     ...(c.listedSince ? [[t.value.histx.listed, fmtDate(c.listedSince) + " · " + fill(t.value.histx.days, { n: Math.max(0, Math.round((Date.now() - Date.parse(c.listedSince)) / 86400_000)) })] as [string, string]] : []),
     [t.value.c.added, (fmtDate(c.addedAt) || "—") + (c.addedBy === "claude" ? " · " + L.byClaude : "")], [t.value.c.updated, fmtDate(c.updatedAt) || "—"],
@@ -47,7 +47,7 @@ const rows = computed(() => {
 });
 function setStatus(e: Event) {
   const v = (e.target as HTMLSelectElement).value, id = car.value!._id;
-  queue("cars/" + id, b => b.update("cars/" + id, { status: v, updatedAt: new Date().toISOString() })).catch(() => toast(t.value.c.error));
+  queue(COL + "/" + id, b => b.update(COL + "/" + id, { status: v, updatedAt: new Date().toISOString() })).catch(() => toast(t.value.c.error));
 }
 function close() { const id = ui.selCar; ui.detail = false; nextTick(() => (document.querySelector(`[data-act="details"][data-id="${CSS.escape(id)}"]`) as HTMLElement | null)?.focus()); }
 const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !ui.dialog) close(); };
@@ -82,7 +82,7 @@ async function fetchPhotos() {
     const p = d ? parseImport(JSON.stringify(d)) : null;
     const photos = p?.photos || [];
     if (!photos.length) { toast(t.value.show.failed); return; }
-    await queue("cars/" + c._id, b => b.update("cars/" + c._id, { ...mergeExtras(c, p!), photos, updatedAt: new Date().toISOString() }));
+    await queue(COL + "/" + c._id, b => b.update(COL + "/" + c._id, { ...mergeExtras(c, p!), photos, updatedAt: new Date().toISOString() }));
     toast(fill(t.value.show.got, { n: photos.length }));
   } catch { toast(t.value.c.error); } finally { fetchingId.value = ""; }
 }
@@ -96,8 +96,9 @@ watch(() => [car.value?._id, canFetch.value], () => { const c = car.value; if (c
     <aside v-if="car" id="side" class="drawer sheet" role="dialog" aria-modal="true" :aria-label="carName(car)">
       <section class="glass pad dhead">
         <div class="top">
-          <div><span class="eyebrow">{{ (t.st as any)[car.status || ''] }}</span><h2>{{ carName(car) }}<template v-if="carTrim(car)"> · {{ carTrim(car) }}</template></h2>
-            <p class="note">{{ [car.seller, car.location].filter(Boolean).join(" · ") }}</p></div>
+          <div><span class="eyebrow">{{ (t.st as any)[car.status || ''] }}</span><h2>{{ car.client || t.hub.noClient }}</h2>
+            <p class="note" data-sec="client"><a v-if="car.phone" class="link" :href="'tel:' + car.phone.replace(/[^\d+]/g, '')">{{ car.phone }}</a><template v-if="car.phone && car.email"> · </template><a v-if="car.email" class="link" :href="'mailto:' + car.email">{{ car.email }}</a></p>
+            <p class="note">{{ carName(car) }}<template v-if="carTrim(car)"> · {{ carTrim(car) }}</template>{{ [car.seller, car.location].filter(Boolean).map(x => " · " + x).join("") }}</p></div>
           <button ref="closeBtn" class="closex" type="button" data-act="close-detail" :aria-label="t.c.close" @click="close">
             <AIcon name="cancel" />
           </button>

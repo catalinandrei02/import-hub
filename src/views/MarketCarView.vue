@@ -2,15 +2,24 @@
 // Public car page (#/masina?src=&u=&id=): photos, the listing's facts translated, equipment, the cost breakdown up to the
 // car cleared in the EU plus our fee, and one action: contact Québec Auto. AutoTrader details come live from the Worker;
 import { computed, reactive, ref, watch } from "vue";
-import { useRoute } from "vue-router";
-import { fill, lang } from "../i18n";
+import { useRoute, useRouter } from "vue-router";
+import { fill, lang, t } from "../i18n";
 import { MARKET, tw } from "../i18n/market";
 import { FEE_EUR, LANDING, ROAD_CLUJ_EUR } from "../i18n/landing";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { getCar, marketReady, translateDesc, type MarketCar, getRates } from "../lib/market";
 import { cad, fmt } from "../lib/format";
-import { submitLead } from "../data/store";
+import { state, submitLead } from "../data/store";
+
+// Team members (signed in) can turn this car into a client file: the hub's add form opens filled in.
+const router = useRouter();
+function saveToHub() {
+  const c = car.value; if (!c) return;
+  const eq = Object.values(c.eq || {}).flat().slice(0, 200);
+  const d = { u: c.u, t: [c.y, c.make, c.model].filter(Boolean).join(" ") || c.t, p: String(c.p ?? ""), k: String(c.k ?? ""), y: String(c.y ?? ""), v: c.vin || "", s: c.seller || "", l: c.city || "", st: "dealer", tr: c.trim || "", i: (c.images?.length ? c.images : c.img).slice(0, 40), eq };
+  router.push({ path: "/clients", query: { add: JSON.stringify(d) } });
+}
 import PublicHead from "../components/PublicHead.vue";
 
 const M = computed(() => MARKET[lang.value]);
@@ -98,6 +107,7 @@ async function send() {
             <p class="note">{{ [car.specs?.km != null ? fmt(Number(car.specs.km)) + " km" : "", car.city, car.d != null ? fill(M.away, { n: car.d }) : ""].filter(Boolean).join(" · ") }}</p>
             <p v-if="car.carfax" class="chip ok">{{ M.carfax }}</p>
             <a class="btn cta mc-cta" href="#mc-contact">{{ M.cta }}</a>
+            <button v-if="state.auth === 'ok'" class="btn" type="button" data-act="save-hub" @click="saveToHub">{{ t.hub.saveHub }}</button>
             <a class="link" :href="car.u" target="_blank" rel="noopener noreferrer nofollow">{{ M.original }} ({{ SITE[car.src] }}) ↗</a>
           </section>
         </div>

@@ -4,12 +4,12 @@
 import { computed, ref } from "vue";
 import { admin, canWrite, isAdmin, state } from "../data/store";
 import type { AccessRequest, Member } from "../data/types";
-import { carName } from "../lib/cars";
 import { fmtDate } from "../lib/format";
-import { countLabel, t } from "../i18n";
-import { copyText, toast, ui } from "../ui";
+import { t } from "../i18n";
+import { copyText, toast } from "../ui";
 import HeroSection from "../components/HeroSection.vue";
 import StatusBanner from "../components/StatusBanner.vue";
+import CostsView from "./CostsView.vue";
 
 const me = computed(() => state.user?.uid || "");
 // Per person: how many car openings and when they were last seen, from views/{carId}.byUser.
@@ -22,9 +22,7 @@ const usage = computed(() => {
 });
 const members = computed(() => state.members.slice().sort((a, b) => (a._id === me.value ? -1 : b._id === me.value ? 1 : (a.role === "admin" ? 0 : 1) - (b.role === "admin" ? 0 : 1) || String(a.name).localeCompare(String(b.name)))));
 const requests = computed(() => state.requests.slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))));
-const top = computed(() => Object.entries(state.views).map(([id, v]) => ({ car: state.cars.find(c => c._id === id), n: v.total || 0 })).filter(x => x.car && x.n).sort((a, b) => b.n - a.n).slice(0, 5));
 const armed = ref("");
-const newLeads = computed(() => state.leads.filter(l => l.status === "new").length);
 const busy = ref(false);
 async function run(fn: () => Promise<unknown>, ok?: string) {
   if (busy.value) return; busy.value = true;
@@ -40,33 +38,16 @@ function add() {
   if (!/^[A-Za-z0-9]{20,40}$/.test(c)) { toast(t.value.admin.badCode); return; }
   run(() => admin.add(c, name.value), t.value.admin.added).then(() => { code.value = ""; name.value = ""; });
 }
-function openCar(id: string) { ui.selCar = id; ui.detail = true; }
 const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the team's Chrome extension (unpacked install), admins only here
 </script>
 
 <template>
-  <HeroSection small :title="t.admin.h" :lead="t.admin.lead" />
+  <HeroSection :title="t.hub.settings" />
   <div class="content solo">
     <div class="main admin">
       <StatusBanner />
-      <div v-if="!isAdmin" class="glass empty"><p class="big">{{ t.admin.only }}</p></div>
-      <template v-else>
-        <section class="glass pad" data-sec="leads">
-          <h2 class="label">{{ t.admin.leadsH }}<span v-if="newLeads" class="ucount">{{ newLeads }}</span></h2>
-          <p v-if="!state.leads.length" class="note">{{ t.admin.leadsNone }}</p>
-          <ul v-else class="arows">
-            <li v-for="l in state.leads" :key="l._id" class="arow" :data-lead="l._id">
-              <span class="who"><b>{{ l.name }} <span class="chip" :class="{ info: l.status === 'new' }">{{ l.status === "new" ? t.admin.leadNew : t.admin.leadDone }}</span></b>
-                <small>{{ [l.phone, l.email].filter(Boolean).join(" · ") }} · {{ fmtDate(l.at) }}</small>
-                <small v-if="l.want || l.budget">{{ [l.want, l.budget ? l.budget + " €" : ""].filter(Boolean).join(" · ") }}</small>
-                <small v-if="l.msg" style="white-space:pre-wrap">{{ l.msg }}</small></span>
-              <span class="aact">
-                <button class="btn" type="button" data-act="lead-status" :disabled="!canWrite || busy" @click="run(() => admin.leadStatus(l._id, l.status === 'new' ? 'contacted' : 'new'))">{{ l.status === "new" ? t.admin.leadMark : t.admin.leadUnmark }}</button>
-                <button class="btn" :class="{ primary: armed === l._id }" type="button" data-act="lead-del" :disabled="!canWrite || busy" @click="armed === l._id ? run(() => admin.leadRemove(l._id)) : (armed = l._id)">{{ armed === l._id ? t.admin.sure : t.admin.remove }}</button>
-              </span>
-            </li>
-          </ul>
-        </section>
+      <CostsView />
+      <template v-if="isAdmin">
 
         <section class="glass pad" data-sec="requests">
           <h2 class="label">{{ t.admin.reqH }}<span v-if="requests.length" class="ucount">{{ requests.length }}</span></h2>
@@ -112,12 +93,6 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the tea
             <label class="row full"><span class="lab">{{ t.admin.addName }}</span><span class="inp txt"><input id="a-name" v-model="name" maxlength="30"></span></label>
             <button class="btn primary" type="submit" data-act="add-member" :disabled="!canWrite || busy || !code.trim()">{{ t.admin.add }}</button>
           </form>
-        </section>
-
-        <section class="glass pad" data-sec="top">
-          <h2 class="label">{{ t.admin.topH }}</h2>
-          <p v-if="!top.length" class="note">{{ t.admin.none }}</p>
-          <ul v-else class="hist"><li v-for="x in top" :key="x.car!._id"><button class="link" type="button" @click="openCar(x.car!._id)">{{ carName(x.car!) }}</button><b>{{ countLabel(x.n, t.views) }}</b></li></ul>
         </section>
       </template>
     </div>

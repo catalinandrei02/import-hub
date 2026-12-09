@@ -158,7 +158,7 @@ export function readListing(base?: string): ListingData | void {
     i: (site.i && site.i.length ? site.i : imgs).slice(0, 40), eq: eq.slice(0, 150), cf: cf.slice(0, 5), h: site.h, ph: site.ph, dl: site.dl,
   };
   if (!base) return data;
-  window.open(base + "#/cars?add=" + encodeURIComponent(JSON.stringify(data)), "_blank");
+  window.open(base + "#/clients?add=" + encodeURIComponent(JSON.stringify(data)), "_blank");
 }
 
 

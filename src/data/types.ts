@@ -5,6 +5,8 @@ export interface PricePoint { date: string; price: number }
 
 export interface Car {
   _id: string;
+  /** Client files (Dec 2026): who the car is for. */
+  client?: string; phone?: string; email?: string; leadId?: string;
   title?: string; year?: number | null; trim?: string; vin?: string; km?: number | null;
   price?: number | null; priceHistory?: PricePoint[];
   seller?: string; sellerType?: "dealer" | "private"; location?: string; url?: string;

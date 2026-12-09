@@ -44,7 +44,7 @@ export function parseImport(raw: string): Partial<Car> | null {
   const dv = decodeVin(vin);
   const year = cleanNum(d.y) || (dv.err || dv.year === "?" ? null : dv.year);
   const title = str(d.t).replace(/\b(19|20)\d{2}\b/, "").replace(/\s{2,}/g, " ").trim();
-  const model = /Q5/i.test(title) ? "Audi Q5" : title.split(/[|–—-]/)[0].trim().slice(0, 40) || "Audi Q5";
+  const model = title.split(/[|–—]/)[0].trim().slice(0, 60); // any make now (Dec 2026), no Audi Q5 default
   const photos = (Array.isArray(d.i) ? d.i : []).map(u => str(u, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, MAX_PHOTOS);
   return {
     title: model, year: year && year > 1990 && year < 2100 ? year : null, vin: vin.length === 17 ? vin : "",

@@ -6,7 +6,7 @@
 //     flags listings with no price as `gone`, adds photos if missing. Status and steps are never touched.
 // Results go to config/prices (shared), shown by PriceCheckBar.vue.
 import { reactive } from "vue";
-import { addDoc, canWrite, queue, state } from "../data/store";
+import { COL, addDoc, canWrite, queue, state } from "../data/store";
 import type { Car, PriceRun, SearchSettings } from "../data/types";
 import { extVersion, hasExtension, readWithExtension, searchWithExtension } from "./extension";
 import { findSaved, mergeExtras, mergeHistory, parseImport, MAX_PHOTOS, ACC_RE, CAM_RE } from "./importer";
@@ -129,7 +129,7 @@ export async function runDaily(opts: { search: boolean; prices: boolean }): Prom
           const car = hitToCar(h, p?.photos || [], new Date().toISOString());
           if (!car.location && p?.location) car.location = p.location;
           if (p) Object.assign(car, mergeExtras(car, p)); // the details page's equipment, Carfax links, history
-          const id = await addDoc("cars", car);
+          const id = await addDoc(COL, car);
           res.found!.push({ id, title: [car.year, car.title, car.trim].filter(Boolean).join(" "), price: (car.price as number | null | undefined) ?? null });
           run.done++;
         }
@@ -161,7 +161,7 @@ export async function runDaily(opts: { search: boolean; prices: boolean }): Prom
           if (!c.photos?.length && p.photos?.length) upd.photos = p.photos.slice(0, MAX_PHOTOS);
           Object.assign(upd, mergeExtras({ ...c, ...upd } as Car, p)); // equipment, Carfax links, the site's dated prices (after today's)
         }
-        if (Object.keys(upd).length) await queue("cars/" + c._id, b => b.update("cars/" + c._id, { ...upd, updatedAt: new Date().toISOString() }));
+        if (Object.keys(upd).length) await queue(COL + "/" + c._id, b => b.update(COL + "/" + c._id, { ...upd, updatedAt: new Date().toISOString() }));
       }
     }
     await queue("config/prices", b => b.set("config/prices", JSON.parse(JSON.stringify(res))));
@@ -170,4 +170,4 @@ export async function runDaily(opts: { search: boolean; prices: boolean }): Prom
 }
 
 /** Old name, kept for the "Check now" button: everything that's switched on. */
-export const runPriceCheck = () => runDaily({ search: searchOn(state.search), prices: true });
+export const runPriceCheck = () => runDaily({ search: false, prices: true });

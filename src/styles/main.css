@@ -899,3 +899,9 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .lp-partners a { display: grid; gap: 4px; padding: 22px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none } .lp-partners a:hover { border-color: var(--cta) }
 .lp-partners strong { font-family: Manrope, sans-serif; font-size: 1.5rem; letter-spacing: .02em } .lp-partners span { color: var(--ink-2); font-size: .9375rem }
 .lp-partners .lp-logo { display: flex; align-items: center; justify-content: center; height: 88px; margin-bottom: 10px; padding: 12px 18px; background: #fff } .lp-partners .lp-logo img { max-width: 100%; max-height: 100%; object-fit: contain }
+/* Hub page head (Dec 2026 rebuild): no illustration, title + bar, same column as the content */
+.phead { max-width: 92rem; margin: 0 auto; padding: 28px max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px)); display: grid; gap: 14px }
+.phead + .content { padding-top: 18px }
+.phead h1 { margin: 0; font-family: Manrope, sans-serif; font-size: clamp(1.625rem, 3vw, 2.25rem); line-height: 1.15 }
+.phead .note { margin: 6px 0 0 }
+.phead-bar { min-width: 0 }

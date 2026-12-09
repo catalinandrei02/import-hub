@@ -3,7 +3,7 @@
 // open them, delete them (second press). Everyone in the family sees the same list.
 import { computed, ref } from "vue";
 import type { Car, CarfaxItem } from "../data/types";
-import { canWrite, queue, state } from "../data/store";
+import { COL, canWrite, queue, state } from "../data/store";
 import { MAX_PDF, deletePdf, readPdf, uploadPdf } from "../data/files";
 import { fmtDate } from "../lib/format";
 import { fill, t } from "../i18n";
@@ -21,7 +21,7 @@ const host = (u?: string) => { try { return new URL(u || "").hostname.replace(/^
 
 function save(list: CarfaxItem[]) {
   const id = props.car._id;
-  return queue("cars/" + id, b => b.update("cars/" + id, { carfax: list, updatedAt: new Date().toISOString() }));
+  return queue(COL + "/" + id, b => b.update(COL + "/" + id, { carfax: list, updatedAt: new Date().toISOString() }));
 }
 async function addLink() {
   const u = link.value.trim();

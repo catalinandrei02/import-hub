@@ -74,7 +74,7 @@ function find() {
       <nav class="lp-nav" aria-label="Québec Auto"><RouterLink to="/masini">{{ L.cars }}</RouterLink><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
       <div class="lp-right">
         <label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
-        <RouterLink class="btn lp-ghost" to="/cars" data-act="login">{{ member ? L.hubOpen : L.login }}</RouterLink>
+        <RouterLink class="btn lp-ghost" to="/clients" data-act="login">{{ member ? L.hubOpen : L.login }}</RouterLink>
         <button class="cta" type="button" data-act="lp-offer" @click="go('oferta')">{{ L.cta }}</button>
       </div>
     </header>
