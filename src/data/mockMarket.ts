@@ -1,5 +1,6 @@
 // Fake market API for `vite --mode mock` and the e2e tests (never deployed).
 const car = (i: number) => ({
+  eng: i % 2 ? "45 TFSI" : "40 TDI",
   id: "m" + i, src: "autotrader", t: `${2020 + (i % 5)} Audi Q5 45 TFSI`, make: "Audi", model: "Q5", trim: i % 2 ? "Progressiv quattro" : "Komfort quattro",
   y: 2020 + (i % 5), p: 25000 + i * 1300, k: 90000 - i * 7000, tr: "Automatic", fu: i % 3 ? "Gasoline" : "Gas/Electric Hybrid", city: ["Laval", "Montréal", "Blainville", "Longueuil"][i % 4],
   d: 5 + i * 9, seller: i % 4 === 3 ? "" : "Sample Dealer " + i, st: i % 4 === 3 ? "private" : "dealer", img: [], u: `https://www.autotrader.ca/offers/audi-q5-sample-${i}-0000000000`, eval: i % 3,

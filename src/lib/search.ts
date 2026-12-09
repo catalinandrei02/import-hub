@@ -29,7 +29,6 @@ export function siteLinks(q: Query, sources: string[]): SiteLink[] {
   const city = slug(q.center || "");
   const out: SiteLink[] = [];
   const has = (s: string) => sources.includes(s);
-  if (has("cargurus")) out.push({ id: "cargurus", name: "CarGurus.ca", url: google("cargurus.ca", q), direct: false });
   if (has("autotrader")) {
     const path = ["cars", make, model, "reg_qc", city ? "cit_" + city : "", "ot_used", q.maxPrice ? "pr_" + q.maxPrice : ""].filter(Boolean).join("/");
     const p = new URLSearchParams();

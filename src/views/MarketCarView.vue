@@ -1,31 +1,26 @@
 <script setup lang="ts">
 // Public car page (#/masina?src=&u=&id=): photos, the listing's facts translated, equipment, the cost breakdown up to the
 // car cleared in the EU plus our fee, and one action: contact Québec Auto. AutoTrader details come live from the Worker;
-// CarGurus cars come from the synced catalog (fewer details, link to the listing).
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { fill, lang } from "../i18n";
 import { MARKET, tw } from "../i18n/market";
-import { FEE_EUR, ROAD_CLUJ_EUR } from "../i18n/landing";
+import { FEE_EUR, LANDING, ROAD_CLUJ_EUR } from "../i18n/landing";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
-import { catalog, getCar, marketReady, translateDesc, type MarketCar } from "../lib/market";
+import { getCar, marketReady, translateDesc, type MarketCar } from "../lib/market";
 import { cad, fmt } from "../lib/format";
 import { submitLead } from "../data/store";
 import PublicHead from "../components/PublicHead.vue";
 
 const M = computed(() => MARKET[lang.value]);
 const route = useRoute();
-const src = String(route.query.src || ""), u = String(route.query.u || ""), id = String(route.query.id || "");
+const u = String(route.query.u || "");
 const dealer = ref(true);
 const car = ref<MarketCar | null>(null), error = ref(false), loading = ref(true), pic = ref(0), allEq = ref(false), allDesc = ref(false);
 (async () => {
   try {
-    if (src === "cargurus") {
-      const h = (await catalog("", "")).find(x => x.id === id);
-      if (!h) throw new Error("gone");
-      car.value = { ...h, images: h.img || [], specs: { km: h.k, trans: h.tr || "", fuel: h.fu || "" }, eq: {} } as MarketCar;
-    } else if (marketReady()) car.value = await getCar(u);
+    if (marketReady()) car.value = await getCar(u);
     else throw new Error("off");
   } catch { error.value = true; }
   dealer.value = car.value?.st !== "private"; // private sellers charge no GST
@@ -56,7 +51,7 @@ watch([car, lang], async ([c, l]) => {
 }, { immediate: true });
 const descText = computed(() => (!showOrig.value && descTr.value) || car.value?.desc || "");
 const descShort = computed(() => descText.value.slice(0, 700));
-const SITE: Record<string, string> = { autotrader: "AutoTrader.ca", cargurus: "CarGurus.ca" };
+const SITE: Record<string, string> = { autotrader: "AutoTrader.ca" };
 
 const f = reactive({ name: "", phone: "", email: "", msg: "", consent: false });
 const sent = ref(false), busy = ref(false), err = ref("");
@@ -117,6 +112,7 @@ async function send() {
 
         <section v-if="cost" class="mc-sec mc-cost"><h2>{{ M.costH }}</h2><p class="note">{{ M.costLead }}</p>
           <label class="se-ck"><input v-model="dealer" type="checkbox"> {{ M.gst }}</label>
+          <p class="note">{{ LANDING[lang].gstInfo }}</p>
           <dl class="mc-costs"><div v-for="(v, i) in cost.vals" :key="i" :class="{ zero: !v }"><dt>{{ M.cost[i] }}</dt><dd>{{ eur(v) }}</dd></div>
             <div class="tot"><dt>{{ M.total }}</dt><dd>{{ eur(cost.total) }}</dd></div></dl></section>
 

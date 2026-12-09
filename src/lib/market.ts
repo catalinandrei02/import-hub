@@ -1,9 +1,7 @@
-// Public car search ("Mașini"): live AutoTrader.ca results through our Cloudflare Worker (worker/), plus the CarGurus.ca
-// catalog that the members' Chrome extension syncs into Firestore `catalog/` (CarGurus refuses server requests).
-import { listCatalog } from "../data/store";
+// Public car search ("Mașini"): live AutoTrader.ca results through our Cloudflare Worker (worker/).
 
 export interface MarketHit {
-  id: string; src: "autotrader" | "cargurus"; t: string; make?: string; model?: string; trim?: string; y: number | null;
+  id: string; src: "autotrader"; t: string; make?: string; model?: string; trim?: string; eng?: string; y: number | null;
   p: number | null; k: number | null; tr?: string; fu?: string; city?: string; d: number | null; seller?: string; st?: string;
   img: string[]; u: string; eval?: number | null;
 }
@@ -24,8 +22,26 @@ async function api(path: string): Promise<any> {
   if (!r.ok || j.error) throw new Error(j.error || "unavailable");
   return j;
 }
-export async function searchMarket(make: string, model: string, page = 1): Promise<{ hits: MarketHit[]; total: number | null; next: number | null }> {
-  return api(`/search?make=${encodeURIComponent(slug(make))}&model=${encodeURIComponent(slug(model))}&page=${page}`);
+export async function searchMarket(make: string, model: string, page = 1, cyl = ""): Promise<{ hits: MarketHit[]; total: number | null; next: number | null }> {
+  return api(`/search?make=${encodeURIComponent(slug(make))}&model=${encodeURIComponent(slug(model))}${cyl ? "&cyl=" + cyl : ""}&page=${page}`);
+}
+
+// Trim from the seller's free-text version ("Progressiv AWD CUIR MAGS", "EX-L | Leather"): the first word that isn't the
+// engine, drivetrain, equipment or sales talk. Empty when there's no clear trim.
+const NOISE = new Set(("quattro awd fwd rwd 4wd 4x4 4matic xdrive sh-awd 4motion auto automatic automatique manual manuelle all new neuf nouveau traction integrale intégrale "
+  + "cuir leather semi-cuir mags toit roof ouvrant sunroof cam camera caméra tfsi tdi tsi turbo hybrid hybride plug-in phev gas gasoline essence diesel electric électrique "
+  + "certified certifie certifié low mileage bas kilo kilometrage kilométrage km nav gps carplay bluetooth heated sieges sièges chauffants chauffant volant hayon elec "
+  + "remote start demarreur démarreur one owner seul proprietaire propriétaire accident free sans clean carfax financement financing garantie warranty edition black optics "
+  + "rec recul a/c clim climatisation jamais accidenté accidente bas et un").split(" "));
+export function trimOf(h: { trim?: string; make?: string; model?: string }): string {
+  const skip = new Set(`${h.make || ""} ${h.model || ""}`.toLowerCase().split(/[\s-]+/));
+  const text = String(h.trim || "").replace(/\bs[\s-]?line\b/gi, "S-Line");
+  for (const raw of text.split(/[\s/,|()+&;:!*]+/)) {
+    const w = raw.replace(/^[-.]+|[-.]+$/g, ""), l = w.toLowerCase();
+    if (w.length < 2 || !/^[a-zà-ÿ][a-zà-ÿ-]*$/i.test(w) || NOISE.has(l) || skip.has(l)) continue;
+    return w.length <= 4 || w.includes("-") ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase();
+  }
+  return "";
 }
 const modelCache: Record<string, Promise<string[]>> = {};
 /** A make's models, read live from AutoTrader through the Worker (cached per visit). */
@@ -35,13 +51,5 @@ export function getModels(make: string): Promise<string[]> {
 }
 export const getCar = (u: string): Promise<MarketCar> => api(`/car?u=${encodeURIComponent(u)}`);
 /** The seller's description translated into the page language (Workers AI). */
-export const translateDesc = (u: string, lang: string): Promise<{ text: string }> => api(`/tr?u=${encodeURIComponent(u)}&lang=${lang}`);
+export const translateDesc = (u: string, lang: string): Promise<{ text: string }> => api(`/tr?u=${encodeURIComponent(u)}&lang=${lang}&v=4`);
 
-/** CarGurus cars synced by the extension (public read). Matches make + model in the title. */
-export async function catalog(make: string, model: string): Promise<MarketHit[]> {
-  try {
-    if (!make) return (await listCatalog()).map(d => ({ ...(d.data as MarketHit), id: d.id }));
-    const re = new RegExp(`\\b${make.replace(/[^\w-]/g, "")}\\b.*\\b${model.replace(/[^\w -]/g, "").replace(/\s+/g, "\\s*")}\\b`, "i");
-    return (await listCatalog()).map(d => ({ ...(d.data as MarketHit), id: d.id })).filter(h => re.test(h.t));
-  } catch { return []; }
-}

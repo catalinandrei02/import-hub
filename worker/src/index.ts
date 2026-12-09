@@ -6,7 +6,7 @@ export interface Env { CENTER: string; ORIGINS: string; RADIUS_KM: string; AI?: 
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const SLUG = /^[a-z0-9-]{1,30}$/;
-const OFFER = /^https:\/\/www\.autotrader\.ca\/offers\/[a-z0-9_-]{10,300}$/;
+const OFFER = /^https:\/\/www\.autotrader\.ca\/offers\/[A-Za-z0-9_.~+%-]{10,400}$/;
 const PAGES_PER_CALL = 3;
 
 function nextData(html: string): any {
@@ -29,7 +29,7 @@ function hit(x: any) {
   const d = (re: RegExp) => String((det.find((v: any) => re.test(String(v?.iconName || ""))) || {}).data || "");
   return {
     id: String(x.id), src: "autotrader", t: String(x.title || "").slice(0, 120), make: String(ve.make || ""), model: String(ve.model || ""),
-    trim: String(ve.modelVersionInput || ve.motorTypeName || "").slice(0, 80), y: Number(ve.modelYear) || null,
+    trim: String(ve.modelVersionInput || ve.motorTypeName || "").slice(0, 80), eng: String(ve.motorTypeName || "").trim().slice(0, 40), y: Number(ve.modelYear) || null,
     p: Number(pr.priceRaw) || null, msrp: Number(String(pr.suggestedRetailPrice || "").replace(/[^\d]/g, "")) || null, eval: typeof pr.priceEvaluation === "number" ? pr.priceEvaluation : null,
     k: Number(String(ve.mileageInKm || d(/mileage/)).replace(/[^\d]/g, "")) || null, tr: String(ve.transmission || d(/gear/)), fu: String(ve.fuel || d(/gas_pump/)), hp: /\d/.test(d(/speedometer/)) ? d(/speedometer/) : "",
     city: title(lo.city).slice(0, 60), pr: prov(lo.provinceCode, lo.zip), d: typeof lo.distanceToSearchLocationInKm === "number" ? lo.distanceToSearchLocationInKm : null,
@@ -41,12 +41,14 @@ function hit(x: any) {
 async function search(q: URLSearchParams, env: Env) {
   const make = (q.get("make") || "").toLowerCase(), model = (q.get("model") || "").toLowerCase().replace(/\s+/g, "-");
   if ((make && !SLUG.test(make)) || (model && (!make || !SLUG.test(model)))) return { error: "bad query" };
+  const cyl = q.get("cyl") || "";
+  if (cyl && !/^(3|4|6|8|10plus)$/.test(cyl)) return { error: "bad query" };
   const start = Math.max(1, Math.min(50, Number(q.get("page")) || 1));
   const zip = String(env.CENTER || "").replace(/\s+/g, "").toUpperCase(), radius = Number(env.RADIUS_KM) || 100;
   const base = `https://www.autotrader.ca/cars/${make ? make + "/" : ""}${model ? model + "/" : ""}`;
   const out: any[] = []; let total: number | null = null, pages: number | null = null, last = start - 1;
   for (let page = start; page < start + PAGES_PER_CALL; page++) {
-    const html = await get(`${base}?zip=${encodeURIComponent(zip)}&page=${page}`);
+    const html = await get(`${base}?zip=${encodeURIComponent(zip)}${cyl ? "&cylinders=" + cyl : ""}&page=${page}`);
     const pp = html && nextData(html)?.props?.pageProps;
     if (!pp || !Array.isArray(pp.listings)) { if (page === start) return { error: "unavailable" }; break; }
     total = pp.numberOfResults ?? total; pages = pp.numberOfPages ?? pages; last = page;
@@ -99,9 +101,9 @@ async function tr(q: URLSearchParams, env: Env) {
   const c: any = await car(q);
   if (c.error) return c;
   if (!c.desc || !env.AI) return { error: "unavailable" };
-  const r = await env.AI.run("@cf/mistralai/mistral-small-3.1-24b-instruct", { max_tokens: 2500, messages: [
-    { role: "system", content: `You translate used-car listings into natural, correct ${LANGS[lang]} for buyers. If the text says the same thing in two languages, translate it only once. Keep numbers, prices, VIN, names and addresses exactly. Keep the paragraphs and bullet points. Output only the translation, no comments.` },
-    { role: "user", content: c.desc }] });
+  const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { max_tokens: 2500, messages: [
+    { role: "system", content: `You write the description of one used car for a car-import website, in ${LANGS[lang]}, for a buyer. Write natural, correct ${LANGS[lang]} as a native speaker would. Every word must be in ${LANGS[lang]}: translate the French and English equipment names too (for example toit panoramique, sunroof, sièges chauffants). Use only what the seller says about THIS car: what it is, its condition, history (owners, accidents, service), warranty, and its equipment. Ignore everything about the dealership itself: its name, other brands or models it sells, financing, inspections or services it offers to all customers, invitations to visit or call, addresses, phone numbers and prices. The listing is often written twice (French and English): use it once. Format: one to three short sentences, then the car's equipment as a list, one item per line starting with "• " (at most 10). Never invent anything. If the seller says almost nothing about the car, write one short sentence saying that. Plain text only, no title, no comments.` },
+    { role: "user", content: `Car: ${[c.y, c.make, c.model].filter(Boolean).join(" ")}${c.specs?.km ? `, ${c.specs.km} km` : ""}.\n\nSeller's listing:\n${c.desc}` }] });
   const text = String(r?.response ?? r?.choices?.[0]?.message?.content ?? "").trim().slice(0, 8000);
   return text ? { text, lang } : { error: "unavailable" };
 }

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Public car search (#/masini): live AutoTrader.ca + the synced CarGurus catalog, around Montréal (the exact postal
+// Public car search (#/masini): live AutoTrader.ca, around Montréal (the exact postal
 // code stays on the server), Québec only, ≤ 100 km. Filters run instantly on what was loaded.
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { fill, lang } from "../i18n";
 import { MARKET, tw } from "../i18n/market";
 import { ALL_MAKES, TOP_MAKES } from "../lib/makes";
-import { catalog, getModels, marketReady, searchMarket, type MarketHit } from "../lib/market";
+import { getModels, marketReady, searchMarket, trimOf, type MarketHit } from "../lib/market";
 import { cad, fmt } from "../lib/format";
 import PublicHead from "../components/PublicHead.vue";
 
@@ -18,7 +18,7 @@ const make = ref(ALL_MAKES.includes(q("make")) ? q("make") : "");
 const model = ref(make.value ? q("model") : "");
 const models = ref<string[]>([]);
 watch(make, async m => { const list = await getModels(m); if (make.value === m) models.value = list; }, { immediate: true });
-const f = reactive({ sort: "d", maxAge: "", trim: "", priceMax: "", kmMax: "", trans: "", fuel: "", seller: "" });
+const f = reactive({ sort: "d", yearMin: "", yearMax: "", cyl: "", trim: "", priceMax: "", kmMax: "", trans: "", fuel: "", seller: "" });
 const PAGE = 12; // 3 rows × 4 columns, then more on scroll
 const limit = ref(PAGE);
 const hits = ref<MarketHit[]>([]), next = ref<number | null>(null), busy = ref(false), error = ref(false), searched = ref(false);
@@ -28,9 +28,9 @@ async function run(page = 1) {
   busy.value = true; error.value = false;
   if (page === 1) { hits.value = []; limit.value = PAGE; router.replace({ query: { make: make.value, model: model.value } }); }
   try {
-    const [r, cg] = await Promise.all([searchMarket(make.value, model.value, page), page === 1 ? catalog(make.value, model.value) : Promise.resolve([])]);
+    const r = await searchMarket(make.value, model.value, page, f.cyl);
     const seen = new Set(hits.value.map(h => h.src + h.id));
-    for (const h of [...r.hits, ...cg]) if (!seen.has(h.src + h.id)) { seen.add(h.src + h.id); hits.value.push(h); }
+    for (const h of r.hits) if (!seen.has(h.src + h.id)) { seen.add(h.src + h.id); hits.value.push(h); }
     next.value = r.next;
   } catch { error.value = true; }
   busy.value = false; searched.value = true;
@@ -42,17 +42,20 @@ const n = (x: string) => Number(String(x).replace(/[^\d]/g, "")) || 0;
 const FUEL: Record<string, RegExp> = { gas: /^gas(oline)?$|essence|petrol/i, hybrid: /hybrid/i, diesel: /diesel/i, electric: /^electric/i };
 const shown = computed(() => {
   const list = hits.value.filter(h =>
-    (!n(f.maxAge) || (h.y || 0) >= new Date().getFullYear() - n(f.maxAge)) && (!f.trim.trim() || `${h.trim || ""} ${h.t}`.toLowerCase().includes(f.trim.trim().toLowerCase())) && (!n(f.priceMax) || (h.p || 0) <= n(f.priceMax)) && (!n(f.kmMax) || (h.k ?? 0) <= n(f.kmMax))
+    (!n(f.yearMin) || (h.y || 0) >= n(f.yearMin)) && (!n(f.yearMax) || (h.y || 0) <= n(f.yearMax)) && (!f.trim || trimOf(h) === f.trim) && (!n(f.priceMax) || (h.p || 0) <= n(f.priceMax)) && (!n(f.kmMax) || (h.k ?? 0) <= n(f.kmMax))
     && (!f.trans || !h.tr || (f.trans === "auto") === /auto/i.test(h.tr)) && (!f.fuel || !h.fu || FUEL[f.fuel].test(h.fu)) && (!f.seller || h.st === f.seller));
   const key: Record<string, (h: MarketHit) => number> = { d: h => h.d ?? 999, p: h => h.p ?? 1e9, pd: h => -(h.p ?? 0), k: h => h.k ?? 1e9, y: h => -(h.y ?? 0) };
   return list.sort((a, b) => key[f.sort](a) - key[f.sort](b));
 });
-// Trim suggestions: the first meaningful word of the listings' version text, most common first.
+// Trim choices: the trims found in the current results (see trimOf), most common first.
 const trims = computed(() => {
   const c: Record<string, number> = {};
-  for (const h of hits.value) { const w = String(h.trim || "").split(/[\s/,|]+/).find(x => /^[A-Za-zÀ-ÿ][\w-]{2,}$/.test(x) && !/^(awd|fwd|rwd|quattro|auto|cuir|mags|tfsi|tdi)$/i.test(x)); if (w) { const k = w[0].toUpperCase() + w.slice(1).toLowerCase(); c[k] = (c[k] || 0) + 1; } }
-  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k]) => k);
+  for (const h of hits.value) { const t = trimOf(h); if (t) c[t] = (c[t] || 0) + 1; }
+  return Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => ({ k, v }));
 });
+watch(trims, l => { if (f.trim && !l.some(t => t.k === f.trim)) f.trim = ""; });
+// Engine = number of cylinders, filtered by AutoTrader itself (like its own "Cylinders" filter), so a change searches again.
+watch(() => f.cyl, () => run());
 const visible = computed(() => shown.value.slice(0, limit.value));
 watch(f, () => { limit.value = PAGE; });
 // Infinite scroll: when the end of the grid comes into view, show 12 more (fetching the next page when needed); stops when nothing is left.
@@ -64,7 +67,7 @@ async function more() {
 const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { rootMargin: "400px" }) : null;
 const sentinel = (el: unknown) => { io?.disconnect(); if (el) io?.observe(el as Element); };
 onBeforeUnmount(() => io?.disconnect());
-const SITE: Record<string, string> = { autotrader: "AutoTrader", cargurus: "CarGurus" };
+const SITE: Record<string, string> = { autotrader: "AutoTrader" };
 const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.src, u: h.u, id: h.id } });
 </script>
 
@@ -84,8 +87,10 @@ const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.sr
     <div class="mk-body">
       <aside class="mk-side" :aria-label="M.sort">
         <label>{{ M.sort }}<select v-model="f.sort"><option v-for="(v, k) in M.sorts" :key="k" :value="k">{{ v }}</option></select></label>
-        <label>{{ M.trim }}<input v-model="f.trim" :placeholder="M.trimPh" list="mk-trims"><datalist id="mk-trims"><option v-for="t in trims" :key="t" :value="t" /></datalist></label>
-        <label>{{ M.maxAge }}<select v-model="f.maxAge"><option value="">{{ M.any }}</option><option v-for="a in [1, 2, 3, 4, 5, 7, 10, 15]" :key="a" :value="String(a)">{{ a === 1 ? M.year1 : fill(M.years, { n: a }) }}</option></select></label>
+        <label>{{ M.engine }}<select v-model="f.cyl"><option value="">{{ M.any }}</option><option v-for="(v, k) in M.cyls" :key="k" :value="k">{{ v }}</option></select></label>
+        <label>{{ M.trim }}<select v-model="f.trim" :disabled="!trims.length"><option value="">{{ M.any }}</option><option v-for="t in trims" :key="t.k" :value="t.k">{{ t.k }} ({{ t.v }})</option></select></label>
+        <label>{{ M.yearMin }}<input v-model="f.yearMin" inputmode="numeric" maxlength="4" placeholder="2018"></label>
+        <label>{{ M.yearMax }}<input v-model="f.yearMax" inputmode="numeric" maxlength="4" placeholder="2024"></label>
         <label>{{ M.priceMax }}<input v-model="f.priceMax" inputmode="numeric"></label>
         <label>{{ M.kmMax }}<input v-model="f.kmMax" inputmode="numeric"></label>
         <label>{{ M.trans }}<select v-model="f.trans"><option value="">{{ M.any }}</option><option value="auto">{{ M.auto }}</option><option value="manual">{{ M.manual }}</option></select></label>

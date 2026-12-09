@@ -6,7 +6,7 @@
 //     flags listings with no price as `gone`, adds photos if missing. Status and steps are never touched.
 // Results go to config/prices (shared), shown by PriceCheckBar.vue.
 import { reactive } from "vue";
-import { addDoc, canWrite, queue, state, syncCatalog } from "../data/store";
+import { addDoc, canWrite, queue, state } from "../data/store";
 import type { Car, PriceRun, SearchSettings } from "../data/types";
 import { extVersion, hasExtension, readWithExtension, searchWithExtension } from "./extension";
 import { findSaved, mergeExtras, mergeHistory, parseImport, MAX_PHOTOS, ACC_RE, CAM_RE } from "./importer";
@@ -23,28 +23,21 @@ export const checkable = (cars: Car[]) => cars.filter(c => ACTIVE.has(c.status |
 export function isDue(p: PriceRun | null, now = Date.now()) { return !p?.lastRun || now - Date.parse(p.lastRun) > DUE_MS; }
 
 // ---- auto-search --------------------------------------------------------------------------------
-/** CarGurus.ca search pages per model (ids checked on cargurus.ca, Nov 2026). Location comes from the browser (VPN). */
-const CG: Record<string, string> = {
-  "audi q5": "https://www.cargurus.ca/Cars/l-Used-Audi-Q5-d1988",
-  "audi q5 sportback": "https://www.cargurus.ca/Cars/l-Used-Audi-Q5-Sportback-d3140",
-};
 // Test build (npm run dev:mock / e2e): local fake pages shaped like CarGurus.ca instead of the real site.
 const MOCK = import.meta.env.MODE === "mock";
 /** A Canadian postal code in the Search settings' centre field ("A1A 1A1"), stored members-only, never in the code. */
 export const postalOf = (s: SearchSettings) => { const m = String(s.center || "").toUpperCase().match(/\b([A-Z]\d[A-Z]) ?(\d[A-Z]\d)\b/); return m ? m[1] + m[2] : ""; };
-/** The search pages to read, one per site the settings allow: CarGurus.ca and AutoTrader.ca, centred on the postal code. */
+/** The search pages to read: AutoTrader.ca, centred on the postal code (CarGurus was dropped, Dec 2026). */
 export function searchUrls(s: SearchSettings): { src: string; url: string }[] {
   const on = (x: string) => !Array.isArray(s.sources) || s.sources.includes(x);
-  if (MOCK) return [{ src: "cargurus", url: location.origin + "/fake-srp.html" }, { src: "autotrader", url: location.origin + "/fake-at-srp.html" }].filter(x => on(x.src));
-  const pc = postalOf(s), r = s.radiusKm || 100, out: { src: string; url: string }[] = [];
-  const cg = CG[String(s.model || "").trim().toLowerCase().replace(/\s+/g, " ")];
-  if (cg && on("cargurus")) out.push({ src: "cargurus", url: cg + (pc ? `?zip=${pc}&distance=${r}` : "") });
+  if (MOCK) return [{ src: "autotrader", url: location.origin + "/fake-at-srp.html" }].filter(x => on(x.src));
+  const pc = postalOf(s), out: { src: string; url: string }[] = [];
   const [make, ...rest] = String(s.model || "").trim().toLowerCase().split(/\s+/);
   if (make && rest.length && on("autotrader")) out.push({ src: "autotrader", url: `https://www.autotrader.ca/cars/${encodeURIComponent(make)}/${rest.map(encodeURIComponent).join("-")}/` + (pc ? `?zip=${pc}` : "") });
   return out;
 }
 export const searchUrl = (s: SearchSettings) => searchUrls(s)[0]?.url || null;
-export const searchOn = (s: SearchSettings) => !!s.enabled && (!Array.isArray(s.sources) || s.sources.includes("cargurus"));
+export const searchOn = (s: SearchSettings) => !!s.enabled && (!Array.isArray(s.sources) || s.sources.includes("autotrader"));
 export const searchNeedsUpdate = () => hasExtension.value && extVersion.value !== "" && extVersion.value < "1.6.0";
 export function isSearchDue(p: PriceRun | null, s: SearchSettings, now = Date.now()) {
   if (!searchOn(s) || !searchUrls(s).length) return false;
@@ -124,7 +117,6 @@ export async function runDaily(opts: { search: boolean; prices: boolean }): Prom
       Object.assign(run, { phase: "search", done: 0, total: 1 });
       Object.assign(res, { searchRun: now, found: [], blocked: false, searchTotal: null });
       const data = await findCars(s);
-      await syncCatalog(data.hits, detailUrl); // public CarGurus catalog for the "Mașini" page
       if (data.blocked.length && !data.hits.length) res.blocked = true;
       else {
         res.searchTotal = data.total;

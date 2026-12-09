@@ -18,7 +18,7 @@ import StatusBanner from "../components/StatusBanner.vue";
 import AIcon from "../components/AIcon.vue";
 
 const L = computed(() => t.value.live);
-const SITE: Record<string, string> = { cargurus: "CarGurus", autotrader: "AutoTrader" };
+const SITE: Record<string, string> = { autotrader: "AutoTrader" };
 const DEF = { q: "", radius: "100", yearMin: "", yearMax: "", priceMin: "", priceMax: "", kmMax: "", trim: "", seller: "", trans: "", awd: false, fuel: "", color: "", maxDays: "", drop: false, eq: [] as string[], sort: "distance" };
 const load = (): typeof DEF => { try { return { ...DEF, ...JSON.parse(localStorage.getItem("hub-find") || "{}") }; } catch { return { ...DEF }; } };
 const f = reactive<typeof DEF>(load());
@@ -29,7 +29,7 @@ watch(f, v => { try { localStorage.setItem("hub-find", JSON.stringify(v)); } cat
 const n = (x: unknown) => Number(String(x ?? "").replace(/[^\d]/g, "")) || null;
 const settings = computed<SearchSettings>(() => ({ ...state.search, enabled: true, model: f.q.trim(), center: state.search.center || "", radiusKm: 100, // fixed: the owner's postal code (config/search, members only) + 100 km
   yearMin: n(f.yearMin), yearMax: n(f.yearMax), maxPrice: n(f.priceMax), maxKm: n(f.kmMax), trims: [], mustAcc: false, must360: false,
-  dealers: f.seller !== "private", privates: f.seller !== "dealer", exclude: state.search.exclude || "", sources: ["cargurus", "autotrader"] }));
+  dealers: f.seller !== "private", privates: f.seller !== "dealer", exclude: state.search.exclude || "", sources: ["autotrader"] }));
 const urls = computed(() => searchUrls(settings.value));
 const ready = computed(() => hasExtension.value && !searchNeedsUpdate() && !!postalOf(settings.value) && urls.value.length > 0);
 
@@ -102,7 +102,6 @@ const year = (h: SearchHit) => (h.t.match(/\b(19|20)\d{2}\b/) || [""])[0];
     <p v-if="!hasExtension" class="note pb-warn">{{ L.needExt }}</p>
     <p v-else-if="searchNeedsUpdate()" class="note pb-warn">{{ L.update }}</p>
     <p v-if="!postalOf(settings)" class="note pb-warn">{{ L.needPostal }}</p>
-    <p v-if="!urls.some(u => u.src === 'cargurus')" class="note">{{ L.cgNote }}</p>
     <p v-for="b in blocked" :key="b" class="note pb-warn">{{ fill(L.blocked, { s: b }) }}</p>
 
     <div class="se">

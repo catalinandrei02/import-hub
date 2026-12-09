@@ -101,6 +101,7 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
           <button type="button" :aria-pressed="dealer" data-seller="dealer" @click="dealer = true">{{ L.dealer }}</button>
           <button type="button" :aria-pressed="!dealer" data-seller="private" @click="dealer = false">{{ L.priv }}</button>
         </div>
+        <p class="note lp-gst">{{ L.gstInfo }}</p>
         <p class="lp-big" id="lp-total">{{ eur(calc.total) }}</p>
         <p class="note">{{ L.total }}</p>
       </div>
@@ -115,7 +116,7 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
 
     <section id="preturi" class="lp-band lp-alt"><div class="lp-in">
       <h2>{{ L.priceH }}</h2>
-      <div class="lp-packs"><article v-for="(p, i) in L.packs" :key="p[0]" :class="{ featured: i === 1 }"><h3>{{ p[0] }}</h3><p class="lp-big">{{ p[1] }}</p><p>{{ p[2] }}</p></article></div>
+      <div class="lp-packs"><article v-for="(p, i) in L.packs" :key="p[0]" :class="{ featured: i === 0 }"><h3>{{ p[0] }}</h3><p class="lp-big">{{ p[1] }}</p><p>{{ p[2] }}</p></article></div>
       <p class="note">{{ L.priceNote }}</p>
     </div></section>
 
@@ -125,14 +126,13 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
     </div></section>
 
     <section id="oferta" class="lp-band lp-alt"><div class="lp-in lp-form-wrap">
-      <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p></div>
+      <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p><p><RouterLink class="link" to="/masini">{{ L.formSearch }} →</RouterLink></p></div>
       <p v-if="sent" class="lp-sent" role="status" data-lead="sent">{{ L.sent }}</p>
       <form v-else class="lp-form" novalidate @submit.prevent="send">
         <label class="lp-field"><span>{{ L.f.name }}</span><input id="lp-name" v-model="f.name" autocomplete="name" maxlength="80"></label>
         <label class="lp-field"><span>{{ L.f.phone }}</span><input id="lp-phone" v-model="f.phone" type="tel" autocomplete="tel" maxlength="40"></label>
         <label class="lp-field"><span>{{ L.f.email }}</span><input id="lp-email" v-model="f.email" type="email" autocomplete="email" maxlength="120"></label>
-        <label class="lp-field"><span>{{ L.f.want }}</span><input id="lp-want" v-model="f.want" maxlength="200" placeholder="Audi Q5 2021–2023, Technik"></label>
-        <label class="lp-field"><span>{{ L.f.budget }}</span><input id="lp-budget" v-model="f.budget" inputmode="numeric" maxlength="20"></label>
+        <label class="lp-field wide"><span>{{ L.f.want }}</span><input id="lp-want" v-model="f.want" type="url" inputmode="url" maxlength="200" :placeholder="L.wantPh"></label>
         <label class="lp-field wide"><span>{{ L.f.msg }}</span><textarea id="lp-msg" v-model="f.msg" rows="3" maxlength="2000"></textarea></label>
         <label class="lp-check wide"><input id="lp-consent" v-model="f.consent" type="checkbox"> <span>{{ L.f.consent }}</span></label>
         <p v-if="err" class="lp-err wide" role="alert">{{ err }}</p>
