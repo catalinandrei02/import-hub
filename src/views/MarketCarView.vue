@@ -2,14 +2,14 @@
 // Public car page (#/masina?src=&u=&id=): photos, the listing's facts translated, equipment, the cost breakdown up to the
 // car cleared in the EU plus our fee, and one action: contact Québec Auto. AutoTrader details come live from the Worker;
 // CarGurus cars come from the synced catalog (fewer details, link to the listing).
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { fill, lang } from "../i18n";
 import { MARKET, tw } from "../i18n/market";
-import { FEE_EUR } from "../i18n/landing";
+import { FEE_EUR, ROAD_CLUJ_EUR } from "../i18n/landing";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
-import { catalog, getCar, marketReady, type MarketCar } from "../lib/market";
+import { catalog, getCar, marketReady, translateDesc, type MarketCar } from "../lib/market";
 import { cad, fmt } from "../lib/format";
 import { submitLead } from "../data/store";
 import PublicHead from "../components/PublicHead.vue";
@@ -36,7 +36,7 @@ const eur = (v: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" :
 const cost = computed(() => {
   if (!car.value?.p) return null;
   const r = landed(car.value.p, dealer.value, DEF_COSTS);
-  return { vals: [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, FEE_EUR], total: r.total - r.road - r.rar + FEE_EUR };
+  return { vals: [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, ROAD_CLUJ_EUR, r.rar, FEE_EUR], total: r.total - r.road + ROAD_CLUJ_EUR + FEE_EUR };
 });
 const specRows = computed(() => {
   const c = car.value; if (!c) return [] as [string, string][];
@@ -48,7 +48,14 @@ const specRows = computed(() => {
 });
 const eqList = computed(() => Object.entries(car.value?.eq || {}).filter(([, v]) => v.length));
 const eqCount = computed(() => eqList.value.reduce((a, [, v]) => a + v.length, 0));
-const descShort = computed(() => (car.value?.desc || "").slice(0, 700));
+const descTr = ref(""), showOrig = ref(false);
+watch([car, lang], async ([c, l]) => {
+  descTr.value = "";
+  if (!c?.desc) return;
+  try { const u = c.u; const r = await translateDesc(u, l); if (car.value?.u === u && lang.value === l) descTr.value = r.text; } catch { /* keep the original */ }
+}, { immediate: true });
+const descText = computed(() => (!showOrig.value && descTr.value) || car.value?.desc || "");
+const descShort = computed(() => descText.value.slice(0, 700));
 const SITE: Record<string, string> = { autotrader: "AutoTrader.ca", cargurus: "CarGurus.ca" };
 
 const f = reactive({ name: "", phone: "", email: "", msg: "", consent: false });
@@ -113,9 +120,9 @@ async function send() {
           <dl class="mc-costs"><div v-for="(v, i) in cost.vals" :key="i" :class="{ zero: !v }"><dt>{{ M.cost[i] }}</dt><dd>{{ eur(v) }}</dd></div>
             <div class="tot"><dt>{{ M.total }}</dt><dd>{{ eur(cost.total) }}</dd></div></dl></section>
 
-        <section v-if="car.desc" class="mc-sec"><h2>{{ M.desc }}</h2><p class="note">{{ M.descNote }}</p>
-          <p class="mc-desc">{{ allDesc ? car.desc : descShort }}<template v-if="!allDesc && car.desc.length > 700">…</template></p>
-          <button v-if="!allDesc && car.desc.length > 700" class="link" type="button" @click="allDesc = true">{{ M.showMore }}</button></section>
+        <section v-if="car.desc" class="mc-sec"><h2>{{ M.desc }}</h2><p v-if="descTr" class="note">{{ M.descNote }} · <button class="link" type="button" @click="showOrig = !showOrig">{{ showOrig ? M.descTr : M.descOrig }}</button></p>
+          <p class="mc-desc">{{ allDesc ? descText : descShort }}<template v-if="!allDesc && descText.length > 700">…</template></p>
+          <button v-if="!allDesc && descText.length > 700" class="link" type="button" @click="allDesc = true">{{ M.showMore }}</button></section>
 
         <section id="mc-contact" class="mc-sec mc-contact"><h2>{{ M.ctaH }}</h2><p>{{ M.ctaLead }}</p>
           <p v-if="sent" class="chip ok" role="status">{{ M.sent }}</p>

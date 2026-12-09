@@ -15,7 +15,7 @@ const MOCK = import.meta.env.MODE === "mock";
 // Our Worker (public address, not a secret; the postal code is a secret inside it). VITE_MARKET_API overrides it.
 export const MARKET_API = String(import.meta.env.VITE_MARKET_API || "https://quebecauto-market.quebecauto.workers.dev").replace(/\/$/, "");
 export const marketReady = () => MOCK || !!MARKET_API;
-export const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const slug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 async function api(path: string): Promise<any> {
   if (MOCK) return (await import("../data/mockMarket")).mockApi(path);
@@ -27,7 +27,15 @@ async function api(path: string): Promise<any> {
 export async function searchMarket(make: string, model: string, page = 1): Promise<{ hits: MarketHit[]; total: number | null; next: number | null }> {
   return api(`/search?make=${encodeURIComponent(slug(make))}&model=${encodeURIComponent(slug(model))}&page=${page}`);
 }
+const modelCache: Record<string, Promise<string[]>> = {};
+/** A make's models, read live from AutoTrader through the Worker (cached per visit). */
+export function getModels(make: string): Promise<string[]> {
+  if (!make) return Promise.resolve([]);
+  return (modelCache[make] ||= api(`/models?make=${encodeURIComponent(slug(make))}`).then(r => r.models as string[]).catch(() => { delete modelCache[make]; return []; }));
+}
 export const getCar = (u: string): Promise<MarketCar> => api(`/car?u=${encodeURIComponent(u)}`);
+/** The seller's description translated into the page language (Workers AI). */
+export const translateDesc = (u: string, lang: string): Promise<{ text: string }> => api(`/tr?u=${encodeURIComponent(u)}&lang=${lang}`);
 
 /** CarGurus cars synced by the extension (public read). Matches make + model in the title. */
 export async function catalog(make: string, model: string): Promise<MarketHit[]> {

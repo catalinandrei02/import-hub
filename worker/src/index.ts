@@ -2,7 +2,7 @@
 //   GET /search?make=audi&model=q5&page=1  → AutoTrader.ca results around env.CENTER, Québec only, ≤ RADIUS_KM
 //   GET /car?id=<listing uuid>&u=<autotrader.ca/offers/... url> → one listing's details for the public car page
 // Responses are cached 15 min at the edge. Data read from the site is data: we only copy known fields.
-export interface Env { CENTER: string; ORIGINS: string; RADIUS_KM: string }
+export interface Env { CENTER: string; ORIGINS: string; RADIUS_KM: string; AI?: { run(model: string, input: unknown): Promise<any> } }
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const SLUG = /^[a-z0-9-]{1,30}$/;
@@ -40,10 +40,10 @@ function hit(x: any) {
 
 async function search(q: URLSearchParams, env: Env) {
   const make = (q.get("make") || "").toLowerCase(), model = (q.get("model") || "").toLowerCase().replace(/\s+/g, "-");
-  if (!SLUG.test(make) || (model && !SLUG.test(model))) return { error: "bad query" };
+  if ((make && !SLUG.test(make)) || (model && (!make || !SLUG.test(model)))) return { error: "bad query" };
   const start = Math.max(1, Math.min(50, Number(q.get("page")) || 1));
   const zip = String(env.CENTER || "").replace(/\s+/g, "").toUpperCase(), radius = Number(env.RADIUS_KM) || 100;
-  const base = `https://www.autotrader.ca/cars/${make}/${model ? model + "/" : ""}`;
+  const base = `https://www.autotrader.ca/cars/${make ? make + "/" : ""}${model ? model + "/" : ""}`;
   const out: any[] = []; let total: number | null = null, pages: number | null = null, last = start - 1;
   for (let page = start; page < start + PAGES_PER_CALL; page++) {
     const html = await get(`${base}?zip=${encodeURIComponent(zip)}&page=${page}`);
@@ -80,6 +80,32 @@ async function car(q: URLSearchParams) {
   };
 }
 
+// GET /models?make=audi → the make's models as AutoTrader lists them; cached 7 days.
+async function models(q: URLSearchParams, env: Env) {
+  const make = (q.get("make") || "").toLowerCase();
+  if (!SLUG.test(make)) return { error: "bad query" };
+  const html = await get(`https://www.autotrader.ca/cars/${make}/?zip=${encodeURIComponent(String(env.CENTER || "").replace(/\s+/g, ""))}`);
+  const pp = html && nextData(html)?.props?.pageProps;
+  const id = String(pp?.pageQuery?.mmmv || "").split("|")[0], list = pp?.taxonomy?.models?.[id];
+  if (!Array.isArray(list)) return { error: "unavailable" };
+  return { models: [...new Set(list.map((m: any) => String(m?.label || "")).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true })) };
+}
+
+const LANGS: Record<string, string> = { ro: "Romanian", en: "English", fr: "French" };
+// GET /tr?u=<offer>&lang=ro → the seller's description translated by Workers AI (free daily allowance); cached 7 days.
+async function tr(q: URLSearchParams, env: Env) {
+  const lang = q.get("lang") || "";
+  if (!LANGS[lang]) return { error: "bad lang" };
+  const c: any = await car(q);
+  if (c.error) return c;
+  if (!c.desc || !env.AI) return { error: "unavailable" };
+  const r = await env.AI.run("@cf/mistralai/mistral-small-3.1-24b-instruct", { max_tokens: 2500, messages: [
+    { role: "system", content: `You translate used-car listings into natural, correct ${LANGS[lang]} for buyers. If the text says the same thing in two languages, translate it only once. Keep numbers, prices, VIN, names and addresses exactly. Keep the paragraphs and bullet points. Output only the translation, no comments.` },
+    { role: "user", content: c.desc }] });
+  const text = String(r?.response ?? r?.choices?.[0]?.message?.content ?? "").trim().slice(0, 8000);
+  return text ? { text, lang } : { error: "unavailable" };
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url), origin = req.headers.get("origin") || "";
@@ -94,10 +120,12 @@ export default {
     try {
       if (url.pathname === "/search") body = await search(url.searchParams, env);
       else if (url.pathname === "/car") body = await car(url.searchParams);
+      else if (url.pathname === "/models") body = await models(url.searchParams, env);
+      else if (url.pathname === "/tr") body = await tr(url.searchParams, env);
       else body = { error: "not found" };
     } catch { body = { error: "unavailable" }; }
     const status = body.error ? (body.error === "unavailable" ? 502 : 400) : 200;
-    const res = new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? "public, max-age=900" : "no-store", ...cors } });
+    const res = new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? `public, max-age=${url.pathname === "/tr" || url.pathname === "/models" ? 604800 : 900}` : "no-store", ...cors } });
     if (status === 200) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   },

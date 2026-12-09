@@ -1,8 +1,9 @@
 // Public Québec Auto page (LandingView.vue), RO / EN / FR. Brand and fee in one place.
 export const BRAND = "Québec Auto";
 export const FEE_EUR = 1500; // VAT included
+export const ROAD_CLUJ_EUR = 1000; // car transporter Netherlands → Cluj (we only operate in Cluj), indicative
 type L = {
-  nav: [string, string][]; cta: string; login: string; hubOpen: string;
+  nav: [string, string][]; cars: string; cta: string; login: string; hubOpen: string;
   h1: string; sub: string; ctaCalc: string; proof: string[];
   whyH: string; why: [string, string][];
   howH: string; how: [string, string][];
@@ -15,6 +16,7 @@ type L = {
   foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string;
 };
 const ro: L = {
+  cars: "Mașini de vânzare",
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
   cta: "Cere o ofertă", login: "Intră", hubOpen: "Deschide hub-ul",
   h1: "Mașina ta din Québec",
@@ -38,11 +40,11 @@ const ro: L = {
     ["Transport și vamă", "Container Montréal → Rotterdam, vămuire la Roosendaal. Transportul până în România îl oferim prin parteneri."],
     ["Înmatriculare", "Te ajutăm cu dosarul RAR și cu actele pentru înmatriculare."],
   ],
-  calcH: "Cât te costă, vămuită în Olanda", calcLead: "Prețul mașinii din anunț, în dolari canadieni:",
+  calcH: "Cât te costă, adusă în Cluj", calcLead: "Prețul mașinii din anunț, în dolari canadieni:",
   price: "Prețul din anunț (CAD)", seller: "Vânzător", dealer: "Dealer", priv: "Particular",
-  rows: ["Mașina", "GST 5 % (dealer)", "Transport maritim", "Asigurare", "Taxă vamală 10 %", "TVA 21 %", "Vamă și port (NL)", "Taxa Québec Auto (TVA inclus)"],
-  total: "Total, vămuită în Olanda",
-  calcNote: "Estimare cu cursul de 0,64 €/CAD. Taxa noastră de 1.500 € acoperă doar verificarea și intermedierea; celelalte rânduri sunt costuri separate (container, asigurare, taxe de import, vamă), plătite la costul real. Transportul în România și RAR-ul nu sunt incluse. Oferta finală are cursul și prețurile zilei.",
+  rows: ["Mașina", "GST 5 % (dealer)", "Transport maritim (orientativ)", "Asigurare maritimă 1,5 %", "Taxă vamală 10 % (orientativ)", "TVA 21 %", "Vamă și port (NL)", "Transport Olanda → Cluj (orientativ)", "RAR (omologare)", "Taxa Québec Auto (TVA inclus)"],
+  total: "Total estimat, în Cluj",
+  calcNote: "Estimare cu cursul de 0,64 €/CAD. Taxa noastră de 1.500 € acoperă doar verificarea și intermedierea; celelalte rânduri sunt costuri separate, plătite la costul real. Transportul (maritim și Olanda → Cluj) și vama sunt orientative; asigurarea maritimă e 1,5 % din prețul mașinii. Oferta finală are cursul și prețurile zilei.",
   priceH: "Un singur preț",
   packs: [["Căutare", "300 €", "Variante din Québec cu cost total și până la 2 inspecții. Se scade din taxă dacă cumperi prin noi."], ["Intermediere completă", "1.500 €", "Căutare, inspecție, negocierea și intermedierea vânzării, organizarea exportului și a importului. TVA inclus. Nu include containerul, taxele de import, transportul în România și RAR-ul."], ["Doar inspecție", "150 €", "Ai găsit singur o mașină în zona Montréal? O verificăm pe loc."]],
   priceNote: "Prețurile includ TVA. Containerul (transportul maritim), taxa vamală și TVA-ul de import, transportul în România și RAR-ul nu sunt incluse; le plătești separat, la costul real, iar transportul și RAR-ul le putem organiza prin parteneri.",
@@ -61,6 +63,7 @@ const ro: L = {
   foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome", sMake: "Marcă", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "Căutăm la dealeri și particulari din Québec, în jurul Montréalului", sGo: "Caută mașina",
 };
 const en: L = {
+  cars: "Cars for sale",
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
   cta: "Ask for an offer", login: "Sign in", hubOpen: "Open the hub",
   h1: "Your car from Québec",
@@ -84,11 +87,11 @@ const en: L = {
     ["Shipping and customs", "Container Montréal → Rotterdam, clearance in Roosendaal. Transport to Romania through our partners."],
     ["Registration", "We help with the RAR file and the registration papers."],
   ],
-  calcH: "What it costs, cleared in the Netherlands", calcLead: "The car's listed price, in Canadian dollars:",
+  calcH: "What it costs, delivered to Cluj", calcLead: "The car's listed price, in Canadian dollars:",
   price: "Listed price (CAD)", seller: "Seller", dealer: "Dealer", priv: "Private",
-  rows: ["The car", "GST 5 % (dealer)", "Ocean freight", "Insurance", "Customs duty 10 %", "VAT 21 %", "Customs and port (NL)", "Québec Auto fee (VAT incl.)"],
-  total: "Total, cleared in the Netherlands",
-  calcNote: "Estimate at 0.64 €/CAD. Our 1,500 € fee covers only checking and brokering; the other lines are separate costs (container, insurance, import taxes, customs), paid at cost. Transport to Romania and RAR aren't included. The final offer uses the day's rates and prices.",
+  rows: ["The car", "GST 5 % (dealer)", "Ocean freight (indicative)", "Marine insurance 1.5 %", "Customs duty 10 % (indicative)", "VAT 21 %", "Customs and port (NL)", "Transport Netherlands → Cluj (indicative)", "RAR (registration approval)", "Québec Auto fee (VAT incl.)"],
+  total: "Estimated total, in Cluj",
+  calcNote: "Estimate at 0.64 €/CAD. Our 1,500 € fee covers only checking and brokering; the other lines are separate costs, paid at cost. Transport (sea and Netherlands → Cluj) and customs are indicative; marine insurance is 1.5 % of the car price. The final offer uses the day's rates and prices.",
   priceH: "One price",
   packs: [["Search", "300 €", "Options from Québec with the full cost and up to 2 inspections. Deducted from the fee if you buy through us."], ["Full brokerage", "1,500 €", "Search, inspection, negotiating and brokering the sale, arranging the export and the import. VAT included. Doesn't include the container, import taxes, transport to Romania or RAR."], ["Inspection only", "150 €", "Found a car around Montréal yourself? We check it in person."]],
   priceNote: "Prices include VAT. The container (ocean freight), import duty and VAT, transport to Romania and RAR aren't included; you pay them separately at cost, and we can arrange transport and RAR through partners.",
@@ -107,6 +110,7 @@ const en: L = {
   foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension", sMake: "Make", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "We search Québec dealers and private sellers around Montréal", sGo: "Find my car",
 };
 const fr: L = {
+  cars: "Véhicules à vendre",
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
   cta: "Demander une offre", login: "Se connecter", hubOpen: "Ouvrir le hub",
   h1: "Votre auto du Québec",
@@ -130,11 +134,11 @@ const fr: L = {
     ["Transport et douane", "Conteneur Montréal → Rotterdam, dédouanement à Roosendaal. Transport vers la Roumanie par nos partenaires."],
     ["Immatriculation", "Nous vous aidons avec le dossier RAR et les documents d'immatriculation."],
   ],
-  calcH: "Ce que ça coûte, dédouané aux Pays-Bas", calcLead: "Le prix de l'annonce, en dollars canadiens :",
+  calcH: "Ce que ça coûte, livré à Cluj", calcLead: "Le prix de l'annonce, en dollars canadiens :",
   price: "Prix de l'annonce ($ CA)", seller: "Vendeur", dealer: "Concessionnaire", priv: "Particulier",
-  rows: ["Le véhicule", "TPS 5 % (concessionnaire)", "Fret maritime", "Assurance", "Droits de douane 10 %", "TVA 21 %", "Douane et port (NL)", "Frais Québec Auto (TVA incl.)"],
-  total: "Total, dédouané aux Pays-Bas",
-  calcNote: "Estimation à 0,64 €/$ CA. Nos frais de 1 500 € couvrent seulement la vérification et le courtage ; les autres lignes sont des coûts séparés (conteneur, assurance, taxes d'importation, douane), payés au prix coûtant. Le transport vers la Roumanie et la RAR ne sont pas inclus. L'offre finale utilise les taux du jour.",
+  rows: ["Le véhicule", "TPS 5 % (concessionnaire)", "Fret maritime (indicatif)", "Assurance maritime 1,5 %", "Droits de douane 10 % (indicatif)", "TVA 21 %", "Douane et port (NL)", "Transport Pays-Bas → Cluj (indicatif)", "RAR (homologation)", "Frais Québec Auto (TVA incl.)"],
+  total: "Total estimé, à Cluj",
+  calcNote: "Estimation à 0,64 €/$ CA. Nos frais de 1 500 € couvrent seulement la vérification et le courtage ; les autres lignes sont des coûts séparés, payés au prix coûtant. Le transport (maritime et Pays-Bas → Cluj) et la douane sont indicatifs ; l'assurance maritime est de 1,5 % du prix. L'offre finale utilise les taux du jour.",
   priceH: "Un seul prix",
   packs: [["Recherche", "300 €", "Des options au Québec avec le coût total et jusqu'à 2 inspections. Déduit des frais si vous achetez par nous."], ["Courtage complet", "1 500 €", "Recherche, inspection, négociation et courtage de la vente, organisation de l'export et de l'import. TVA incluse. Ne comprend pas le conteneur, les taxes d'importation, le transport vers la Roumanie ni la RAR."], ["Inspection seule", "150 €", "Vous avez trouvé un véhicule dans la région de Montréal ? Nous le vérifions sur place."]],
   priceNote: "Les prix incluent la TVA. Le conteneur (fret maritime), les droits et la TVA d'importation, le transport vers la Roumanie et la RAR ne sont pas inclus ; vous les payez à part, au prix coûtant, et nous pouvons organiser le transport et la RAR par des partenaires.",

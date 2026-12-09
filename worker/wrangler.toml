@@ -4,6 +4,9 @@ name = "quebecauto-market"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+[ai]
+binding = "AI"
+
 [vars]
 ORIGINS = "https://catalinandrei02.github.io,http://localhost:5173,http://localhost:4173"
 RADIUS_KM = "100"

@@ -1,18 +1,4 @@
-// Popular makes and models on Québec used-car sites, for the landing search (any model can still be typed in the hub).
-export const MAKES: Record<string, string[]> = {
-  Audi: ["Q5", "Q5 Sportback", "Q3", "Q7", "Q8", "A4", "A5", "A6", "e-tron"],
-  BMW: ["X3", "X5", "X1", "X4", "3 Series", "5 Series"],
-  "Mercedes-Benz": ["GLC", "GLE", "GLA", "C-Class", "E-Class"],
-  Porsche: ["Macan", "Cayenne"],
-  Lexus: ["RX", "NX", "UX"],
-  Acura: ["RDX", "MDX"],
-  Volvo: ["XC60", "XC90", "XC40"],
-  Toyota: ["RAV4", "Highlander", "Corolla", "Camry"],
-  Honda: ["CR-V", "Civic", "HR-V", "Pilot"],
-  Mazda: ["CX-5", "CX-50", "CX-30", "Mazda3"],
-  Subaru: ["Forester", "Outback", "Crosstrek"],
-  Hyundai: ["Tucson", "Santa Fe", "Kona"],
-  Kia: ["Sportage", "Sorento", "Telluride"],
-  Ford: ["Escape", "Explorer", "F-150", "Mustang"],
-  Tesla: ["Model 3", "Model Y"],
-};
+// Every make AutoTrader.ca lists (taxonomy of its search page, Dec 2026); TOP_MAKES are the ones it shows first.
+// Models are read live per make from the Worker (`getModels` in market.ts).
+export const TOP_MAKES: string[] = ["Acura", "Alfa Romeo", "Audi", "BMW", "Buick", "Cadillac", "Chevrolet", "Chrysler", "Dodge", "Ferrari", "Ford", "Genesis", "GMC", "Honda", "Hyundai", "Infiniti", "Jaguar", "Jeep", "Kia", "Lamborghini", "Land Rover", "Lexus", "Lincoln", "Maserati", "Mazda", "Mercedes-Benz", "MINI", "Mitsubishi", "Nissan", "Porsche", "RAM", "Subaru", "Tesla", "Toyota", "Volkswagen", "Volvo"];
+export const ALL_MAKES: string[] = ["AC", "Acadian", "Acura", "Alfa Romeo", "Allard", "Alpina", "Alvis", "AM General", "AMC", "American Bantam", "Amphicar", "ASA", "Aston Martin", "Asuna", "Auburn", "Audi", "Aurora", "Austin", "Austin-Healey", "Bentley", "BMW", "BrightDrop", "Bugatti", "Buick", "Cadillac", "Chamonix", "Chevrolet", "Chrysler", "Citroën", "Clenet", "Cord", "Daewoo", "Daihatsu", "Datsun", "De Tomaso", "Dodge", "Eagle", "Excalibur", "Factory Five Racing", "Ferrari", "Fiat", "Fisker", "Ford", "Freightliner", "Genesis", "Geo", "GMC", "Hino", "Honda", "HUMMER", "Hyundai", "Ineos", "Infiniti", "International", "Isuzu", "Jaguar", "Jeep", "Jensen", "Karma", "Kia", "Koenigsegg", "Lada", "Lamborghini", "Lancia", "Land Rover", "Lexus", "Lincoln", "Lordstown", "Lotus", "Lucid", "Maserati", "Maybach", "Mazda", "McLaren", "Mercedes-Benz", "Mercury", "Merkur", "Meteor", "MG", "MINI", "Mitsubishi", "Monarch", "Morgan", "MV-1", "Nissan", "Oakland", "Oldsmobile", "Panoz", "Peugeot", "Pininfarina", "Plymouth", "Polestar", "Pontiac", "Porsche", "RAM", "Rambler", "Renault", "Rivian", "Rolls-Royce", "Rover", "Saab", "Saleen", "Saturn", "Scion", "SEAT", "Shelby", "smart", "Spyker", "Sterling", "Studebaker", "Subaru", "Sunbeam", "Suzuki", "Tesla", "Toyota", "Triumph", "TVR", "Unspecified", "Vanderhall", "VinFast", "Volkswagen", "Volvo", "Willys", "Yugo"];

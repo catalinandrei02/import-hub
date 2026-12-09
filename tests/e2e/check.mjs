@@ -334,7 +334,7 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   // Public car search: hero search → #/masini (mock API) → a car page with the cost breakdown and the contact form.
   await p.click('[data-act="lp-find"]'); await sleep(900);
   report.checks.market = await p.evaluate(() => [location.hash.split("?")[0], document.querySelectorAll(".mk-card").length].join(" "));
-  await p.click('[data-act="mk-more"]').catch(() => {}); await sleep(600);
+  await p.evaluate(() => document.querySelector('[data-act="mk-more"]')?.scrollIntoView()).catch(() => {}); await sleep(800);
   report.checks.marketMore = await p.$$eval(".mk-card", l => l.length);
   for (const w of [390, 1440]) { await p.setViewport({ width: w, height: 900 }); await sleep(200); const o = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth); if (o) report.overflow.push("market " + w); }
   await p.click(".mk-card .mk-t"); await sleep(700);

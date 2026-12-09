@@ -1,21 +1,26 @@
 <script setup lang="ts">
 // Public Québec Auto page (no sign-in): what we do, why it's different, a cost calculator, prices, FAQ and a request form.
 // The family/partner hub stays behind the login at #/cars. Texts: src/i18n/landing.ts (RO/EN/FR).
-import { computed, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import { lang } from "../i18n";
-import { FEE_EUR, LANDING } from "../i18n/landing";
+import { FEE_EUR, LANDING, ROAD_CLUJ_EUR } from "../i18n/landing";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { state, submitLead } from "../data/store";
 import BrandLogo from "../components/BrandLogo.vue";
 import heroCar from "../assets/hero-car.jpg";
 import heroCarSm from "../assets/hero-car-sm.jpg";
-import { useRouter } from "vue-router";
-import { MAKES } from "../lib/makes";
+import { useRoute, useRouter } from "vue-router";
+import { ALL_MAKES, TOP_MAKES } from "../lib/makes";
+import { MARKET } from "../i18n/market";
+import { getModels } from "../lib/market";
 
 const L = computed(() => LANDING[lang.value]);
 const base = import.meta.env.BASE_URL;
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+// The other public pages link to a section here as #/?s=<id>.
+const route = useRoute();
+watch(() => route.query.s, async s => { if (typeof s === "string" && s) { await nextTick(); setTimeout(() => go(s), 60); } }, { immediate: true });
 
 // Calculator: the hub's formula, up to the car cleared in NL (no RO transport, no RAR), plus our fee.
 const price = ref("30000"), dealer = ref(true);
@@ -23,8 +28,8 @@ const eur = (n: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" :
 const calc = computed(() => {
   const p = Number(String(price.value).replace(/[^\d.]/g, "")) || 0;
   const r = landed(p, dealer.value, DEF_COSTS);
-  const vals = [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, FEE_EUR];
-  return { vals, total: r.total - r.road - r.rar + FEE_EUR };
+  const vals = [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, ROAD_CLUJ_EUR, r.rar, FEE_EUR];
+  return { vals, total: r.total - r.road + ROAD_CLUJ_EUR + FEE_EUR };
 });
 
 // Request form → leads/{autoId} (anyone may create one; only admins read them).
@@ -40,11 +45,11 @@ const member = computed(() => state.auth === "ok");
 // Hero search (like the listing sites): make + model; the area is fixed (Montréal region, our partner's radius) and
 // the exact postal code never appears on this public page. Members go to the live search, visitors to the request form.
 const router = useRouter();
-const make = ref("Audi"), model = ref("Q5");
-const models = computed(() => MAKES[make.value] || []);
-function pickMake() { model.value = models.value[0] || ""; }
+const make = ref(""), model = ref(""), models = ref<string[]>([]);
+const MK = computed(() => MARKET[lang.value]);
+async function pickMake() { model.value = ""; models.value = []; const m = make.value, list = await getModels(m); if (make.value === m) models.value = list; }
 function find() {
-  router.push({ path: "/masini", query: { make: make.value, model: model.value } });
+  router.push({ path: "/masini", query: make.value ? { make: make.value, model: model.value } : {} });
 }
 const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the members' Chrome extension (unpacked install)
 </script>
@@ -53,7 +58,7 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
   <div class="lp">
     <header class="lp-head">
       <a class="brand" :href="base + '#/'" @click.prevent="go('top')"><BrandLogo /></a>
-      <nav class="lp-nav" aria-label="Québec Auto"><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
+      <nav class="lp-nav" aria-label="Québec Auto"><RouterLink to="/masini">{{ L.cars }}</RouterLink><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
       <div class="lp-right">
         <label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
         <RouterLink class="btn lp-ghost" to="/cars" data-act="login">{{ member ? L.hubOpen : L.login }}</RouterLink>
@@ -67,8 +72,8 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
         <h1>{{ L.h1 }}</h1>
         <p class="lp-sub">{{ L.sub }}</p>
         <form class="lp-find" role="search" @submit.prevent="find">
-          <label><span class="sr-only">{{ L.sMake }}</span><select id="lp-make" v-model="make" @change="pickMake"><option v-for="(_, m) in MAKES" :key="m" :value="m">{{ m }}</option></select></label>
-          <label><span class="sr-only">{{ L.sModel }}</span><select id="lp-model" v-model="model"><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
+          <label><span class="sr-only">{{ L.sMake }}</span><select id="lp-make" v-model="make" @change="pickMake"><option value="">{{ MK.allMakes }}</option><optgroup :label="MK.popular"><option v-for="m in TOP_MAKES" :key="m" :value="m">{{ m }}</option></optgroup><optgroup :label="MK.allMakes"><option v-for="m in ALL_MAKES" :key="m" :value="m">{{ m }}</option></optgroup></select></label>
+          <label><span class="sr-only">{{ L.sModel }}</span><select id="lp-model" v-model="model" :disabled="!make"><option value="">{{ MK.allModels }}</option><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
           <span class="lp-area" :title="L.sAreaNote"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>{{ L.sArea }}</span>
           <button class="cta" type="submit" data-act="lp-find">{{ L.sGo }}</button>
         </form>

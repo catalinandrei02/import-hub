@@ -12,6 +12,8 @@ export async function mockApi(path: string): Promise<any> {
     const page = Number(u.searchParams.get("page")) || 1;
     return { hits: Array.from({ length: 8 }, (_, k) => car((page - 1) * 8 + k + 1)), total: 16, next: page < 2 ? 2 : null };
   }
+  if (u.pathname === "/models") return { models: ["Q3", "Q5", "Q5 Sportback", "Q7"] };
+  if (u.pathname === "/tr") return { text: "Un singur proprietar, fără accidente." };
   const i = Number((u.searchParams.get("u") || "").match(/sample-(\d+)/)?.[1] || 1);
   return { ...car(i), vin: "WA1BAAFY0M2000000", median: 27000, cat: 1, images: [], listed: "2026-11-20", carfax: true, desc: "Un seul propriétaire.\n\nOne owner, no accidents.",
     specs: { km: car(i).k, body: "SUV", color: "Black", seats: 5, doors: 4, trans: "Automatic", gears: 7, drive: "All Wheel Drive", fuel: "Gasoline", hp: 261, kw: 192, engine: "2.0 L", cyl: 4, upholstery: "Black" },
