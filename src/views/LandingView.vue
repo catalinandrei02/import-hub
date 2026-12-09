@@ -81,7 +81,6 @@ function find() {
       <div class="lp-media" aria-hidden="true"><img :src="heroCar" :srcset="`${heroCarSm} 1100w, ${heroCar} 2000w`" sizes="100vw" alt="" fetchpriority="high"></div>
       <div class="lp-hero-in">
         <h1>{{ L.h1 }}</h1>
-        <p class="lp-sub">{{ L.sub }}</p>
         <form class="lp-find" role="search" @submit.prevent="find()">
           <label><span class="sr-only">{{ L.sMake }}</span><select id="lp-make" v-model="make" @change="pickMake"><option value="">{{ MK.allMakes }}</option><optgroup :label="MK.popular"><option v-for="m in TOP_MAKES" :key="m" :value="m">{{ m }}</option></optgroup><optgroup :label="MK.allMakes"><option v-for="m in ALL_MAKES" :key="m" :value="m">{{ m }}</option></optgroup></select></label>
           <label><span class="sr-only">{{ L.sModel }}</span><select id="lp-model" v-model="model" :disabled="!make"><option value="">{{ MK.allModels }}</option><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
