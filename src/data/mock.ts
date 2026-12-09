@@ -26,7 +26,7 @@ export function connectMock(): Connection {
   // "?deny" in the address: start as someone who isn't a member yet (until members/mock-user appears).
   const urlDeny = new URLSearchParams(location.search).has("deny");
   if (urlDeny) store.delete("members/mock-user");
-  const denied = (p: string) => urlDeny && !store.has("members/mock-user") && !p.startsWith("members/");
+  const denied = (p: string) => urlDeny && !store.has("members/mock-user") && !p.startsWith("members/") && !p.startsWith("accounts/") && !p.startsWith("requests/");
   const startOut = new URLSearchParams(location.search).has("signedout");
   let authCb: ((u: { uid: string; name: string; photo: string | null } | null) => void) | null = null;
   (window as any).__mock = { store, writes: [] as string[][], emit: () => emit() };

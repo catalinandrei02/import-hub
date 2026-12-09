@@ -13,7 +13,7 @@ export const router = createRouter({
   routes: [
     { path: "/", name: "home", component: () => import("./views/LandingView.vue"), meta: { public: true } }, // public Québec Auto page
     { path: "/masini", name: "market", component: () => import("./views/MarketView.vue"), meta: { public: true } }, // public live car search
-    { path: "/cont", name: "account", component: () => import("./views/AccountView.vue"), meta: { public: true } }, // customer accounts
+    { path: "/cont", redirect: "/" }, // the account is a dropdown in the header now
     { path: "/masina", name: "marketCar", component: () => import("./views/MarketCarView.vue"), meta: { public: true } }, // public car page
     ...SECTIONS.map(s => ({ path: s.path, name: s.key, component: s.component })),
     { path: "/admin", name: "admin", component: () => import("./views/AdminView.vue") }, // Settings, from the avatar menu

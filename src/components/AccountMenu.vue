@@ -1,30 +1,37 @@
 <script setup lang="ts">
-// Customer account page (#/cont, public): sign in / create an account, then saved cars (price now vs when saved) and
-// saved searches. Team members also get a link to the hub. Nothing here sends an access request to the admins.
-import { computed, reactive, ref, watch } from "vue";
+// Account dropdown in the public headers (Dec 2026: replaces the #/cont page and the old login screen): signed out it is
+// the sign-in form (Google or email); signed in it shows saved cars (price now vs when saved) and saved searches.
+// Admins don't get it: their header button opens the hub. Opened from anywhere with openAccount() (hearts, hub routes).
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { fill, lang } from "../i18n";
 import { ACCT } from "../i18n/account";
 import { acct, removeCar, removeSearch, searchQuery, signedIn, type SavedCar } from "../data/account";
-import { isAdmin, wantHub, resetPassword, signIn, signInEmail, signOut, signUpEmail, state } from "../data/store";
+import { wantHub, resetPassword, signIn, signInEmail, signOut, signUpEmail, state } from "../data/store";
 import { emailError } from "../lib/signin";
 import { getCar } from "../lib/market";
 import { cad, fmt } from "../lib/format";
-import PublicHead from "../components/PublicHead.vue";
+import { acctMenu, closeAccount } from "../lib/accountMenu";
 
 const A = computed(() => ACCT[lang.value]);
 const route = useRoute(), router = useRouter();
 const isIn = computed(() => signedIn());
-// Back to where the heart or "save search" was pressed. A hub address opens only for the team: anyone else signed in
-// sends an access request to the admins (once) and the hub opens by itself when it's approved.
-const next = computed(() => { const n = route.query.next; return typeof n === "string" && n.startsWith("/") ? n : ""; });
-const toHub = computed(() => !!next.value && !router.resolve(next.value).meta.public);
-watch([isIn, () => state.auth], ([v]) => {
-  if (!v || !next.value) return;
-  if (!toHub.value || state.auth === "ok") router.replace(next.value);
-  else if (state.auth === "denied") wantHub();
+// A hub address (acctMenu.next) opens only for the team: anyone else signed in sends an access request to the admins
+// (once) and the hub opens by itself when it's approved.
+const toHub = computed(() => !!acctMenu.next && !router.resolve(acctMenu.next).meta.public);
+watch([isIn, () => state.auth, () => acctMenu.open], ([v]) => {
+  if (!v || !acctMenu.next || !acctMenu.open) return;
+  if (state.auth === "ok") { const n = acctMenu.next; closeAccount(); router.push(n); }
+  else if (toHub.value && state.auth === "denied") wantHub();
+  else if (!toHub.value) closeAccount();
 }, { immediate: true });
-
+const box = ref<HTMLElement | null>(null);
+function outside(e: Event) { if (acctMenu.open && box.value && !box.value.contains(e.target as Node)) closeAccount(); }
+function esc(e: KeyboardEvent) { if (e.key === "Escape") closeAccount(); }
+onMounted(() => { document.addEventListener("pointerdown", outside); document.addEventListener("keydown", esc); });
+onBeforeUnmount(() => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", esc); });
+watch(() => route.fullPath, () => { if (!acctMenu.next) closeAccount(); });
+const label = computed(() => (isIn.value ? (state.user?.name || A.value.my).split(/\s+/)[0] : A.value.login));
 const tab = ref<"in" | "up">("in");
 const name = ref(""), email = ref(""), pass = ref(""), msg = ref(""), msgOk = ref(false), busy = ref(false);
 async function submit() {
@@ -61,13 +68,15 @@ const searchLabel = (s: (typeof acct.searches)[number]) => [
 </script>
 
 <template>
-  <div class="lp">
-    <PublicHead />
-    <main id="main" class="acc">
-      <header class="acc-head"><h1>{{ isIn ? fill(A.hi, { n: state.user?.name || "" }).replace(/,\s*$/, "") : A.title }}</h1><p class="note">{{ A.lead }}</p></header>
+  <div ref="box" class="acc-menu">
+    <button class="btn lp-ghost" type="button" data-act="account" :aria-expanded="acctMenu.open" aria-haspopup="dialog" @click="acctMenu.open ? closeAccount() : (acctMenu.open = true)">
+      <span aria-hidden="true">{{ isIn ? "♥" : "" }}</span> {{ label }}<span v-if="isIn && acct.cars.length" class="acc-n">{{ acct.cars.length }}</span></button>
+    <div v-if="acctMenu.open" class="acc-pop" role="dialog" :aria-label="A.title">
 
-      <p v-if="isIn && toHub && state.auth === 'denied'" class="acc-card note" role="status" data-sec="hub-request">{{ state.request === "failed" ? A.reqFail : A.reqSent }}</p>
-      <section v-if="!isIn" class="acc-card acc-login" aria-labelledby="acc-h">
+      <p class="acc-title"><b>{{ isIn ? fill(A.hi, { n: label }) : A.title }}</b><br><small class="note">{{ A.lead }}</small></p>
+
+      <p v-if="isIn && toHub && state.auth === 'denied'" class="note acc-req" role="status" data-sec="hub-request">{{ state.request === "failed" ? A.reqFail : A.reqSent }}</p>
+      <section v-if="!isIn" class="acc-login" aria-labelledby="acc-h">
         <h2 id="acc-h" class="sr-only">{{ A.title }}</h2>
         <button class="btn acc-google" type="button" data-act="acc-google" @click="google">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
@@ -87,13 +96,13 @@ const searchLabel = (s: (typeof acct.searches)[number]) => [
       </section>
 
       <template v-else>
-        <section class="acc-card" data-sec="saved-cars" aria-labelledby="acc-cars">
+        <section class="acc-sec" data-sec="saved-cars" aria-labelledby="acc-cars">
           <h2 id="acc-cars">{{ A.cars }} <small class="note">({{ acct.cars.length }})</small></h2>
-          <p v-if="!acct.cars.length" class="note">{{ A.noCars }} <RouterLink class="link" to="/masini">{{ A.search }} →</RouterLink></p>
+          <p v-if="!acct.cars.length" class="note">{{ A.noCars }} <RouterLink class="link" to="/masini" @click="closeAccount">{{ A.search }} →</RouterLink></p>
           <ul v-else class="acc-cars">
             <li v-for="c in acct.cars" :key="c._id">
-              <RouterLink class="acc-img" :to="carLink(c)"><img v-if="c.img" :src="c.img" alt="" loading="lazy" referrerpolicy="no-referrer"></RouterLink>
-              <div class="acc-t"><RouterLink :to="carLink(c)"><b>{{ c.t }}</b></RouterLink>
+              <RouterLink class="acc-img" :to="carLink(c)" @click="closeAccount"><img v-if="c.img" :src="c.img" alt="" loading="lazy" referrerpolicy="no-referrer"></RouterLink>
+              <div class="acc-t"><RouterLink :to="carLink(c)" @click="closeAccount"><b>{{ c.t }}</b></RouterLink>
                 <small class="note">{{ [c.k != null ? fmt(c.k) + " km" : "", c.city].filter(Boolean).join(" · ") }}</small>
                 <small v-if="now[c.u]?.gone" class="note lp-err">{{ A.gone }}</small>
                 <span class="acc-p"><b>{{ now[c.u]?.p != null ? cad(now[c.u].p!) : c.p != null ? cad(c.p) : "—" }}</b>
@@ -104,22 +113,21 @@ const searchLabel = (s: (typeof acct.searches)[number]) => [
           </ul>
         </section>
 
-        <section class="acc-card" data-sec="saved-searches" aria-labelledby="acc-s">
+        <section class="acc-sec" data-sec="saved-searches" aria-labelledby="acc-s">
           <h2 id="acc-s">{{ A.searches }} <small class="note">({{ acct.searches.length }})</small></h2>
           <p v-if="!acct.searches.length" class="note">{{ A.noSearches }}</p>
           <ul v-else class="acc-searches">
             <li v-for="s in acct.searches" :key="s._id"><span>{{ searchLabel(s) }}</span>
-              <span class="acc-act"><RouterLink class="btn" :to="{ path: '/masini', query: searchQuery(s) }">{{ A.open }}</RouterLink>
+              <span class="acc-act"><RouterLink class="btn" :to="{ path: '/masini', query: searchQuery(s) }" @click="closeAccount">{{ A.open }}</RouterLink>
                 <button class="btn" type="button" @click="removeSearch(s._id)">{{ A.remove }}</button></span></li>
           </ul>
           <p class="note">{{ A.alerts }}</p>
         </section>
 
         <div class="acc-foot">
-          <RouterLink v-if="isAdmin" class="btn" to="/clients">Admin</RouterLink>
           <button class="btn" type="button" data-act="acc-out" @click="signOut()">{{ A.out }}</button>
         </div>
       </template>
-    </main>
+    </div>
   </div>
 </template>

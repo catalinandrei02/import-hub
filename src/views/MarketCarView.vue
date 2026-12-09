@@ -13,11 +13,12 @@ import { cad, fmt } from "../lib/format";
 import { state, submitLead } from "../data/store";
 import { ACCT } from "../i18n/account";
 import { isSaved, signedIn, toggleCar } from "../data/account";
+import { openAccount } from "../lib/accountMenu";
 
 // Team members (signed in) can turn this car into a client file: the hub's add form opens filled in.
 const router = useRouter();
 function heart() {
-  if (!signedIn()) { router.push({ path: "/cont", query: { next: route.fullPath } }); return; }
+  if (!signedIn()) { openAccount(); return; }
   if (car.value) toggleCar(car.value).catch(() => {});
 }
 function saveToHub() {

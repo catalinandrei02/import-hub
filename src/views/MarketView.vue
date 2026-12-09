@@ -17,6 +17,7 @@ import PublicHead from "../components/PublicHead.vue";
 import { ACCT } from "../i18n/account";
 import { isSaved, saveSearch, signedIn, toggleCar } from "../data/account";
 import { toast } from "../ui";
+import { openAccount } from "../lib/accountMenu";
 
 const M = computed(() => MARKET[lang.value]);
 const route = useRoute(), router = useRouter();
@@ -34,7 +35,7 @@ const query = () => Object.fromEntries(Object.entries({ make: make.value, model:
 watch([make, model, f], () => router.replace({ query: query() }), { deep: true });
 const A = computed(() => ACCT[lang.value]);
 // Hearts and saved searches need a customer account; signed out, the account page opens and comes back here after.
-function needIn() { router.push({ path: "/cont", query: { next: route.fullPath } }); }
+function needIn() { openAccount(); }
 async function heart(h: MarketHit) { if (!signedIn()) return needIn(); try { await toggleCar(h); } catch { toast(M.value.error); } }
 async function keepSearch() {
   if (!signedIn()) return needIn();

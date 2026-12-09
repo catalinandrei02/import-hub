@@ -881,11 +881,15 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .heart[aria-pressed="true"] { color: #ff5a6a } .heart:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
 .mk-card .se-drop { right: 56px }
 .mk-count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
-/* Customer account page (#/cont) */
-.acc { max-width: 60rem; margin: 0 auto; padding: 32px max(var(--gutter), env(safe-area-inset-left, 0px)) 64px; display: grid; gap: 18px }
-.acc-head h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem) } .acc-head .note { margin: 6px 0 0 }
-.acc-card { display: grid; gap: 14px; padding: 22px; background: var(--surface); border: 1px solid var(--line) } .acc-card h2 { margin: 0; font-size: 1.25rem }
-.acc-login { max-width: 28rem } .acc-google { justify-content: center; gap: 10px; min-height: 48px } .acc-or { text-align: center; margin: 0 }
+/* Account dropdown (AccountMenu.vue) */
+.acc-menu { position: relative } .acc-menu > .btn { gap: 6px } .acc-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 4px; background: var(--cta); color: var(--on-cta); font-size: .75rem; font-weight: 700 }
+.acc-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: min(26rem, calc(100vw - 24px)); max-height: min(80vh, 44rem); overflow: auto; display: grid; gap: 14px; padding: 18px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 18px 48px var(--shadow); text-align: left; white-space: normal }
+@media (max-width: 40rem) { .acc-pop { position: fixed; left: 12px; right: 12px; top: 64px; width: auto } }
+.acc-title { margin: 0 } .acc-req { margin: 0; padding: 10px 12px; border: 1px solid var(--cta) }
+.acc-sec { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line) } .acc-sec h2 { margin: 0; font-size: 1rem }
+.acc-pop .acc-cars li { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px } .acc-pop .acc-img { width: 72px }
+.acc-pop .acc-p b { font-size: 1rem } .acc-pop .acc-cars .btn, .acc-pop .acc-searches .btn { min-height: 34px; padding: 0 10px; font-size: .875rem }
+.acc-login { display: grid; gap: 12px } .acc-google { justify-content: center; gap: 10px; min-height: 48px } .acc-or { text-align: center; margin: 0 }
 .acc-form { display: grid; gap: 12px } .acc-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px }
 .acc-cars, .acc-searches { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
 .acc-cars li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line) }
@@ -897,5 +901,4 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .acc-searches li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line) }
 .acc-searches li:first-child { border-top: 0; padding-top: 0 } .acc-act { display: flex; gap: 8px }
 .acc-foot { display: flex; flex-wrap: wrap; gap: 8px }
-@media (max-width: 40rem) { .acc-cars li { grid-template-columns: 88px minmax(0, 1fr) } .acc-img { width: 88px } .acc-cars li .btn { grid-column: 2; justify-self: start } }
-.mc-sec, .acc-card, .mc-form > * { grid-template-columns: minmax(0, 1fr); min-width: 0 } .lp-field textarea, .lp-field input { min-width: 0 }
+.mc-sec, .mc-form > * { grid-template-columns: minmax(0, 1fr); min-width: 0 } .lp-field textarea, .lp-field input { min-width: 0 }

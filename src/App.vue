@@ -11,12 +11,13 @@ import { watch } from "vue";
 import { hasExtension } from "./lib/extension";
 import { isDue, runDaily } from "./lib/priceCheck";
 import { startAutoClients } from "./lib/autoClient";
+import { openAccount } from "./lib/accountMenu";
 startAutoClients(); // site requests with a car link become client files
 // The hub is for the team: anyone else (signed out, or signed in without a members doc) goes to the account page,
 // which signs them in and, for a hub address, sends the access request. The real protection is firestore.rules.
 watch(() => [state.auth, route.fullPath] as const, ([a]) => {
   if (route.meta.public || a === "ok" || a === "loading") return;
-  router.replace({ path: "/cont", query: { next: route.fullPath } });
+  const next = route.fullPath; router.replace("/").then(() => openAccount(next));
 }, { immediate: true });
 
 // Daily price check: starts by itself once per visit when the last one is over 20 h old and this Chrome has the extension.

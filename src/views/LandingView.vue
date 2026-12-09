@@ -8,8 +8,7 @@ import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { isAdmin, submitLead } from "../data/store";
 import BrandLogo from "../components/BrandLogo.vue";
-import { ACCT } from "../i18n/account";
-import { signedIn } from "../data/account";
+import AccountMenu from "../components/AccountMenu.vue";
 import heroCar from "../assets/hero-car.jpg";
 import heroCarSm from "../assets/hero-car-sm.jpg";
 import { useRoute, useRouter } from "vue-router";
@@ -72,7 +71,8 @@ function find() {
       <a class="brand" :href="base + '#/'" @click.prevent="go('top')"><BrandLogo /></a>
       <nav class="lp-nav" aria-label="Québec Auto"><RouterLink to="/masini">{{ L.cars }}</RouterLink><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
       <div class="lp-right"><label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
-        <RouterLink class="btn lp-ghost" :to="member ? '/clients' : '/cont'" data-act="account">{{ member ? "Admin" : signedIn() ? ACCT[lang].my : ACCT[lang].login }}</RouterLink>
+        <RouterLink v-if="member" class="btn lp-ghost" to="/clients" data-act="account">Admin</RouterLink>
+        <AccountMenu v-else />
         <button class="cta" type="button" data-act="lp-offer" @click="go('oferta')">{{ L.cta }}</button>
       </div>
     </header>
