@@ -136,7 +136,7 @@ function find() {
       <details v-for="q in L.faq" :key="q[0]" class="lp-faq"><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>
     </div></section>
 
-    <section id="parteneri" class="lp-band"><div class="lp-in">
+    <section id="colaborari" class="lp-band"><div class="lp-in">
       <h2>{{ L.partH }}</h2><p>{{ L.partLead }}</p>
       <div class="lp-partners"><a v-for="p in L.part" :key="p[0]" :href="p[2]" target="_blank" rel="noopener"><strong>{{ p[0] }}</strong><span>{{ p[1] }}</span></a></div>
     </div></section>
