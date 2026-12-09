@@ -47,7 +47,7 @@ async function send() {
   busy.value = true;
   try { await submitLead({ ...f, lang: lang.value }); sent.value = true; } catch { err.value = L.value.err; } finally { busy.value = false; }
 }
-const member = isAdmin; // the hub link is shown to admins only, labelled "Admin"
+const member = isAdmin; // admins: the account button opens the hub directly, labelled "Admin"
 // Hero search (like the listing sites): make + model; the area is fixed (Montréal region, our partner's radius) and
 // the exact postal code never appears on this public page. Members go to the live search, visitors to the request form.
 const router = useRouter();
@@ -74,8 +74,7 @@ function find() {
       <nav class="lp-nav" aria-label="Québec Auto"><RouterLink to="/masini">{{ L.cars }}</RouterLink><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
       <div class="lp-right">
         <ThemeToggle /><label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
-        <RouterLink v-if="member" class="btn lp-ghost" to="/clients" data-act="login">Admin</RouterLink>
-        <RouterLink class="btn lp-ghost" to="/cont" data-act="account">{{ signedIn() ? ACCT[lang].my : ACCT[lang].login }}</RouterLink>
+        <RouterLink class="btn lp-ghost" :to="member ? '/clients' : '/cont'" data-act="account">{{ member ? "Admin" : signedIn() ? ACCT[lang].my : ACCT[lang].login }}</RouterLink>
         <button class="cta" type="button" data-act="lp-offer" @click="go('oferta')">{{ L.cta }}</button>
       </div>
     </header>
