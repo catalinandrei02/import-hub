@@ -1,3 +1,4 @@
+import { ALL_MAKES } from "./makes";
 // "Add to Import Hub" bookmark: runs on a listing page in the user's Chrome (which can open the sites, VPN included),
 // reads the car's details and photo links, and opens Import Hub with the add-car form prefilled.
 // The site itself can't read listing pages (they block other origins), so the reading happens in the browser tab.
@@ -35,6 +36,14 @@ export const ACC_RE = /adaptive cruise|r[ée]gulateur (de vitesse )?adaptatif|cr
 export const CAM_RE = /360|surround[- ]?view|top[- ]?view|bird'?s[- ]?eye|area view|vision p[ée]riph[ée]rique|cam[ée]ra (panoramique|p[ée]rim[ée]trique)/i;
 
 /** Turns the bookmark's payload into a prefilled car (not saved yet). */
+/** "Audi Q5 45 TFSI quattro" → "Audi Q5": a known make (longest first) plus the next word; otherwise the first two words. */
+export function makeModel(title: string): string {
+  const low = title.toLowerCase();
+  const mk = [...ALL_MAKES].sort((a, b) => b.length - a.length).find(m => low.startsWith(m.toLowerCase() + " ") || low === m.toLowerCase());
+  const rest = (mk ? title.slice(mk.length) : title).trim().split(/\s+/).filter(Boolean);
+  return (mk ? [mk, rest[0]] : rest.slice(0, 2)).filter(Boolean).join(" ").slice(0, 60);
+}
+
 export function parseImport(raw: string): Partial<Car> | null {
   let d: Partial<ListingData>;
   try { d = JSON.parse(raw); } catch { return null; }
@@ -44,7 +53,7 @@ export function parseImport(raw: string): Partial<Car> | null {
   const dv = decodeVin(vin);
   const year = cleanNum(d.y) || (dv.err || dv.year === "?" ? null : dv.year);
   const title = str(d.t).replace(/\b(19|20)\d{2}\b/, "").replace(/\s{2,}/g, " ").trim();
-  const model = title.split(/[|–—]/)[0].trim().slice(0, 60); // any make now (Dec 2026), no Audi Q5 default
+  const model = makeModel(title.split(/[|–—]/)[0].trim()); // any make now (Dec 2026): "Audi Q5", the version goes to trim
   const photos = (Array.isArray(d.i) ? d.i : []).map(u => str(u, 600)).filter(u => /^https?:\/\//i.test(u)).slice(0, MAX_PHOTOS);
   return {
     title: model, year: year && year > 1990 && year < 2100 ? year : null, vin: vin.length === 17 ? vin : "",
