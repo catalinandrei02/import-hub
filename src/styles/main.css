@@ -883,3 +883,20 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 @media (max-width: 520px) { .mk .se-grid { grid-template-columns: 1fr } }
 .mk-end { text-align: center; padding: 18px 0 }
 .lp-gst { margin: 10px 0 0; max-width: 46ch }
+
+/* Hero search card (Dec 2026): labelled fields, optional max price, popular makes; area shown as a quiet badge, not a field */
+.lp-find { display: grid; grid-template-columns: 1fr; gap: 14px; width: 100%; max-width: 58rem; margin-top: 10px; padding: 18px; background: rgba(13, 24, 42, .88); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45) }
+.lp-find-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px }
+.lp-find-head strong { font-size: 1.0625rem; font-weight: 700; color: var(--ink) }
+.lp-find .lp-area { min-height: 0; padding: 5px 11px; gap: 6px; background: transparent; border: 1px solid var(--line-2); border-radius: 999px; font-size: .8125rem; color: #b8c3d6 }
+.lp-find-row { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr auto; gap: 10px; align-items: end }
+.lp-ff { display: grid; gap: 6px; min-width: 0 } .lp-ff > span { font-size: .8125rem; font-weight: 600; color: #b8c3d6 }
+.lp-find select { min-height: 52px; line-height: 52px; border: 1px solid var(--line-2); border-radius: 10px }
+.lp-find select:focus-visible, .lp-chips button:focus-visible { outline: 2px solid var(--cta); outline-offset: 2px }
+.lp-find select:disabled { opacity: .55; cursor: not-allowed }
+.lp-find .cta { min-height: 52px; padding: 0 24px; border-radius: 10px; gap: 8px; font-weight: 700 }
+.lp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; color: #b8c3d6 }
+.lp-chips button { all: unset; box-sizing: border-box; cursor: pointer; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink) }
+.lp-chips button:hover { background: rgba(255, 255, 255, .07) }
+.lp-proof-link::before { content: none !important } .lp-proof-link .link { color: #fff; font-size: inherit }
+@media (max-width: 760px) { .lp-find { grid-template-columns: 1fr; padding: 14px } .lp-find-row { grid-template-columns: 1fr 1fr } .lp-find-row .lp-ff:nth-child(3), .lp-find-row .cta { grid-column: 1 / -1 } }
