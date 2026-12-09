@@ -6,7 +6,7 @@ import { useRoute, useRouter } from "vue-router";
 import { fill, lang } from "../i18n";
 import { ACCT } from "../i18n/account";
 import { acct, removeCar, removeSearch, searchQuery, signedIn, type SavedCar } from "../data/account";
-import { isAdmin, resetPassword, signIn, signInEmail, signOut, signUpEmail, state } from "../data/store";
+import { isAdmin, wantHub, resetPassword, signIn, signInEmail, signOut, signUpEmail, state } from "../data/store";
 import { emailError } from "../lib/signin";
 import { getCar } from "../lib/market";
 import { cad, fmt } from "../lib/format";
@@ -15,8 +15,15 @@ import PublicHead from "../components/PublicHead.vue";
 const A = computed(() => ACCT[lang.value]);
 const route = useRoute(), router = useRouter();
 const isIn = computed(() => signedIn());
-// Back to where the heart or "save search" was pressed.
-watch(isIn, v => { const n = route.query.next; if (v && typeof n === "string" && n.startsWith("/")) router.replace(n); });
+// Back to where the heart or "save search" was pressed. A hub address opens only for the team: anyone else signed in
+// sends an access request to the admins (once) and the hub opens by itself when it's approved.
+const next = computed(() => { const n = route.query.next; return typeof n === "string" && n.startsWith("/") ? n : ""; });
+const toHub = computed(() => !!next.value && !router.resolve(next.value).meta.public);
+watch([isIn, () => state.auth], ([v]) => {
+  if (!v || !next.value) return;
+  if (!toHub.value || state.auth === "ok") router.replace(next.value);
+  else if (state.auth === "denied") wantHub();
+}, { immediate: true });
 
 const tab = ref<"in" | "up">("in");
 const name = ref(""), email = ref(""), pass = ref(""), msg = ref(""), msgOk = ref(false), busy = ref(false);
@@ -59,6 +66,7 @@ const searchLabel = (s: (typeof acct.searches)[number]) => [
     <main id="main" class="acc">
       <header class="acc-head"><h1>{{ isIn ? fill(A.hi, { n: state.user?.name || "" }).replace(/,\s*$/, "") : A.title }}</h1><p class="note">{{ A.lead }}</p></header>
 
+      <p v-if="isIn && toHub && state.auth === 'denied'" class="acc-card note" role="status" data-sec="hub-request">{{ state.request === "failed" ? A.reqFail : A.reqSent }}</p>
       <section v-if="!isIn" class="acc-card acc-login" aria-labelledby="acc-h">
         <h2 id="acc-h" class="sr-only">{{ A.title }}</h2>
         <button class="btn acc-google" type="button" data-act="acc-google" @click="google">

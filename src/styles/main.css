@@ -475,26 +475,6 @@ dialog { box-shadow: none }
 .linkbox > a.btn { justify-self: start }
 
 /* Login screen: split like the hero (black text block + full-bleed photo); the only thing non-members see. */
-.gate { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: #0a1424; color: #ffffff; gap: var(--tile) }
-@media (min-width: 62rem) { .gate { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) } }
-.gate-in { display: grid; grid-template-rows: auto 1fr; padding: max(16px, env(safe-area-inset-top, 0px)) 16px 40px; min-width: 0 }
-@media (min-width: 40rem) { .gate-in { padding: 24px 48px 56px } }
-.gate-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px }
-.gate .brand { color: #ffffff } .gate .lang select { color: #ffffff; background: #0a1424 }
-.gate-body { align-self: center; display: grid; gap: 18px; max-width: 34rem; padding-block: 32px }
-.gate h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.02; font-weight: 400; font-stretch: 112% }
-.gate .proof { margin: 0; color: #bdbdbd; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase }
-.gate .lead { margin: 0; color: #d6d6d6; line-height: 1.55 }
-.gate-act { display: grid; gap: 14px; justify-items: start }
-.gate-btn { background: #ffffff; color: #0a1424; min-height: 52px; padding-inline: 28px; font-weight: 600 }
-.gate-btn:hover { background: #d9d9d9 }
-.gate-ghost { color: #ffffff; border-color: #ffffff; background: transparent }
-.gate-ghost:hover { background: #ffffff; color: #0a1424 }
-.gate-row { display: flex; flex-wrap: wrap; gap: var(--tile) }
-.gate-code { display: inline-block; padding: 8px 12px; background: #1a1a1a; color: #ffffff; overflow-wrap: anywhere; font-size: .875rem }
-.gate-art { position: relative; min-height: 260px; overflow: hidden; background: #111111 }
-.gate-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% 62% }
-.gate .gate-btn:focus-visible, .gate .gate-ghost:focus-visible, .gate select:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px }
 
 
 /* Admin page and avatar badge */
@@ -512,7 +492,6 @@ dialog { box-shadow: none }
 .udot { position: absolute; top: 2px; right: 2px; z-index: 1; min-width: 18px; height: 18px; padding-inline: 4px; display: grid; place-items: center; background: var(--red); color: #ffffff; font-size: .6875rem; font-weight: 700; border-radius: 9px }
 .ucount { margin-left: auto; padding-left: 12px; font-weight: 700; color: var(--red) }
 .label .ucount { margin-left: 8px; padding: 0 }
-.gate-sent { color: #ffffff !important }
 
 /* Avatar menu floats over the page (.glass sets position: relative, which put it in the header's flow). */
 .umenu > .upop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60 }
@@ -541,18 +520,6 @@ dialog { box-shadow: none }
 .equip .link { justify-self: start }
 
 /* Login screen: email form */
-.gate-or { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 26rem; margin: 6px 0 0; color: #9a9a9a; font-size: .8125rem; text-transform: uppercase; letter-spacing: .08em }
-.gate-or::before, .gate-or::after { content: ""; flex: 1; height: 1px; background: #333333 }
-.gate-tabs { display: flex; gap: var(--tile) }
-.gate-tabs button { all: unset; cursor: pointer; padding: 10px 16px; color: #bdbdbd; border-bottom: 2px solid transparent; font-weight: 500 }
-.gate-tabs button[aria-selected="true"] { color: #ffffff; border-bottom-color: #ffffff }
-.gate-tabs button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px }
-.gate-form { display: grid; gap: 12px; width: 100%; max-width: 26rem }
-.gate-form label { display: grid; gap: 6px; color: #d6d6d6; font-size: .875rem }
-.gate-form input { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; background: #ffffff; color: #0a1424; font-size: 1rem }
-.gate-form input:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px }
-.gate-form small, .gate-note { color: #9a9a9a; font-size: .8125rem; margin: 0 }
-.gate-msg { margin: 0; color: #ff8a9b; font-size: .875rem } .gate-msg.ok { color: #9fe0b0 }
 
 
 
@@ -567,7 +534,6 @@ dialog { box-shadow: none }
 .pricebar details[open] summary { margin-bottom: 6px }
 .pricebar details .note { margin: 0 0 4px }
 
-.gate-art img { object-position: 62% 60% }
 
 /* ===== Hero (v4): photo edge to edge, title bottom-left over a navy fade, actions in a bar under the photo ===== */
 .hero2 { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(320px, 54vh, 600px); background: #0a1424; color: #ffffff; overflow: hidden }
@@ -719,7 +685,6 @@ dialog { box-shadow: none }
 .lp-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0a1424 0%, rgba(10,20,36,.92) 22%, rgba(10,20,36,.6) 48%, rgba(10,20,36,.15) 78%, rgba(10,20,36,.35) 100%) }
 .lp-hero-in { display: grid; gap: 16px; max-width: 92rem; width: 100%; margin: 0 auto; padding: 48px max(var(--gutter), env(safe-area-inset-left, 0px)) clamp(36px, 6vh, 64px) }
 .lp-hero h1 { margin: 0; max-width: 18ch; font-size: clamp(2.2rem, 5vw, 4.25rem); line-height: 1.03; font-weight: 400; font-stretch: var(--wide); text-wrap: balance }
-.lp-sub { margin: 0; max-width: 56ch; font-size: clamp(1rem, 1.4vw, 1.1875rem); color: #d9d9d9 }
 .lp-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
 .lp-proof { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 6px 0 0; padding: 0; list-style: none; font-size: .875rem; color: #b3b3b3 }
 .lp-proof li::before { content: "✓ "; color: #fff }
@@ -767,12 +732,12 @@ dialog { box-shadow: none }
 }
 h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot-brand { font-family: "Manrope", var(--sans) }
 .brand-t { letter-spacing: .02em; font-weight: 800 }
-.hero2 h1, .lp-hero h1, .lp h2, .gate h1 { font-weight: 700; letter-spacing: -.015em }
-.hero2 .cta, .lp .cta, .gate-btn, .h2-bar .pillform .cta { background: var(--cta); color: var(--on-cta) }
-.hero2 .cta:hover:not(:disabled), .lp .cta:hover:not(:disabled), .gate-btn:hover { background: var(--cta-hover) }
+.hero2 h1, .lp-hero h1, .lp h2 { font-weight: 700; letter-spacing: -.015em }
+.hero2 .cta, .lp .cta, .h2-bar .pillform .cta { background: var(--cta); color: var(--on-cta) }
+.hero2 .cta:hover:not(:disabled), .lp .cta:hover:not(:disabled) { background: var(--cta-hover) }
 .lp-packs article.featured { background: var(--cta) } .lp-packs article.featured * { color: #fff !important }
 .scene { position: absolute; inset: 0; width: 100%; height: 100% }
-.h2-media .scene, .lp-media .scene, .gate-art .scene { display: block }
+.h2-media .scene, .lp-media .scene { display: block }
 .lp-head { background: rgba(10,20,36,.88) }
 @media (max-width: 40rem) { .h2-bar .pillform { flex-wrap: wrap } .h2-bar .pillform input { flex: 1 1 9rem } .h2-bar .pillform output, .h2-bar .pillform .cta { flex: 1 1 auto; justify-content: center } }
 .h2-bar .note { overflow-wrap: anywhere }
@@ -850,7 +815,8 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .mk-card .se-img { all: unset; position: relative; display: block; aspect-ratio: 4 / 3; background: #0d1a2e; overflow: hidden; cursor: pointer }
 .mk-card .se-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s } .mk-card:hover .se-img img { transform: scale(1.03) }
 .mk-t { all: unset; cursor: pointer; color: var(--ink); font-weight: 700; overflow-wrap: anywhere } .mk-t:hover { text-decoration: underline }
-.mc { max-width: 80rem; margin: 0 auto; padding: 20px var(--gutter) 64px; display: grid; gap: 24px }
+.mc { max-width: 80rem; margin: 0 auto; padding: 20px var(--gutter) 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px }
+.mc-info .btn { white-space: normal; text-align: center }
 .mc-back { justify-self: start }
 .mc-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start }
 .mc-main { position: relative; aspect-ratio: 4 / 3; background: #000; overflow: hidden } .mc-main img { width: 100%; height: 100%; object-fit: contain; display: block }
@@ -895,10 +861,6 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 /* Car cards: the photo button fills the card (a block button shrinks to its content otherwise), long seller text wraps */
 .mk-card { overflow: hidden } .mk-card .se-img { width: 100%; box-sizing: border-box } .mk-card .se-body { min-width: 0; overflow-wrap: anywhere }
 .lp-packs article { min-width: 0; overflow-wrap: anywhere } .lp-packs article .lp-big { font-size: clamp(1.75rem, 3vw, 2.5rem) }
-.lp-partners { display: grid; gap: var(--tile); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); margin-top: 18px }
-.lp-partners a { display: grid; gap: 4px; padding: 22px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none } .lp-partners a:hover { border-color: var(--cta) }
-.lp-partners strong { font-family: Manrope, sans-serif; font-size: 1.5rem; letter-spacing: .02em } .lp-partners span { color: var(--ink-2); font-size: .9375rem }
-.lp-partners .lp-logo { display: flex; align-items: center; justify-content: center; height: 88px; margin-bottom: 10px; padding: 12px 18px; background: #fff } .lp-partners .lp-logo img { max-width: 100%; max-height: 100%; object-fit: contain }
 /* Hub page head (Dec 2026 rebuild): no illustration, title + bar, same column as the content */
 .phead { max-width: 92rem; margin: 0 auto; padding: 28px max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px)); display: grid; gap: 14px }
 .phead + .content { padding-top: 18px }
@@ -936,3 +898,4 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .acc-searches li:first-child { border-top: 0; padding-top: 0 } .acc-act { display: flex; gap: 8px }
 .acc-foot { display: flex; flex-wrap: wrap; gap: 8px }
 @media (max-width: 40rem) { .acc-cars li { grid-template-columns: 88px minmax(0, 1fr) } .acc-img { width: 88px } .acc-cars li .btn { grid-column: 2; justify-self: start } }
+.mc-sec, .acc-card, .mc-form > * { grid-template-columns: minmax(0, 1fr); min-width: 0 } .lp-field textarea, .lp-field input { min-width: 0 }

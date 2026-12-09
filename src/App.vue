@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { useRoute } from "vue-router";
-const route = useRoute();
+import { useRoute, useRouter } from "vue-router";
+const route = useRoute(), router = useRouter();
 import { t } from "./i18n";
 import { ui } from "./ui";
 import AppHeader from "./components/AppHeader.vue";
 import CarDetail from "./components/CarDetail.vue";
 import CarDialog from "./components/CarDialog.vue";
-import LoginGate from "./components/LoginGate.vue";
 import { state, canWrite } from "./data/store";
 import { watch } from "vue";
 import { hasExtension } from "./lib/extension";
 import { isDue, runDaily } from "./lib/priceCheck";
 import { startAutoClients } from "./lib/autoClient";
 startAutoClients(); // site requests with a car link become client files
+// The hub is for the team: anyone else (signed out, or signed in without a members doc) goes to the account page,
+// which signs them in and, for a hub address, sends the access request. The real protection is firestore.rules.
+watch(() => [state.auth, route.fullPath] as const, ([a]) => {
+  if (route.meta.public || a === "ok" || a === "loading") return;
+  router.replace({ path: "/cont", query: { next: route.fullPath } });
+}, { immediate: true });
 
 // Daily price check: starts by itself once per visit when the last one is over 20 h old and this Chrome has the extension.
 let tried = false;
@@ -25,8 +30,7 @@ watch(() => [hasExtension.value, canWrite.value, state.carsLoaded, state.pricesL
 
 <template>
   <RouterView v-if="route.meta.public" />
-  <LoginGate v-else-if="state.auth !== 'ok'" />
-  <template v-else>
+  <template v-else-if="state.auth === 'ok'">
   <a class="skip" href="#main">{{ t.c.skip }}</a>
   <div class="app">
     <AppHeader />

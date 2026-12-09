@@ -3,28 +3,24 @@ export const BRAND = "Québec Auto";
 export const FEE_EUR = 1500; // VAT included
 export const ROAD_CLUJ_EUR = 1000; // car transporter Netherlands → Cluj (we only operate in Cluj), indicative
 type L = {
-  nav: [string, string][]; cars: string; gstInfo: string; cta: string; login: string; hubOpen: string;
-  h1: string; sub: string; ctaCalc: string; proof: string[];
+  nav: [string, string][]; cars: string; gstInfo: string; cta: string;
+  h1: string; proof: string[];
   whyH: string; why: [string, string][];
   howH: string; how: [string, string][];
   calcH: string; calcLead: string; price: string; seller: string; dealer: string; priv: string;
   rows: string[]; total: string; calcNote: string;
   priceH: string; packs: [string, string, string][]; priceNote: string;
   faqH: string; faq: [string, string][];
-  formH: string; formLead: string; formSearch: string; wantPh: string; f: { name: string; phone: string; email: string; want: string; budget: string; msg: string; consent: string; send: string };
+  formH: string; formLead: string; f: { name: string; phone: string; email: string; want: string; budget: string; msg: string; consent: string; send: string };
   sent: string; err: string; need: string;
-  foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string; sTitle: string; partH: string; partLead: string; part: [string, string, string][]; sPrice: string; sPriceMin: string; phYearMin: string; phYearMax: string; phPriceMin: string; phPriceMax: string; sAny: string; sPopular: string;
+  foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string; sTitle: string; sPrice: string; sPriceMin: string; phYearMin: string; phYearMax: string; phPriceMin: string; phPriceMax: string; sAny: string; sPopular: string;
 };
 const ro: L = {
-  partH: "Cu cine colaborăm", partLead: "Transportul și vama le fac firme cu care am mai lucrat.",
-  part: [["Viamar", "Transport maritim Montréal → Rotterdam", "https://www.viamar.ca/"], ["Marlog", "Vămuire și preluare la Roosendaal", "https://marlog-car-handling.com/"]],
   cars: "Mașini de vânzare",
   gstInfo: "GST e taxa de 5 % din Canada, adăugată de dealer. Nu se plătește dacă mașina se cumpără pe o firmă.",
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
-  cta: "Contact", login: "Intră", hubOpen: "Deschide hub-ul",
-  h1: "Mașina ta din Québec",
-  sub: "Cumpărăm de la dealeri din Québec, nu de la licitații cu mașini avariate. Taxă fixă de 1.500 € cu TVA pentru verificare și intermediere; transportul, taxele de import și RAR-ul se plătesc separat.",
-  ctaCalc: "Calculează costul", proof: ["Inspecție pe loc înainte de cumpărare", "Plătești direct vânzătorului", "Costul total, pe fiecare mașină"],
+  cta: "Contact",  h1: "Mașina ta din Québec",
+  proof: ["Inspecție pe loc înainte de cumpărare", "Plătești direct vânzătorului", "Costul total, pe fiecare mașină"],
   whyH: "De ce altfel decât importurile din SUA",
   why: [
     ["Dealeri, nu licitații", "Mașini din stocul dealerilor din Québec, cu istoric. Nu cumpărăm din Copart sau IAAI mașini avariate după poze."],
@@ -65,21 +61,17 @@ const ro: L = {
     ["De ce Québec și nu licitațiile din SUA?", "Pentru că aducem mașini întregi, de la dealeri, cu istoric, nu mașini avariate cumpărate după poze. Și pentru că avem pe cineva al nostru la Montréal, care vede mașina înainte să o cumperi."],
     ["Unde predați mașina?", "Doar în Cluj. Acolo te ajutăm și cu omologarea RAR; înmatricularea o faci apoi tu."],
   ],
-  formH: "Contact", formLead: "Ai o întrebare despre o mașină sau despre import? Scrie-ne și îți răspundem în 24 de ore.", formSearch: "Încă n-ai ales? Caută mașini", wantPh: "https://…",
+  formH: "Contact", formLead: "Ai o întrebare despre o mașină sau despre import? Scrie-ne și îți răspundem în 24 de ore.",
   f: { name: "Nume", phone: "Telefon", email: "Email", want: "Linkul anunțului", budget: "Buget (€)", msg: "Mesaj", consent: "Sunt de acord să fiu contactat pentru această cerere.", send: "Trimite cererea" },
   sent: "Mulțumim! Am primit cererea și te contactăm în 24 de ore.", err: "N-am putut trimite cererea. Încearcă din nou.", need: "Completează numele, un telefon sau un email și bifează acordul.",
   foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome", sMake: "Marcă", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "Căutăm la dealeri din Québec, în jurul Montréalului", sGo: "Caută mașini", sTitle: "Caută între mașinile din Québec", sPrice: "Preț maxim (CAD)", sPriceMin: "Preț minim (CAD)", phYearMin: "An min", phYearMax: "An max", phPriceMin: "Preț min $", phPriceMax: "Preț max $", sAny: "Oricare", sPopular: "Populare:",
 };
 const en: L = {
-  partH: "Who we work with", partLead: "Transport and customs are handled by companies we've worked with before.",
-  part: [["Viamar", "Shipping Montréal → Rotterdam", "https://www.viamar.ca/"], ["Marlog", "Customs clearance and handling in Roosendaal", "https://marlog-car-handling.com/"]],
   cars: "Cars for sale",
   gstInfo: "GST is Canada's 5 % tax, added by the dealer. It isn't paid if the car is bought by a company.",
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
-  cta: "Contact", login: "Sign in", hubOpen: "Open the hub",
-  h1: "Your car from Québec",
-  sub: "We buy from dealers in Québec, not from auctions of damaged cars. A fixed fee of 1,500 € with VAT for checking and brokering; shipping, import taxes and RAR are paid separately.",
-  ctaCalc: "Work out the cost", proof: ["Inspected in person before you buy", "You pay the seller directly", "The full cost, for every car"],
+  cta: "Contact",  h1: "Your car from Québec",
+  proof: ["Inspected in person before you buy", "You pay the seller directly", "The full cost, for every car"],
   whyH: "Not like the US imports",
   why: [
     ["Dealers, not auctions", "Cars from dealer stock in Québec, with history. We don't buy damaged cars off photos from Copart or IAAI."],
@@ -120,21 +112,17 @@ const en: L = {
     ["Why Québec and not US auctions?", "Because we bring whole cars, from dealers, with a history, not damaged cars bought from photos. And because we have someone of ours in Montréal who sees the car before you buy it."],
     ["Where do you hand the car over?", "Only in Cluj. There we also help with the RAR approval; you then register the car yourself."],
   ],
-  formH: "Contact", formLead: "A question about a car or the import? Write to us and we'll reply within 24 hours.", formSearch: "Haven't picked one yet? Search cars", wantPh: "https://…",
+  formH: "Contact", formLead: "A question about a car or the import? Write to us and we'll reply within 24 hours.",
   f: { name: "Name", phone: "Phone", email: "Email", want: "Listing link", budget: "Budget (€)", msg: "Message", consent: "I agree to be contacted about this request.", send: "Send the request" },
   sent: "Thank you! We got your request and will contact you within 24 hours.", err: "Couldn't send the request. Please try again.", need: "Fill in your name, a phone or an email, and tick the consent box.",
   foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension", sMake: "Make", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "We search Québec dealers around Montréal", sGo: "Search cars", sTitle: "Search cars for sale in Québec", sPrice: "Max price (CAD)", sPriceMin: "Min price (CAD)", phYearMin: "Min year", phYearMax: "Max year", phPriceMin: "Min price $", phPriceMax: "Max price $", sAny: "Any", sPopular: "Popular:",
 };
 const fr: L = {
-  partH: "Avec qui nous travaillons", partLead: "Le transport et la douane sont confiés à des entreprises avec qui nous avons déjà travaillé.",
-  part: [["Viamar", "Transport maritime Montréal → Rotterdam", "https://www.viamar.ca/"], ["Marlog", "Dédouanement et manutention à Roosendaal", "https://marlog-car-handling.com/"]],
   cars: "Véhicules à vendre",
   gstInfo: "La TPS est la taxe de 5 % du Canada, ajoutée par le concessionnaire. Elle n'est pas payée si le véhicule est acheté par une entreprise.",
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
-  cta: "Contact", login: "Se connecter", hubOpen: "Ouvrir le hub",
-  h1: "Votre auto du Québec",
-  sub: "Nous achetons chez des concessionnaires du Québec, pas aux enchères de véhicules accidentés. Frais fixes de 1 500 € TVA incluse pour la vérification et le courtage ; le transport, les taxes d'importation et la RAR se paient à part.",
-  ctaCalc: "Calculer le coût", proof: ["Inspection sur place avant l'achat", "Vous payez le vendeur directement", "Le coût total, pour chaque véhicule"],
+  cta: "Contact",  h1: "Votre auto du Québec",
+  proof: ["Inspection sur place avant l'achat", "Vous payez le vendeur directement", "Le coût total, pour chaque véhicule"],
   whyH: "Pas comme les importations des États-Unis",
   why: [
     ["Concessionnaires, pas enchères", "Des véhicules en stock chez des concessionnaires du Québec, avec historique. Pas de véhicules accidentés achetés sur photo chez Copart ou IAAI."],
@@ -175,7 +163,7 @@ const fr: L = {
     ["Pourquoi le Québec et pas les encans américains ?", "Parce que nous amenons des véhicules entiers, de concessionnaires, avec un historique, pas des véhicules accidentés achetés sur photos. Et parce que nous avons quelqu'un à nous à Montréal qui voit le véhicule avant que vous l'achetiez."],
     ["Où remettez-vous le véhicule ?", "Uniquement à Cluj. Là, nous vous aidons aussi pour l'homologation RAR ; vous immatriculez ensuite le véhicule vous-même."],
   ],
-  formH: "Contact", formLead: "Une question sur un véhicule ou l'importation ? Écrivez-nous, nous répondons en 24 heures.", formSearch: "Pas encore choisi ? Chercher des véhicules", wantPh: "https://…",
+  formH: "Contact", formLead: "Une question sur un véhicule ou l'importation ? Écrivez-nous, nous répondons en 24 heures.",
   f: { name: "Nom", phone: "Téléphone", email: "Courriel", want: "Lien de l'annonce", budget: "Budget (€)", msg: "Message", consent: "J'accepte d'être contacté au sujet de cette demande.", send: "Envoyer la demande" },
   sent: "Merci ! Nous avons reçu votre demande et vous contactons sous 24 heures.", err: "Impossible d'envoyer la demande. Réessayez.", need: "Indiquez votre nom, un téléphone ou un courriel, et cochez l'accord.",
   foot: "Québec Auto · Importation de véhicules du Québec vers la Roumanie · Coûts indicatifs ; l'offre finale utilise les prix du jour.", ext: "Pour l'équipe : télécharger l'extension Chrome", sMake: "Marque", sModel: "Modèle", sArea: "Montréal + 100 km", sAreaNote: "Nous cherchons chez les concessionnaires du Québec, autour de Montréal", sGo: "Chercher", sTitle: "Chercher parmi les véhicules du Québec", sPrice: "Prix max. ($ CA)", sPriceMin: "Prix min. ($ CA)", phYearMin: "Année min", phYearMax: "Année max", phPriceMin: "Prix min $", phPriceMax: "Prix max $", sAny: "Tous", sPopular: "Populaires :",

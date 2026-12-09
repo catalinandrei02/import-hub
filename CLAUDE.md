@@ -47,7 +47,7 @@ Layout of the code:
 Backend: **Firebase Firestore** with the same collection/doc shapes as §4. Access: `firestore.rules`. Only signed-in accounts (Google or email) whose uid has a document in `members/{uid}` can read or write. Admins add members from the Admin page (access requests or add by code); the very first admin (the owner) is created once in the Firebase console. Never put anyone's email address in the repo, the rules or the db. `config/scan` is not writable from the site.
 
 Rules that still apply:
-- **Login screen** (`LoginGate.vue`, owner's request): the site is shown only when `state.auth === "ok"` (signed in and a member). Everyone else gets a full-page screen: sign in with Google or with **email + password** (Firebase Email/Password provider: sign in / create account with first name / forgot password; same request-and-approval flow; the email stays in Firebase Auth, never in Firestore) / checking / no access (a request is sent to the admins automatically and the page opens by itself on approval; the uid is shown only if the request couldn't be sent; "use another account", sign out) / not connected. The real protection stays in `firestore.rules`; the static files on Pages are public anyway.
+- **Sign-in** (Dec 2026: the old full-page login screen was removed): every hub route sends anyone who isn't signed in as a team member to the account page `#/cont?next=<route>` (App.vue). That page signs people in with Google or email + password. When `next` is a hub page and the account isn't on the team, it sends one access request (`wantHub()` → `requests/{uid}`) and says the hub is for the team; the hub opens by itself once an admin approves it. The real protection stays in `firestore.rules`.
 - Signed in but data still loading or stale → render everything, disable save buttons, show the banner (loading / stale).
 - The Cars list opens on "All" (Toate) every time.
 - **Steps and documents depend on the seller** (`sellerOf(car)`: private vs dealer): `stepsFor()` / `docsFor()` in `src/i18n/content.ts`. Step and document keys are stable indices (`s<i>`, `d<g>_<i>`), so never reorder or delete entries — add new ones at the end and mark them in `STEP_ONLY` / `DOC_ONLY`; per-seller wording lives in `STEP_TEXT` (RO/EN/FR). With no car picked, a Dealer/Private switch previews either list.
@@ -161,7 +161,7 @@ Create **one daily** scheduled task (cloud, no local device needed). Its prompt 
 - `npm test` (unit) and `npm run e2e` (browser): every section at 390 px and 1440 px, no `pageerror`, `scrollWidth <= viewport`.
 - Switch RO/EN/FR on every tab: no missing keys, no English leftovers in RO/FR.
 - Costs tab with default values: 25,000 CAD + GST → ~27,028 €.
-- Signed out (production build) → only the login screen on every route, 390 and 1440 px, no page content.
+- Signed out (production build) → every hub route lands on `#/cont`, 390 and 1440 px, no page content.
 - Add / edit / delete car (delete needs a second press), tick process steps, save rates, save search settings — each round-trips through the db.
 - Never put the owner's personal email address in the page, the db or the task prompt.
 

@@ -129,7 +129,7 @@ export function recordView(carId: string) {
 // ---- access ---------------------------------------------------------------
 const firstName = (n?: string) => (n || "").trim().split(/\s+/)[0].slice(0, 30);
 
-/** The hub's login screen is showing (set by LoginGate): only then does a non-member ask the admins for access. */
+/** Someone asked for a hub page on the account page: only then does a non-member ask the admins for access. */
 let wantsHub = false;
 export function wantHub() { wantsHub = true; if (state.auth === "denied") requestAccess(); }
 /** The backend, for the customer account (src/data/account.ts). */
