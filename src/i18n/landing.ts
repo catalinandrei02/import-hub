@@ -13,9 +13,11 @@ type L = {
   faqH: string; faq: [string, string][];
   formH: string; formLead: string; formSearch: string; wantPh: string; f: { name: string; phone: string; email: string; want: string; budget: string; msg: string; consent: string; send: string };
   sent: string; err: string; need: string;
-  foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string; sTitle: string; sPrice: string; sPriceMin: string; phYearMin: string; phYearMax: string; phPriceMin: string; phPriceMax: string; sAny: string; sPopular: string;
+  foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string; sTitle: string; partH: string; partLead: string; part: [string, string, string][]; sPrice: string; sPriceMin: string; phYearMin: string; phYearMax: string; phPriceMin: string; phPriceMax: string; sAny: string; sPopular: string;
 };
 const ro: L = {
+  partH: "Partenerii noștri", partLead: "Transportul și vama le fac firme cu care am mai lucrat.",
+  part: [["Viamar", "Transport maritim Montréal → Rotterdam", "https://www.viamar.ca/"], ["Marlog", "Vămuire și preluare la Roosendaal", "https://marlog-car-handling.com/"]],
   cars: "Mașini de vânzare",
   gstInfo: "GST e taxa de 5 % din Canada, adăugată de dealer. Nu se plătește dacă mașina se cumpără pe o firmă.",
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
@@ -38,7 +40,7 @@ const ro: L = {
     ["Îți trimitem costul final", "Verificăm VIN-ul, Carfax și RDPRM și îți trimitem costul total până în Cluj, cu istoricul prețului din anunț."],
     ["Inspecție la Montréal", "Ne uităm la mașina aleasă pe loc, o verificăm cu testerul de diagnoză, facem un test drive și poze. Primești raportul în română. Opțional: inspecție în 200 de puncte la reprezentanță, plătită separat, la prețul lor."],
     ["Cumperi pe numele tău", "Negociem noi; tu plătești vânzătorul direct. Mașina pleacă din Canada fără taxele din Québec."],
-    ["Transport și vamă", "Prin partenerii noștri: container Montréal → Rotterdam, vămuire la Roosendaal, apoi transport pe platformă până în Cluj."],
+    ["Transport și vamă", "Prin partenerii noștri: Viamar duce mașina în container Montréal → Rotterdam, Marlog o vămuiește la Roosendaal, apoi transport pe platformă până în Cluj."],
     ["Omologare RAR", "Te ajutăm cu omologarea RAR, doar în Cluj. Înmatricularea o faci apoi tu."],
   ],
   calcH: "Cât te costă, adusă în Cluj", calcLead: "Prețul mașinii din anunț, în dolari canadieni:",
@@ -69,6 +71,8 @@ const ro: L = {
   foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome", sMake: "Marcă", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "Căutăm la dealeri din Québec, în jurul Montréalului", sGo: "Caută mașini", sTitle: "Caută între mașinile din Québec", sPrice: "Preț maxim (CAD)", sPriceMin: "Preț minim (CAD)", phYearMin: "An min", phYearMax: "An max", phPriceMin: "Preț min $", phPriceMax: "Preț max $", sAny: "Oricare", sPopular: "Populare:",
 };
 const en: L = {
+  partH: "Our partners", partLead: "Transport and customs are handled by companies we've worked with before.",
+  part: [["Viamar", "Shipping Montréal → Rotterdam", "https://www.viamar.ca/"], ["Marlog", "Customs clearance and handling in Roosendaal", "https://marlog-car-handling.com/"]],
   cars: "Cars for sale",
   gstInfo: "GST is Canada's 5 % tax, added by the dealer. It isn't paid if the car is bought by a company.",
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
@@ -91,7 +95,7 @@ const en: L = {
     ["We send you the final cost", "We check the VIN, Carfax and RDPRM and send you the full cost to Cluj, with the listing's price history."],
     ["Inspection in Montréal", "We look at the car you pick in person, check it with a diagnostic tester, test-drive it and take photos. You get the report. Optional: a 200-point inspection at the dealership, paid separately at their price."],
     ["You buy in your name", "We negotiate; you pay the seller directly. The car leaves Canada without Québec taxes."],
-    ["Shipping and customs", "Through our partners: container Montréal → Rotterdam, clearance in Roosendaal, then a car transporter to Cluj."],
+    ["Shipping and customs", "Through our partners: Viamar ships the car in a container Montréal → Rotterdam, Marlog clears it in Roosendaal, then a car transporter to Cluj."],
     ["RAR approval", "We help with the RAR approval, only in Cluj. You then register the car yourself."],
   ],
   calcH: "What it costs, delivered to Cluj", calcLead: "The car's listed price, in Canadian dollars:",
@@ -122,6 +126,8 @@ const en: L = {
   foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension", sMake: "Make", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "We search Québec dealers around Montréal", sGo: "Search cars", sTitle: "Search cars for sale in Québec", sPrice: "Max price (CAD)", sPriceMin: "Min price (CAD)", phYearMin: "Min year", phYearMax: "Max year", phPriceMin: "Min price $", phPriceMax: "Max price $", sAny: "Any", sPopular: "Popular:",
 };
 const fr: L = {
+  partH: "Nos partenaires", partLead: "Le transport et la douane sont confiés à des entreprises avec qui nous avons déjà travaillé.",
+  part: [["Viamar", "Transport maritime Montréal → Rotterdam", "https://www.viamar.ca/"], ["Marlog", "Dédouanement et manutention à Roosendaal", "https://marlog-car-handling.com/"]],
   cars: "Véhicules à vendre",
   gstInfo: "La TPS est la taxe de 5 % du Canada, ajoutée par le concessionnaire. Elle n'est pas payée si le véhicule est acheté par une entreprise.",
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
@@ -144,7 +150,7 @@ const fr: L = {
     ["Nous vous envoyons le coût final", "Nous vérifions le NIV, Carfax et le RDPRM et vous envoyons le coût total jusqu'à Cluj, avec l'historique de prix de l'annonce."],
     ["Inspection à Montréal", "Nous examinons sur place le véhicule choisi, le vérifions avec un outil de diagnostic, faisons un essai routier et des photos. Vous recevez le rapport. En option : inspection en 200 points chez le concessionnaire, payée à part, à son prix."],
     ["Vous achetez à votre nom", "Nous négocions ; vous payez le vendeur directement. Le véhicule quitte le Canada sans les taxes du Québec."],
-    ["Transport et douane", "Par nos partenaires : conteneur Montréal → Rotterdam, dédouanement à Roosendaal, puis camion porte-voitures jusqu'à Cluj."],
+    ["Transport et douane", "Par nos partenaires : Viamar expédie le véhicule en conteneur Montréal → Rotterdam, Marlog le dédouane à Roosendaal, puis camion porte-voitures jusqu'à Cluj."],
     ["Homologation RAR", "Nous vous aidons avec l'homologation RAR, uniquement à Cluj. Vous immatriculez ensuite le véhicule vous-même."],
   ],
   calcH: "Ce que ça coûte, livré à Cluj", calcLead: "Le prix de l'annonce, en dollars canadiens :",
