@@ -837,3 +837,41 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .lp-findnote { margin: 0; font-size: .875rem; color: #b8c3d6 } .lp-findnote .link { color: #fff; font-size: inherit }
 @media (max-width: 760px) { .lp-find { grid-template-columns: 1fr 1fr } .lp-area, .lp-find .cta { grid-column: 1 / -1 } }
 .se-pc { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; background: var(--card); border: 1px solid var(--line-2); color: var(--ink-2); white-space: nowrap }
+
+/* Public car search + car page */
+.lp-nav a { padding: 10px 12px; font-size: .9375rem; color: var(--ink-2); text-decoration: none } .lp-nav a:hover, .lp-nav a.router-link-active { color: var(--ink) }
+.mk-top { display: grid; gap: 12px; max-width: 92rem; margin: 0 auto; padding: 40px var(--gutter) 20px }
+.mk-top h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.05 }
+.mk-body { display: grid; grid-template-columns: 15rem 1fr; gap: 20px; align-items: start; max-width: 92rem; margin: 0 auto; padding: 0 var(--gutter) 64px }
+.mk-side { display: grid; gap: 12px; position: sticky; top: 76px; padding: 16px; background: var(--card); border: 1px solid var(--line) }
+.mk-side label { display: grid; gap: 4px; font-size: .8125rem; color: var(--ink-2) }
+.mk-side input, .mk-side select { all: unset; box-sizing: border-box; width: 100%; min-height: 40px; line-height: 38px; padding: 0 10px; background: var(--bg, #0a1424); color: var(--ink); border: 1px solid var(--line-2); font-size: .9375rem }
+.mk-res { display: grid; gap: 12px; min-width: 0 }
+.mk-card .se-img { all: unset; position: relative; display: block; aspect-ratio: 4 / 3; background: #0d1a2e; overflow: hidden; cursor: pointer }
+.mk-card .se-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s } .mk-card:hover .se-img img { transform: scale(1.03) }
+.mk-t { all: unset; cursor: pointer; color: var(--ink); font-weight: 700; overflow-wrap: anywhere } .mk-t:hover { text-decoration: underline }
+.mc { max-width: 80rem; margin: 0 auto; padding: 20px var(--gutter) 64px; display: grid; gap: 24px }
+.mc-back { justify-self: start }
+.mc-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start }
+.mc-main { position: relative; aspect-ratio: 4 / 3; background: #000; overflow: hidden } .mc-main img { width: 100%; height: 100%; object-fit: contain; display: block }
+.mc-nav { all: unset; position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; background: rgba(10, 20, 36, .7); color: #fff; font-size: 1.75rem; cursor: pointer }
+.mc-nav.prev { left: 8px } .mc-nav.next { right: 8px }
+.mc-count { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; background: rgba(10, 20, 36, .8); color: #fff; font-size: .8125rem }
+.mc-thumbs { display: flex; gap: 6px; overflow-x: auto; padding-top: 6px; scrollbar-width: thin }
+.mc-thumbs button { all: unset; flex: 0 0 84px; height: 63px; cursor: pointer; opacity: .6; border: 2px solid transparent } .mc-thumbs button.on { opacity: 1; border-color: var(--cta) }
+.mc-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block }
+.mc-info { display: grid; gap: 10px; position: sticky; top: 76px; padding: 20px; background: var(--card); border: 1px solid var(--line) }
+.mc-info h1 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.1; overflow-wrap: anywhere }
+.mc-price { margin: 0; font-family: "Manrope", var(--sans); font-size: 2rem; font-weight: 800 }
+.mc-cta { justify-content: center; text-align: center; min-height: 50px; text-decoration: none } .mc-info .chip { justify-self: start }
+.mc-sec { display: grid; gap: 12px; padding: 20px; background: var(--card); border: 1px solid var(--line) } .mc-sec h2 { margin: 0; font-size: 1.25rem }
+.mc-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0 24px; margin: 0 }
+.mc-specs div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) } .mc-specs dt { color: var(--ink-2) } .mc-specs dd { margin: 0; text-align: right; overflow-wrap: anywhere }
+.mc-eq { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 16px } .mc-eq.short { max-height: 22rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent) }
+.mc-eq h3 { margin: 0 0 6px; font-size: .9375rem; color: var(--ink-2) } .mc-eq ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px } .mc-eq li::before { content: "✓ "; color: var(--cta) }
+.mc-costs { margin: 0; display: grid } .mc-costs div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line) } .mc-costs dd { margin: 0; font-variant-numeric: tabular-nums } .mc-costs .zero { opacity: .5 }
+.mc-costs .tot { border-bottom: 0; padding-top: 14px; font-family: "Manrope", var(--sans); font-size: 1.25rem; font-weight: 800 }
+.mc-desc { white-space: pre-line; margin: 0; color: var(--ink-2); overflow-wrap: anywhere }
+.mc-contact { border-color: var(--cta) } .mc-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px } .mc-form .full { grid-column: 1 / -1 }
+.mc-disc { font-size: .8125rem }
+@media (max-width: 860px) { .mk-body, .mc-grid { grid-template-columns: 1fr } .mk-side, .mc-info { position: static } .mc-form { grid-template-columns: 1fr } }

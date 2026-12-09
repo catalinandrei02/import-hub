@@ -16,6 +16,8 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: "/", name: "home", component: () => import("./views/LandingView.vue"), meta: { public: true } }, // public Québec Auto page
+    { path: "/masini", name: "market", component: () => import("./views/MarketView.vue"), meta: { public: true } }, // public live car search
+    { path: "/masina", name: "marketCar", component: () => import("./views/MarketCarView.vue"), meta: { public: true } }, // public car page
     ...SECTIONS.map(s => ({ path: s.path, name: s.key, component: s.component })),
     { path: "/admin", name: "admin", component: () => import("./views/AdminView.vue") }, // from the avatar menu, admins only
     { path: "/:any(.*)*", redirect: "/" },

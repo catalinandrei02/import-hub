@@ -6,3 +6,5 @@ dist-mock/
 *.local
 shots/
 .tmp-photos/
+worker/.wrangler/
+worker/node_modules/

@@ -158,6 +158,21 @@ export const admin = {
   leadRemove: (id: string) => queue("leads/" + id, b => b.remove("leads/" + id)),
 };
 
+/** Public car search: the CarGurus catalog (anyone may read; members write it from the daily extension run). */
+export function listCatalog() { return conn ? conn.backend.list("catalog") : Promise.resolve([]); }
+/** Saves the CarGurus matches of a search run to `catalog/cg_<id>` and drops entries not seen for 3 days. */
+export async function syncCatalog(hits: { id: string; src?: string; t: string; p: number | null; k: number | null; d: number | null; s: string; st: string; l: string; i: string; u?: string; tr?: string; fu?: string }[], url: (h: any) => string) {
+  if (!conn || state.auth !== "ok") return;
+  const now = new Date().toISOString(), seen = new Set<string>();
+  for (const h of hits.filter(x => x.src === "cargurus").slice(0, 120)) {
+    const id = "cg_" + String(h.id).replace(/[^\w-]/g, "").slice(0, 40); seen.add(id);
+    await conn.backend.set("catalog/" + id, { src: "cargurus", t: h.t, y: +(h.t.match(/\b(19|20)\d{2}\b/) || [0])[0] || null, p: h.p, k: h.k, d: h.d, seller: h.s, st: h.st, city: h.l,
+      img: h.i ? [h.i] : [], u: url(h), tr: h.tr || "", fu: h.fu || "", at: now }).catch(() => {});
+  }
+  const old = Date.now() - 3 * 864e5;
+  for (const d of await conn.backend.list("catalog").catch(() => [])) if (!seen.has(d.id) && Date.parse(String(d.data.at || 0)) < old) await conn.backend.remove("catalog/" + d.id).catch(() => {});
+}
+
 /** Public request form (Québec Auto page): anyone, signed in or not, may create a lead; only admins read them. */
 export function submitLead(d: Record<string, unknown>): Promise<string> {
   if (!conn) return Promise.reject(new Error("offline"));

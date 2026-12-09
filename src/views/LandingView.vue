@@ -44,9 +44,7 @@ const make = ref("Audi"), model = ref("Q5");
 const models = computed(() => MAKES[make.value] || []);
 function pickMake() { model.value = models.value[0] || ""; }
 function find() {
-  const q = [make.value, model.value].filter(Boolean).join(" ");
-  if (member.value) { router.push({ path: "/search", query: { q } }); return; }
-  f.want = q; go("oferta"); setTimeout(() => document.getElementById("lp-name")?.focus({ preventScroll: true }), 600);
+  router.push({ path: "/masini", query: { make: make.value, model: model.value } });
 }
 const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the members' Chrome extension (unpacked install)
 </script>

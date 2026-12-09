@@ -1,0 +1,104 @@
+// Québec Auto market API. Two read-only endpoints, both built from fixed URL patterns (never an open proxy):
+//   GET /search?make=audi&model=q5&page=1  → AutoTrader.ca results around env.CENTER, Québec only, ≤ RADIUS_KM
+//   GET /car?id=<listing uuid>&u=<autotrader.ca/offers/... url> → one listing's details for the public car page
+// Responses are cached 15 min at the edge. Data read from the site is data: we only copy known fields.
+export interface Env { CENTER: string; ORIGINS: string; RADIUS_KM: string }
+
+const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const SLUG = /^[a-z0-9-]{1,30}$/;
+const OFFER = /^https:\/\/www\.autotrader\.ca\/offers\/[a-z0-9_-]{10,300}$/;
+const PAGES_PER_CALL = 3;
+
+function nextData(html: string): any {
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  try { return m ? JSON.parse(m[1]) : null; } catch { return null; }
+}
+const size = (u: unknown, s: string) => String(u || "").replace(/\/\d{3,4}x\d{3,4}\.(webp|jpg)(\?.*)?$/, `/${s}.webp`);
+const txt = (h: unknown) => String(h || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+const title = (s: unknown) => String(s || "").toLowerCase().replace(/(^|[\s-])(\S)/g, (m) => m.toUpperCase());
+const prov = (code: unknown, zip: unknown) => { const c = String(code || "").toUpperCase(); if (/^[A-Z]{2}$/.test(c)) return c; return /^[GHJ]/i.test(String(zip || "").trim()) ? "QC" : ""; };
+
+async function get(url: string): Promise<string | null> {
+  const r = await fetch(url, { headers: { "user-agent": UA, "accept-language": "fr-CA,fr;q=0.9,en;q=0.8", accept: "text/html" }, redirect: "follow" });
+  return r.ok ? r.text() : null;
+}
+
+function hit(x: any) {
+  const ve = x.vehicle || {}, sl = x.seller || {}, lo = x.location || {}, pr = x.price || {};
+  const det = Array.isArray(x.vehicleDetails) ? x.vehicleDetails : [];
+  const d = (re: RegExp) => String((det.find((v: any) => re.test(String(v?.iconName || ""))) || {}).data || "");
+  return {
+    id: String(x.id), src: "autotrader", t: String(x.title || "").slice(0, 120), make: String(ve.make || ""), model: String(ve.model || ""),
+    trim: String(ve.modelVersionInput || ve.motorTypeName || "").slice(0, 80), y: Number(ve.modelYear) || null,
+    p: Number(pr.priceRaw) || null, msrp: Number(String(pr.suggestedRetailPrice || "").replace(/[^\d]/g, "")) || null, eval: typeof pr.priceEvaluation === "number" ? pr.priceEvaluation : null,
+    k: Number(String(ve.mileageInKm || d(/mileage/)).replace(/[^\d]/g, "")) || null, tr: String(ve.transmission || d(/gear/)), fu: String(ve.fuel || d(/gas_pump/)), hp: /\d/.test(d(/speedometer/)) ? d(/speedometer/) : "",
+    city: title(lo.city).slice(0, 60), pr: prov(lo.provinceCode, lo.zip), d: typeof lo.distanceToSearchLocationInKm === "number" ? lo.distanceToSearchLocationInKm : null,
+    seller: String(sl.companyName || "").slice(0, 80), st: /priv/i.test(String(sl.type || "")) ? "private" : "dealer",
+    img: (Array.isArray(x.images) ? x.images : []).slice(0, 4).map((u: unknown) => size(u, "640x480")), u: String(x.url || "").split("?")[0],
+  };
+}
+
+async function search(q: URLSearchParams, env: Env) {
+  const make = (q.get("make") || "").toLowerCase(), model = (q.get("model") || "").toLowerCase().replace(/\s+/g, "-");
+  if (!SLUG.test(make) || (model && !SLUG.test(model))) return { error: "bad query" };
+  const start = Math.max(1, Math.min(50, Number(q.get("page")) || 1));
+  const zip = String(env.CENTER || "").replace(/\s+/g, "").toUpperCase(), radius = Number(env.RADIUS_KM) || 100;
+  const base = `https://www.autotrader.ca/cars/${make}/${model ? model + "/" : ""}`;
+  const out: any[] = []; let total: number | null = null, pages: number | null = null, last = start - 1;
+  for (let page = start; page < start + PAGES_PER_CALL; page++) {
+    const html = await get(`${base}?zip=${encodeURIComponent(zip)}&page=${page}`);
+    const pp = html && nextData(html)?.props?.pageProps;
+    if (!pp || !Array.isArray(pp.listings)) { if (page === start) return { error: "unavailable" }; break; }
+    total = pp.numberOfResults ?? total; pages = pp.numberOfPages ?? pages; last = page;
+    for (const x of pp.listings) { const h = hit(x); if (h.pr === "QC" && (h.d == null || h.d <= radius)) out.push(h); }
+    // AutoTrader sorts by distance from the postal code: once a page is all beyond the radius, stop.
+    if (pp.listings.every((x: any) => (x?.location?.distanceToSearchLocationInKm ?? 0) > radius)) { pages = page; break; }
+    if (pages != null && page >= pages) break;
+  }
+  return { hits: out, total, next: pages != null && last < pages ? last + 1 : null, radiusKm: radius };
+}
+
+async function car(q: URLSearchParams) {
+  const u = q.get("u") || "";
+  if (!OFFER.test(u)) return { error: "bad url" };
+  const html = await get(u);
+  const L = html && nextData(html)?.props?.pageProps?.listingDetails;
+  if (!L) return { error: "unavailable" };
+  const ve = L.vehicle || {}, lo = L.location || {}, sl = L.seller || {}, pub = (L.prices && L.prices.public) || {};
+  const eq: Record<string, string[]> = {};
+  for (const [cat, items] of Object.entries(ve.equipment || {})) if (Array.isArray(items)) eq[cat] = items.map((i: any) => String(i?.id || "")).filter(Boolean).slice(0, 80);
+  return {
+    id: String(L.id), src: "autotrader", u, t: String(L.title || "").slice(0, 120), make: String(ve.make || ""), model: String(ve.model || ""), y: Number(ve.modelYear) || null,
+    trim: String(ve.modelVersionInput || ve.motorTypeName || "").slice(0, 80), vin: String(ve.vin || L.vin || "").toUpperCase().slice(0, 17),
+    p: Number(pub.priceRaw) || null, median: Number(pub.median) || null, cat: typeof pub.category === "number" ? pub.category : null,
+    specs: { km: Number(ve.mileageInKmRaw) || null, body: ve.bodyType || "", color: ve.bodyColor || "", seats: ve.numberOfSeats || null, doors: ve.numberOfDoors || null,
+      trans: ve.transmissionType || "", gears: ve.gears || null, drive: ve.driveTrain || "", fuel: ve.fuelCategory?.formatted || "", hp: ve.rawPowerInHp || null, kw: ve.rawPowerInKw || null,
+      engine: ve.cylinderCapacity || "", cyl: ve.cylinders || null, upholstery: ve.upholsteryColor || "" },
+    eq, desc: txt(L.description).slice(0, 6000), images: (Array.isArray(L.images) ? L.images : []).slice(0, 40).map((x: unknown) => size(x, "1280x960")),
+    city: title(lo.city).slice(0, 60), seller: String(sl.companyName || sl.contactName || "").slice(0, 80), st: /priv/i.test(String(sl.type || "")) ? "private" : "dealer",
+    listed: String(L.createdTimestampWithOffset || "").slice(0, 10), carfax: Boolean(L.vehicleReport?.carfax),
+  };
+}
+
+export default {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(req.url), origin = req.headers.get("origin") || "";
+    const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim());
+    const cors: Record<string, string> = { "access-control-allow-origin": allowed.includes(origin) ? origin : allowed[0], vary: "origin", "access-control-allow-methods": "GET" };
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (req.method !== "GET") return new Response("method", { status: 405, headers: cors });
+    const cache = caches.default, key = new Request(url.toString(), { method: "GET" });
+    const hitC = await cache.match(key);
+    if (hitC) { const r = new Response(hitC.body, hitC); Object.entries(cors).forEach(([k, v]) => r.headers.set(k, v)); return r; }
+    let body: any;
+    try {
+      if (url.pathname === "/search") body = await search(url.searchParams, env);
+      else if (url.pathname === "/car") body = await car(url.searchParams);
+      else body = { error: "not found" };
+    } catch { body = { error: "unavailable" }; }
+    const status = body.error ? (body.error === "unavailable" ? 502 : 400) : 200;
+    const res = new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? "public, max-age=900" : "no-store", ...cors } });
+    if (status === 200) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  },
+};

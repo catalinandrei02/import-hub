@@ -6,7 +6,7 @@
 //     flags listings with no price as `gone`, adds photos if missing. Status and steps are never touched.
 // Results go to config/prices (shared), shown by PriceCheckBar.vue.
 import { reactive } from "vue";
-import { addDoc, canWrite, queue, state } from "../data/store";
+import { addDoc, canWrite, queue, state, syncCatalog } from "../data/store";
 import type { Car, PriceRun, SearchSettings } from "../data/types";
 import { extVersion, hasExtension, readWithExtension, searchWithExtension } from "./extension";
 import { findSaved, mergeExtras, mergeHistory, parseImport, MAX_PHOTOS, ACC_RE, CAM_RE } from "./importer";
@@ -124,6 +124,7 @@ export async function runDaily(opts: { search: boolean; prices: boolean }): Prom
       Object.assign(run, { phase: "search", done: 0, total: 1 });
       Object.assign(res, { searchRun: now, found: [], blocked: false, searchTotal: null });
       const data = await findCars(s);
+      await syncCatalog(data.hits, detailUrl); // public CarGurus catalog for the "Mașini" page
       if (data.blocked.length && !data.hits.length) res.blocked = true;
       else {
         res.searchTotal = data.total;

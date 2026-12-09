@@ -1,0 +1,135 @@
+<script setup lang="ts">
+// Public car page (#/masina?src=&u=&id=): photos, the listing's facts translated, equipment, the cost breakdown up to the
+// car cleared in the EU plus our fee, and one action: contact Québec Auto. AutoTrader details come live from the Worker;
+// CarGurus cars come from the synced catalog (fewer details, link to the listing).
+import { computed, reactive, ref } from "vue";
+import { useRoute } from "vue-router";
+import { fill, lang } from "../i18n";
+import { MARKET, tw } from "../i18n/market";
+import { FEE_EUR } from "../i18n/landing";
+import { DEF_COSTS } from "../lib/constants";
+import { landed } from "../lib/costs";
+import { catalog, getCar, marketReady, type MarketCar } from "../lib/market";
+import { cad, fmt } from "../lib/format";
+import { submitLead } from "../data/store";
+import PublicHead from "../components/PublicHead.vue";
+
+const M = computed(() => MARKET[lang.value]);
+const route = useRoute();
+const src = String(route.query.src || ""), u = String(route.query.u || ""), id = String(route.query.id || "");
+const dealer = ref(true);
+const car = ref<MarketCar | null>(null), error = ref(false), loading = ref(true), pic = ref(0), allEq = ref(false), allDesc = ref(false);
+(async () => {
+  try {
+    if (src === "cargurus") {
+      const h = (await catalog("", "")).find(x => x.id === id);
+      if (!h) throw new Error("gone");
+      car.value = { ...h, images: h.img || [], specs: { km: h.k, trans: h.tr || "", fuel: h.fu || "" }, eq: {} } as MarketCar;
+    } else if (marketReady()) car.value = await getCar(u);
+    else throw new Error("off");
+  } catch { error.value = true; }
+  dealer.value = car.value?.st !== "private"; // private sellers charge no GST
+  loading.value = false;
+})();
+
+const eur = (v: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" : lang.value === "fr" ? "fr-FR" : "ro-RO", { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(v);
+const cost = computed(() => {
+  if (!car.value?.p) return null;
+  const r = landed(car.value.p, dealer.value, DEF_COSTS);
+  return { vals: [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, FEE_EUR], total: r.total - r.road - r.rar + FEE_EUR };
+});
+const specRows = computed(() => {
+  const c = car.value; if (!c) return [] as [string, string][];
+  const s = c.specs || {}, S = M.value.sp, L = lang.value;
+  const rows: [string, unknown][] = [[S.y, c.y], [S.km, s.km != null ? fmt(Number(s.km)) + " km" : ""], [S.body, tw(s.body, L)], [S.color, tw(s.color, L)], [S.trans, [tw(s.trans, L), s.gears ? s.gears + "" : ""].filter(Boolean).join(" · ")],
+    [S.drive, tw(s.drive, L)], [S.fuel, tw(s.fuel, L)], [S.hp, s.hp ? `${s.hp} CP · ${s.kw} kW` : ""], [S.engine, [s.engine, s.cyl ? s.cyl + " cil." : ""].filter(Boolean).join(" · ")],
+    [S.seats, s.seats], [S.doors, s.doors], [S.upholstery, tw(s.upholstery, L)], [S.vin, c.vin], [S.listed, c.listed], [S.city, c.city], [S.seller, c.st === "private" ? M.value.private : c.seller || M.value.dealer]];
+  return rows.filter(([, v]) => v != null && v !== "" && v !== 0).map(([k, v]) => [k, String(v)] as [string, string]);
+});
+const eqList = computed(() => Object.entries(car.value?.eq || {}).filter(([, v]) => v.length));
+const eqCount = computed(() => eqList.value.reduce((a, [, v]) => a + v.length, 0));
+const descShort = computed(() => (car.value?.desc || "").slice(0, 700));
+const SITE: Record<string, string> = { autotrader: "AutoTrader.ca", cargurus: "CarGurus.ca" };
+
+const f = reactive({ name: "", phone: "", email: "", msg: "", consent: false });
+const sent = ref(false), busy = ref(false), err = ref("");
+async function send() {
+  err.value = "";
+  if (!f.name.trim() || !(f.phone.trim() || f.email.trim()) || !f.consent) { err.value = M.value.need; return; }
+  busy.value = true;
+  try {
+    const c = car.value!;
+    await submitLead({ name: f.name, phone: f.phone, email: f.email, want: `${c.t} · ${c.p ? cad(c.p) : ""}`.slice(0, 200), budget: "", msg: `${f.msg}\n\n${c.u}`.trim(), consent: true, lang: lang.value });
+    sent.value = true;
+  } catch { err.value = M.value.err; } finally { busy.value = false; }
+}
+</script>
+
+<template>
+  <div class="lp mk">
+    <PublicHead />
+    <div class="mc">
+      <RouterLink class="link mc-back" :to="{ path: '/masini', query: car ? { make: car.make, model: car.model } : {} }">{{ M.back }}</RouterLink>
+      <p v-if="loading" class="note">{{ M.loading }}</p>
+      <p v-else-if="error || !car" class="note pb-warn">{{ M.error }}</p>
+      <template v-else>
+        <div class="mc-grid">
+          <section class="mc-gal" :aria-label="fill(M.photos, { n: car.images.length })">
+            <div class="mc-main">
+              <img v-if="car.images[pic]" :src="car.images[pic]" alt="" referrerpolicy="no-referrer">
+              <template v-if="car.images.length > 1">
+                <button class="mc-nav prev" type="button" aria-label="‹" @click="pic = (pic + car.images.length - 1) % car.images.length">‹</button>
+                <button class="mc-nav next" type="button" aria-label="›" @click="pic = (pic + 1) % car.images.length">›</button>
+                <span class="mc-count">{{ pic + 1 }} / {{ car.images.length }}</span>
+              </template>
+            </div>
+            <div v-if="car.images.length > 1" class="mc-thumbs">
+              <button v-for="(im, i) in car.images" :key="im" type="button" :class="{ on: i === pic }" :aria-label="String(i + 1)" @click="pic = i"><img :src="im" alt="" loading="lazy" referrerpolicy="no-referrer"></button>
+            </div>
+          </section>
+          <section class="mc-info">
+            <h1>{{ car.t }}</h1>
+            <p v-if="car.trim" class="note">{{ car.trim }}</p>
+            <p class="mc-price">{{ car.p ? cad(car.p) : "—" }}</p>
+            <p v-if="car.median" class="note">{{ fill(M.median, { v: cad(car.median) }) }}</p>
+            <p class="note">{{ [car.specs?.km != null ? fmt(Number(car.specs.km)) + " km" : "", car.city, car.d != null ? fill(M.away, { n: car.d }) : ""].filter(Boolean).join(" · ") }}</p>
+            <p v-if="car.carfax" class="chip ok">{{ M.carfax }}</p>
+            <a class="btn cta mc-cta" href="#mc-contact">{{ M.cta }}</a>
+            <a class="link" :href="car.u" target="_blank" rel="noopener noreferrer nofollow">{{ M.original }} ({{ SITE[car.src] }}) ↗</a>
+          </section>
+        </div>
+
+        <section class="mc-sec"><h2>{{ M.specs }}</h2>
+          <dl class="mc-specs"><div v-for="[k, v] in specRows" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></div></dl></section>
+
+        <section v-if="eqCount" class="mc-sec"><h2>{{ M.equipment }} <small class="note">({{ eqCount }})</small></h2>
+          <div class="mc-eq" :class="{ short: !allEq && eqCount > 18 }">
+            <div v-for="[cat, items] in eqList" :key="cat"><h3>{{ M.cats[cat] || cat }}</h3><ul><li v-for="i in items" :key="i">{{ tw(i, lang) }}</li></ul></div>
+          </div>
+          <button v-if="!allEq && eqCount > 18" class="link" type="button" @click="allEq = true">{{ M.showMore }}</button></section>
+
+        <section v-if="cost" class="mc-sec mc-cost"><h2>{{ M.costH }}</h2><p class="note">{{ M.costLead }}</p>
+          <label class="se-ck"><input v-model="dealer" type="checkbox"> {{ M.gst }}</label>
+          <dl class="mc-costs"><div v-for="(v, i) in cost.vals" :key="i" :class="{ zero: !v }"><dt>{{ M.cost[i] }}</dt><dd>{{ eur(v) }}</dd></div>
+            <div class="tot"><dt>{{ M.total }}</dt><dd>{{ eur(cost.total) }}</dd></div></dl></section>
+
+        <section v-if="car.desc" class="mc-sec"><h2>{{ M.desc }}</h2><p class="note">{{ M.descNote }}</p>
+          <p class="mc-desc">{{ allDesc ? car.desc : descShort }}<template v-if="!allDesc && car.desc.length > 700">…</template></p>
+          <button v-if="!allDesc && car.desc.length > 700" class="link" type="button" @click="allDesc = true">{{ M.showMore }}</button></section>
+
+        <section id="mc-contact" class="mc-sec mc-contact"><h2>{{ M.ctaH }}</h2><p>{{ M.ctaLead }}</p>
+          <p v-if="sent" class="chip ok" role="status">{{ M.sent }}</p>
+          <form v-else class="mc-form" novalidate @submit.prevent="send">
+            <label class="lp-field"><span>{{ M.name }}</span><input id="mc-name" v-model="f.name" maxlength="80" autocomplete="name"></label>
+            <label class="lp-field"><span>{{ M.phone }}</span><input v-model="f.phone" maxlength="40" autocomplete="tel" inputmode="tel"></label>
+            <label class="lp-field"><span>{{ M.email }}</span><input v-model="f.email" maxlength="120" autocomplete="email" type="email"></label>
+            <label class="lp-field full"><span>{{ M.msg }}</span><textarea v-model="f.msg" maxlength="1500" rows="3"></textarea></label>
+            <label class="se-ck full"><input id="mc-consent" v-model="f.consent" type="checkbox"> {{ M.consent }}</label>
+            <p v-if="err" class="note pb-warn full" role="alert">{{ err }}</p>
+            <button class="cta full" type="submit" data-act="mc-send" :disabled="busy">{{ busy ? M.sending : M.cta }}</button>
+          </form></section>
+        <p class="note mc-disc">{{ M.disclaimer }}</p>
+      </template>
+    </div>
+  </div>
+</template>

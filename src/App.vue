@@ -2,7 +2,6 @@
 import { useRoute } from "vue-router";
 const route = useRoute();
 import { t } from "./i18n";
-import { LINKS } from "./i18n/content";
 import { ui } from "./ui";
 import AppHeader from "./components/AppHeader.vue";
 import CarDetail from "./components/CarDetail.vue";
@@ -32,15 +31,6 @@ watch(() => [hasExtension.value, canWrite.value, state.carsLoaded, state.pricesL
   <div class="app">
     <AppHeader />
     <main id="main" tabindex="-1"><RouterView /></main>
-    <footer class="foot">
-      <div class="wrap foot-in">
-        <div class="foot-col"><p class="foot-brand">Québec Auto</p><span>Canada → Nederland → România</span><span>{{ t.foot.line }}</span></div>
-        <nav class="foot-links" :aria-label="t.foot.sources">
-          <h2 class="label">{{ t.foot.sources }}</h2>
-          <ul class="links"><li v-for="l in LINKS" :key="l[1]"><a :href="l[1]" target="_blank" rel="noopener">{{ l[0] }}</a></li></ul>
-        </nav>
-      </div>
-    </footer>
   </div>
   <CarDetail v-if="ui.detail" />
   <CarDialog v-if="ui.dialog?.kind === 'car'" :car="ui.dialog.car" :imported="ui.dialog.imported" :auto-fill="ui.dialog.autoFill" />

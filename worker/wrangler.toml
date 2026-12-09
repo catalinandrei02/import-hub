@@ -1,0 +1,9 @@
+# Québec Auto market API (Cloudflare Worker, free plan): live AutoTrader.ca search around the owner's postal code.
+# Deploy: see worker/README.md. The postal code is a secret (CENTER), never in this public repo.
+name = "quebecauto-market"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+ORIGINS = "https://catalinandrei02.github.io,http://localhost:5173,http://localhost:4173"
+RADIUS_KM = "100"

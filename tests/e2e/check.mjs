@@ -330,7 +330,19 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   const lead = await p.evaluate(() => [...window.__mock.store].find(([k]) => k.startsWith("leads/"))?.[1]);
   report.checks.lpLead = JSON.stringify({ sent: await p.evaluate(() => !!document.querySelector('[data-lead="sent"]')), name: lead?.name, status: lead?.status, consent: lead?.consent });
   for (const l of ["en", "fr"]) { await p.select("#lp-lang", l); await sleep(100); report.checks["lp_" + l] = await p.$eval(".lp-hero h1", e => e.textContent.slice(0, 30)); }
-  await p.select("#lp-lang", "ro");
+  await p.select("#lp-lang", "ro"); await sleep(100);
+  // Public car search: hero search → #/masini (mock API) → a car page with the cost breakdown and the contact form.
+  await p.click('[data-act="lp-find"]'); await sleep(900);
+  report.checks.market = await p.evaluate(() => [location.hash.split("?")[0], document.querySelectorAll(".mk-card").length].join(" "));
+  await p.click('[data-act="mk-more"]').catch(() => {}); await sleep(600);
+  report.checks.marketMore = await p.$$eval(".mk-card", l => l.length);
+  for (const w of [390, 1440]) { await p.setViewport({ width: w, height: 900 }); await sleep(200); const o = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth); if (o) report.overflow.push("market " + w); }
+  await p.click(".mk-card .mk-t"); await sleep(700);
+  report.checks.marketCar = await p.evaluate(() => [document.querySelector(".mc-info h1")?.textContent, document.querySelector(".mc-costs .tot dd")?.textContent, document.querySelectorAll(".mc-specs div").length, !!document.querySelector("#mc-contact form")].join(" | "));
+  for (const w of [390, 1440]) { await p.setViewport({ width: w, height: 900 }); await sleep(200); const o = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth); if (o) report.overflow.push("marketCar " + w); }
+  await setVal(p, "#mc-name", "Test Client"); await p.type('input[autocomplete="tel"]', "000"); await p.click("#mc-consent"); await p.click('[data-act="mc-send"]'); await sleep(400);
+  report.checks.marketLead = await p.evaluate(() => { const l = [...window.__mock.store].filter(([k]) => k.startsWith("leads/")).map(([, v]) => v).pop(); return l ? l.want + " | " + l.msg.slice(-40) : null; });
+  await go(p, ""); await sleep(500); await p.setViewport({ width: 1440, height: 900 });
   await p.screenshot({ path: path.join(OUT, "landing-1440.png"), fullPage: true });
   await go(p, "admin"); await sleep(400);
   report.checks.lpInAdmin = await p.evaluate(() => document.querySelectorAll('[data-sec="leads"] .arow').length);

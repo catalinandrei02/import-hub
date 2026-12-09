@@ -1,0 +1,92 @@
+// Texts for the public car search (MarketView) and car page (MarketCarView), RO / EN / FR, plus translations of the
+// fixed words AutoTrader uses (equipment, gearbox, drive, fuel, colours). Anything unknown is shown as the site wrote it.
+import type { Lang } from "./content";
+
+const ro = {
+  h: "Mașini de vânzare în Québec", lead: "Anunțuri live de pe AutoTrader.ca și CarGurus.ca, la dealeri și particulari pe o rază de 100 km în jurul Montréalului.",
+  make: "Marcă", model: "Model", go: "Caută", any: "Oricare", sort: "Ordonează", sorts: { d: "Cele mai apropiate", p: "Preț crescător", pd: "Preț descrescător", k: "Km puțini", y: "Cele mai noi" },
+  yearMin: "An minim", priceMax: "Preț maxim (CAD)", kmMax: "Km maxim", trans: "Cutie", auto: "Automată", manual: "Manuală", fuel: "Combustibil",
+  fuels: { gas: "Benzină", hybrid: "Hibrid", diesel: "Diesel", electric: "Electric" }, seller: "Vânzător", dealer: "Dealer", private: "Particular",
+  results: "{n} mașini", loading: "Caut anunțurile…", more: "Mai multe rezultate", none: "Nicio mașină cu aceste filtre. Încearcă alt model sau scoate din filtre.",
+  error: "Anunțurile nu se pot încărca acum. Încearcă din nou peste câteva minute.", notReady: "Căutarea live se activează în curând. Între timp, cere-ne o ofertă și căutăm noi pentru tine.",
+  away: "{n} km de Montréal", from: "de pe {s}", deal: ["Preț foarte bun", "Preț bun", "Preț corect"], view: "Vezi mașina", back: "← Înapoi la rezultate",
+  specs: "Date tehnice", equipment: "Dotări", desc: "Descrierea vânzătorului", descNote: "Textul original al anunțului", showMore: "Arată tot", photos: "{n} poze",
+  sp: { km: "Kilometraj", y: "An", body: "Caroserie", color: "Culoare", seats: "Locuri", doors: "Uși", trans: "Cutie de viteze", gears: "Trepte", drive: "Tracțiune", fuel: "Combustibil", hp: "Putere", engine: "Motor", cyl: "Cilindri", upholstery: "Interior", vin: "VIN", listed: "Anunț publicat", seller: "Vânzător", city: "Oraș" },
+  cats: { comfortAndConvenience: "Confort", entertainmentAndMedia: "Multimedia", safetyAndSecurity: "Siguranță", extras: "Exterior și altele" } as Record<string, string>,
+  median: "Prețul mediu pe piață pentru mașini similare: {v}", carfax: "Raport Carfax disponibil",
+  costH: "Cât te costă în România", costLead: "Estimare cu cursurile de azi, până la mașina vămuită în Olanda, plus taxa noastră. Transportul până în România și RAR-ul le organizăm prin parteneri, la cost.",
+  cost: ["Prețul mașinii", "GST Canada (5%, la dealer)", "Transport maritim Montréal → Rotterdam", "Asigurare transport", "Taxă vamală UE (10%)", "TVA la import (21%)", "Descărcare și acte în port", "Taxa Québec Auto (verificare + intermediere)"],
+  total: "Total estimat, vămuită în UE", gst: "Cumpărată de la dealer (cu GST)",
+  ctaH: "Vrei mașina asta?", ctaLead: "Unchiul nostru din Montréal o verifică pe loc, negociem și organizăm tot exportul. Plătești vânzătorului direct.",
+  cta: "Contactează Québec Auto pentru import", name: "Nume", phone: "Telefon sau WhatsApp", email: "Email", msg: "Mesaj (opțional)", consent: "Sunt de acord să fiu contactat despre această mașină.",
+  send: "Trimite cererea", sending: "Se trimite…", sent: "Mulțumim! Te contactăm în cel mult 24 de ore.", need: "Scrie numele, un telefon sau email și bifează acordul.", err: "Nu s-a putut trimite. Încearcă din nou.",
+  original: "Vezi anunțul original", disclaimer: "Datele vin din anunțul public al vânzătorului și pot conține greșeli; le verificăm înainte de orice ofertă.",
+};
+type MK = typeof ro;
+const en: MK = {
+  h: "Cars for sale in Québec", lead: "Live listings from AutoTrader.ca and CarGurus.ca, dealers and private sellers within 100 km of Montréal.",
+  make: "Make", model: "Model", go: "Search", any: "Any", sort: "Sort by", sorts: { d: "Nearest", p: "Lowest price", pd: "Highest price", k: "Lowest km", y: "Newest" },
+  yearMin: "Min year", priceMax: "Max price (CAD)", kmMax: "Max km", trans: "Gearbox", auto: "Automatic", manual: "Manual", fuel: "Fuel",
+  fuels: { gas: "Gasoline", hybrid: "Hybrid", diesel: "Diesel", electric: "Electric" }, seller: "Seller", dealer: "Dealer", private: "Private",
+  results: "{n} cars", loading: "Loading listings…", more: "More results", none: "No cars with these filters. Try another model or loosen the filters.",
+  error: "Listings can't be loaded right now. Please try again in a few minutes.", notReady: "Live search is coming soon. Meanwhile, ask us for an offer and we'll search for you.",
+  away: "{n} km from Montréal", from: "on {s}", deal: ["Great price", "Good price", "Fair price"], view: "See the car", back: "← Back to results",
+  specs: "Specifications", equipment: "Equipment", desc: "Seller's description", descNote: "The listing's original text", showMore: "Show all", photos: "{n} photos",
+  sp: { km: "Mileage", y: "Year", body: "Body", color: "Colour", seats: "Seats", doors: "Doors", trans: "Gearbox", gears: "Gears", drive: "Drive", fuel: "Fuel", hp: "Power", engine: "Engine", cyl: "Cylinders", upholstery: "Interior", vin: "VIN", listed: "Listed", seller: "Seller", city: "City" },
+  cats: { comfortAndConvenience: "Comfort", entertainmentAndMedia: "Media", safetyAndSecurity: "Safety", extras: "Exterior and extras" },
+  median: "Average market price for similar cars: {v}", carfax: "Carfax report available",
+  costH: "What it costs you in Romania", costLead: "Estimate at today's rates, up to the car cleared in the Netherlands, plus our fee. Transport to Romania and RAR are arranged through partners, at cost.",
+  cost: ["Car price", "Canadian GST (5%, dealer)", "Shipping Montréal → Rotterdam", "Transport insurance", "EU import duty (10%)", "Import VAT (21%)", "Unloading and port paperwork", "Québec Auto fee (inspection + brokering)"],
+  total: "Estimated total, cleared in the EU", gst: "Bought from a dealer (with GST)",
+  ctaH: "Want this car?", ctaLead: "Our uncle in Montréal inspects it in person, we negotiate and organise the whole export. You pay the seller directly.",
+  cta: "Contact Québec Auto to import it", name: "Name", phone: "Phone or WhatsApp", email: "Email", msg: "Message (optional)", consent: "I agree to be contacted about this car.",
+  send: "Send request", sending: "Sending…", sent: "Thank you! We'll get back to you within 24 hours.", need: "Enter your name, a phone or email, and tick the consent.", err: "Couldn't send. Please try again.",
+  original: "See the original listing", disclaimer: "Details come from the seller's public listing and may contain mistakes; we check them before any offer.",
+};
+const fr: MK = {
+  h: "Véhicules à vendre au Québec", lead: "Annonces en direct d'AutoTrader.ca et de CarGurus.ca, concessionnaires et particuliers à moins de 100 km de Montréal.",
+  make: "Marque", model: "Modèle", go: "Chercher", any: "Tous", sort: "Trier par", sorts: { d: "Les plus proches", p: "Prix croissant", pd: "Prix décroissant", k: "Moins de km", y: "Plus récents" },
+  yearMin: "Année min.", priceMax: "Prix max. (CAD)", kmMax: "Km max.", trans: "Boîte", auto: "Automatique", manual: "Manuelle", fuel: "Carburant",
+  fuels: { gas: "Essence", hybrid: "Hybride", diesel: "Diesel", electric: "Électrique" }, seller: "Vendeur", dealer: "Concessionnaire", private: "Particulier",
+  results: "{n} véhicules", loading: "Chargement des annonces…", more: "Plus de résultats", none: "Aucun véhicule avec ces filtres. Essayez un autre modèle ou élargissez les filtres.",
+  error: "Les annonces ne peuvent pas être chargées pour le moment. Réessayez dans quelques minutes.", notReady: "La recherche en direct arrive bientôt. En attendant, demandez-nous une offre et nous cherchons pour vous.",
+  away: "à {n} km de Montréal", from: "sur {s}", deal: ["Excellent prix", "Bon prix", "Prix juste"], view: "Voir le véhicule", back: "← Retour aux résultats",
+  specs: "Fiche technique", equipment: "Équipement", desc: "Description du vendeur", descNote: "Le texte original de l'annonce", showMore: "Tout afficher", photos: "{n} photos",
+  sp: { km: "Kilométrage", y: "Année", body: "Carrosserie", color: "Couleur", seats: "Places", doors: "Portes", trans: "Boîte de vitesses", gears: "Rapports", drive: "Traction", fuel: "Carburant", hp: "Puissance", engine: "Moteur", cyl: "Cylindres", upholstery: "Intérieur", vin: "NIV", listed: "Annonce publiée", seller: "Vendeur", city: "Ville" },
+  cats: { comfortAndConvenience: "Confort", entertainmentAndMedia: "Multimédia", safetyAndSecurity: "Sécurité", extras: "Extérieur et autres" },
+  median: "Prix moyen du marché pour des véhicules similaires : {v}", carfax: "Rapport Carfax disponible",
+  costH: "Ce qu'il vous coûte en Roumanie", costLead: "Estimation aux taux du jour, jusqu'au véhicule dédouané aux Pays-Bas, plus nos frais. Le transport jusqu'en Roumanie et le RAR passent par nos partenaires, au coût.",
+  cost: ["Prix du véhicule", "TPS canadienne (5 %, concessionnaire)", "Transport maritime Montréal → Rotterdam", "Assurance transport", "Droits de douane UE (10 %)", "TVA à l'importation (21 %)", "Déchargement et formalités au port", "Frais Québec Auto (inspection + intermédiation)"],
+  total: "Total estimé, dédouané dans l'UE", gst: "Acheté chez un concessionnaire (avec TPS)",
+  ctaH: "Ce véhicule vous intéresse ?", ctaLead: "Notre oncle à Montréal l'inspecte sur place, nous négocions et organisons toute l'exportation. Vous payez le vendeur directement.",
+  cta: "Contactez Québec Auto pour l'importer", name: "Nom", phone: "Téléphone ou WhatsApp", email: "Courriel", msg: "Message (facultatif)", consent: "J'accepte d'être contacté au sujet de ce véhicule.",
+  send: "Envoyer la demande", sending: "Envoi…", sent: "Merci ! Nous vous répondons en moins de 24 heures.", need: "Indiquez votre nom, un téléphone ou un courriel, et cochez le consentement.", err: "Envoi impossible. Réessayez.",
+  original: "Voir l'annonce originale", disclaimer: "Les données viennent de l'annonce publique du vendeur et peuvent contenir des erreurs ; nous les vérifions avant toute offre.",
+};
+export const MARKET: Record<Lang, MK> = { ro, en, fr };
+
+// Words AutoTrader uses, translated [ro, fr]; English stays as written.
+const W: Record<string, [string, string]> = {
+  "Automatic": ["Automată", "Automatique"], "Manual": ["Manuală", "Manuelle"], "All Wheel Drive": ["Integrală (AWD)", "Intégrale (AWD)"], "Four Wheel Drive": ["4x4", "4x4"],
+  "Front Wheel Drive": ["Față", "Traction avant"], "Rear Wheel Drive": ["Spate", "Propulsion"], "Gasoline": ["Benzină", "Essence"], "Gas/Electric Hybrid": ["Hibrid benzină-electric", "Hybride essence-électrique"],
+  "Diesel": ["Diesel", "Diesel"], "Electric": ["Electric", "Électrique"], "Plug-in Hybrid": ["Hibrid plug-in", "Hybride rechargeable"], "SUV": ["SUV", "VUS"], "Sedan": ["Sedan", "Berline"],
+  "Hatchback": ["Hatchback", "Hayon"], "Coupe": ["Coupé", "Coupé"], "Convertible": ["Decapotabilă", "Décapotable"], "Wagon": ["Break", "Familiale"], "Pickup Truck": ["Pick-up", "Camionnette"],
+  "Black": ["Negru", "Noir"], "White": ["Alb", "Blanc"], "Grey": ["Gri", "Gris"], "Gray": ["Gri", "Gris"], "Silver": ["Argintiu", "Argent"], "Blue": ["Albastru", "Bleu"], "Red": ["Roșu", "Rouge"],
+  "Green": ["Verde", "Vert"], "Brown": ["Maro", "Brun"], "Beige": ["Bej", "Beige"], "Yellow": ["Galben", "Jaune"], "Orange": ["Portocaliu", "Orange"],
+  "Air conditioning": ["Aer condiționat", "Climatisation"], "Automatic climate control": ["Climatronic", "Climatisation automatique"], "Back-Up Camera": ["Cameră marșarier", "Caméra de recul"],
+  "Cruise control": ["Pilot automat", "Régulateur de vitesse"], "Adaptive Cruise Control": ["Pilot automat adaptiv (ACC)", "Régulateur adaptatif (ACC)"], "Heated Seats": ["Scaune încălzite", "Sièges chauffants"],
+  "Heated steering wheel": ["Volan încălzit", "Volant chauffant"], "Leather steering wheel": ["Volan din piele", "Volant en cuir"], "Park Distance Control": ["Senzori de parcare", "Capteurs de stationnement"],
+  "Power Mirrors": ["Oglinzi electrice", "Rétroviseurs électriques"], "Power Seats": ["Scaune electrice", "Sièges électriques"], "Power windows": ["Geamuri electrice", "Vitres électriques"],
+  "Rain Sensing Wipers": ["Senzor de ploaie", "Essuie-glaces à détection de pluie"], "Remote Keyless Entry": ["Deschidere fără cheie", "Entrée sans clé"], "Start-stop system": ["Start-stop", "Arrêt-démarrage"],
+  "Steering Wheel Audio Controls": ["Comenzi audio pe volan", "Commandes audio au volant"], "AM/FM Stereo": ["Radio AM/FM", "Radio AM/FM"], "Apple CarPlay": ["Apple CarPlay", "Apple CarPlay"],
+  "Android Auto": ["Android Auto", "Android Auto"], "Bluetooth Connection": ["Bluetooth", "Bluetooth"], "MP3 Player": ["MP3", "MP3"], "Navigation System": ["Navigație", "Navigation"],
+  "Alloy wheels": ["Jante din aliaj", "Jantes en alliage"], "Auto Dimming Rearview Mirror": ["Oglindă retrovizoare electrocromă", "Rétroviseur à atténuation automatique"], "Rear Spoiler": ["Eleron spate", "Becquet arrière"],
+  "Roof rack": ["Bare de plafon", "Barres de toit"], "Spare Tire": ["Roată de rezervă", "Pneu de secours"], "Sunroof": ["Trapă", "Toit ouvrant"], "Panoramic roof": ["Trapă panoramică", "Toit panoramique"],
+  "Alarm": ["Alarmă", "Alarme"], "Anti-lock braking system (ABS)": ["ABS", "ABS"], "Auto-leveling Headlights": ["Faruri cu reglaj automat", "Phares autonivelants"], "Blind spot monitor": ["Asistent unghi mort", "Surveillance des angles morts"],
+  "Daytime running lights": ["Lumini de zi", "Feux de jour"], "Driver-side airbag": ["Airbag șofer", "Coussin conducteur"], "Passenger-side airbag": ["Airbag pasager", "Coussin passager"], "Side airbag": ["Airbaguri laterale", "Coussins latéraux"],
+  "Electronic stability control": ["ESP", "Contrôle de stabilité"], "Engine Immobilizer": ["Imobilizator", "Antidémarreur"], "Fog lights": ["Proiectoare de ceață", "Phares antibrouillard"],
+  "Lane departure warning system": ["Avertizare părăsire bandă", "Avertisseur de sortie de voie"], "Power Door Locks": ["Închidere centralizată", "Verrouillage électrique"], "PowerSteering": ["Servodirecție", "Direction assistée"],
+  "Traction control": ["Control tracțiune", "Antipatinage"], "Traffic sign recognition": ["Recunoaștere indicatoare", "Reconnaissance des panneaux"], "Tinted windows": ["Geamuri fumurii", "Vitres teintées"],
+  "Leather seats": ["Scaune din piele", "Sièges en cuir"], "Ventilated Seats": ["Scaune ventilate", "Sièges ventilés"], "360° camera": ["Cameră 360°", "Caméra 360°"], "Head-up display": ["Head-up display", "Affichage tête haute"],
+};
+export const tw = (s: unknown, lang: Lang) => { const k = String(s ?? ""); const w = W[k]; return w && lang !== "en" ? w[lang === "ro" ? 0 : 1] : k; };
