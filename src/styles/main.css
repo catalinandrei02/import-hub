@@ -702,3 +702,55 @@ dialog { box-shadow: none }
 .h2-video { position: absolute; top: 50%; left: 50%; width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw); transform: translate(-50%, -50%); border: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease }
 .h2-video.on { opacity: 1 }
 @media (max-width: 40rem) { .hero2:not(.small) { height: 80vw } }
+
+/* ===== Public Lys Auto page (LandingView.vue) ===== */
+.lp { min-height: 100dvh; background: var(--bg); color: var(--ink) }
+.lp-head { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px; padding: 10px max(var(--gutter), env(safe-area-inset-left, 0px)); background: rgba(0,0,0,.86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line) }
+.lp-head .brand { color: #fff }
+.lp-nav { display: flex; gap: 2px; margin-left: 12px; flex: 1; min-width: 0 }
+.lp-nav button { all: unset; cursor: pointer; padding: 10px 12px; font-size: .9375rem; color: var(--ink-2) } .lp-nav button:hover, .lp-nav button:focus-visible { color: var(--ink) }
+.lp-right { display: flex; align-items: center; gap: 8px; margin-left: auto }
+.lp-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-2) } .lp-ghost:hover { border-color: var(--ink) }
+@media (max-width: 62rem) { .lp-nav { display: none } }
+@media (max-width: 40rem) { .lp-right .lp-ghost { display: none } .lp-right .cta { padding-inline: 14px } }
+.lp-hero { position: relative; isolation: isolate; display: grid; align-items: end; min-height: min(86vh, 760px); overflow: hidden; background: #000 }
+.lp-media { position: absolute; inset: 0; z-index: -1; container-type: size }
+.lp-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62% }
+.lp-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.1) 75%) }
+.lp-hero-in { display: grid; gap: 16px; max-width: 92rem; width: 100%; margin: 0 auto; padding: 48px max(var(--gutter), env(safe-area-inset-left, 0px)) clamp(36px, 6vh, 64px) }
+.lp-hero h1 { margin: 0; max-width: 18ch; font-size: clamp(2.2rem, 5vw, 4.25rem); line-height: 1.03; font-weight: 400; font-stretch: var(--wide); text-wrap: balance }
+.lp-sub { margin: 0; max-width: 56ch; font-size: clamp(1rem, 1.4vw, 1.1875rem); color: #d9d9d9 }
+.lp-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
+.lp-proof { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 6px 0 0; padding: 0; list-style: none; font-size: .875rem; color: #b3b3b3 }
+.lp-proof li::before { content: "✓ "; color: #fff }
+.lp-band { padding: clamp(40px, 7vw, 96px) max(var(--gutter), env(safe-area-inset-left, 0px)) }
+.lp-alt { background: var(--surface) }
+.lp-in { max-width: 92rem; margin: 0 auto; display: grid; gap: 24px }
+.lp h2 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 400; font-stretch: var(--wide); line-height: 1.08 }
+.lp h3 { margin: 0 0 6px; font-size: 1.0625rem; font-weight: 600 }
+.lp p { margin: 0; line-height: 1.55; color: var(--ink-2) }
+.lp-why { display: grid; gap: var(--tile); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)) }
+.lp-why article { background: var(--surface); padding: 24px }
+.lp-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--tile); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)) }
+.lp-how li { display: flex; gap: 16px; background: var(--bg); padding: 22px }
+.lp-how .n { flex: none; width: 36px; height: 36px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-weight: 700 }
+.lp-calc { grid-template-columns: minmax(0, 1fr) } @media (min-width: 62rem) { .lp-calc { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start } }
+.lp-calc > div { display: grid; gap: 14px; align-content: start }
+.lp-field { display: grid; gap: 6px; font-size: .875rem; color: var(--ink-2) }
+.lp-field input, .lp-field textarea { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; padding: 12px 14px; background: var(--card); color: var(--ink); border: 1px solid var(--line-2); font-size: 1rem }
+.lp-field textarea { min-height: 96px; white-space: pre-wrap }
+.lp-field input:focus-visible, .lp-field textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px }
+.lp-big { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--ink) !important; font-variant-numeric: tabular-nums; white-space: nowrap }
+.lp-table { width: 100%; border-collapse: collapse; font-size: .9375rem }
+.lp-table td { padding: 10px 0; border-bottom: 1px solid var(--line) } .lp-table td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+.lp-table tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0 }
+.lp-packs { display: grid; gap: var(--tile); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)) }
+.lp-packs article { background: var(--bg); padding: 26px; display: grid; gap: 8px; align-content: start }
+.lp-packs article.featured { background: #fff } .lp-packs article.featured * { color: #000 !important }
+.lp-faq { border-bottom: 1px solid var(--line); padding: 16px 0 } .lp-faq summary { cursor: pointer; font-weight: 600; font-size: 1.0625rem } .lp-faq p { margin-top: 10px; max-width: 70ch }
+.lp-form-wrap { grid-template-columns: minmax(0, 1fr) } @media (min-width: 62rem) { .lp-form-wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 48px } }
+.lp-form { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)) } .lp-form .wide { grid-column: 1 / -1 }
+.lp-check { display: flex; gap: 10px; align-items: flex-start; font-size: .9375rem; color: var(--ink-2) } .lp-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: #fff }
+.lp-err { color: var(--err) !important } .lp-sent { font-size: 1.125rem; color: var(--ink) !important; background: var(--bg); padding: 24px }
+.lp-form .cta { justify-self: start; min-height: 52px; padding-inline: 28px }
+.lp-foot { padding: 28px max(var(--gutter), env(safe-area-inset-left, 0px)); border-top: 1px solid var(--line) } .lp-foot p { max-width: 92rem; margin: 0 auto; font-size: .8125rem; color: var(--ink-3) }

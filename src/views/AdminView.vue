@@ -24,6 +24,7 @@ const members = computed(() => state.members.slice().sort((a, b) => (a._id === m
 const requests = computed(() => state.requests.slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))));
 const top = computed(() => Object.entries(state.views).map(([id, v]) => ({ car: state.cars.find(c => c._id === id), n: v.total || 0 })).filter(x => x.car && x.n).sort((a, b) => b.n - a.n).slice(0, 5));
 const armed = ref("");
+const newLeads = computed(() => state.leads.filter(l => l.status === "new").length);
 const busy = ref(false);
 async function run(fn: () => Promise<unknown>, ok?: string) {
   if (busy.value) return; busy.value = true;
@@ -49,6 +50,23 @@ function openCar(id: string) { ui.selCar = id; ui.detail = true; }
       <StatusBanner />
       <div v-if="!isAdmin" class="glass empty"><p class="big">{{ t.admin.only }}</p></div>
       <template v-else>
+        <section class="glass pad" data-sec="leads">
+          <h2 class="label">{{ t.admin.leadsH }}<span v-if="newLeads" class="ucount">{{ newLeads }}</span></h2>
+          <p v-if="!state.leads.length" class="note">{{ t.admin.leadsNone }}</p>
+          <ul v-else class="arows">
+            <li v-for="l in state.leads" :key="l._id" class="arow" :data-lead="l._id">
+              <span class="who"><b>{{ l.name }} <span class="chip" :class="{ info: l.status === 'new' }">{{ l.status === "new" ? t.admin.leadNew : t.admin.leadDone }}</span></b>
+                <small>{{ [l.phone, l.email].filter(Boolean).join(" · ") }} · {{ fmtDate(l.at) }}</small>
+                <small v-if="l.want || l.budget">{{ [l.want, l.budget ? l.budget + " €" : ""].filter(Boolean).join(" · ") }}</small>
+                <small v-if="l.msg" style="white-space:pre-wrap">{{ l.msg }}</small></span>
+              <span class="aact">
+                <button class="btn" type="button" data-act="lead-status" :disabled="!canWrite || busy" @click="run(() => admin.leadStatus(l._id, l.status === 'new' ? 'contacted' : 'new'))">{{ l.status === "new" ? t.admin.leadMark : t.admin.leadUnmark }}</button>
+                <button class="btn" :class="{ primary: armed === l._id }" type="button" data-act="lead-del" :disabled="!canWrite || busy" @click="armed === l._id ? run(() => admin.leadRemove(l._id)) : (armed = l._id)">{{ armed === l._id ? t.admin.sure : t.admin.remove }}</button>
+              </span>
+            </li>
+          </ul>
+        </section>
+
         <section class="glass pad" data-sec="requests">
           <h2 class="label">{{ t.admin.reqH }}<span v-if="requests.length" class="ucount">{{ requests.length }}</span></h2>
           <p v-if="!requests.length" class="note">{{ t.admin.reqNone }}</p>

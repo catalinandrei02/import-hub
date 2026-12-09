@@ -28,6 +28,14 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 40;
       allow read, delete: if isAdmin();
     }
+    // Requests from the public Lys Auto page: anyone may send one (fields and sizes checked); only admins see them.
+    match /leads/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'want', 'budget', 'msg', 'lang', 'consent', 'at', 'status'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 2000
+        && request.resource.data.consent == true && request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
     match /cars/{id} { allow read, write: if isMember(); }
     // PDFs (Carfax reports): a small description plus the file in pieces of base64 text under 1 MB each.
     match /files/{fileId} {

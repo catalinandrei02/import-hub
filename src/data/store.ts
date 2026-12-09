@@ -22,6 +22,7 @@ export const state = reactive({
   views: {} as Record<string, ViewDoc>, viewsOn: false,
   me: null as Omit<Member, "_id"> | null,          // my own members/{uid} doc
   members: [] as Member[], requests: [] as AccessRequest[], // admins only
+  leads: [] as Record<string, any>[], // requests from the public page (admins only)
   request: "" as "" | "sending" | "sent" | "failed", // my access request, while I have no access
 });
 export const isAdmin = computed(() => state.auth === "ok" && state.me?.role === "admin");
@@ -38,7 +39,7 @@ function resetData() {
   unsubs.forEach(u => u()); unsubs = [];
   adminUnsubs.forEach(u => u()); adminUnsubs = [];
   waitUnsub?.(); waitUnsub = null;
-  Object.assign(state, { cars: [], carsLoaded: false, contacts: [], contactsLoaded: false, costs: { ...DEF_COSTS }, costsAt: "", search: { ...DEF_SEARCH }, scan: null, prices: null, pricesLoaded: false, views: {}, viewsOn: false, me: null, members: [], requests: [], request: "" });
+  Object.assign(state, { cars: [], carsLoaded: false, contacts: [], contactsLoaded: false, costs: { ...DEF_COSTS }, costsAt: "", search: { ...DEF_SEARCH }, scan: null, prices: null, pricesLoaded: false, views: {}, viewsOn: false, me: null, members: [], requests: [], request: "", leads: [] });
 }
 
 function onErr(code: ErrCode) {
@@ -139,6 +140,7 @@ function watchAdmin(b: Backend) {
   adminUnsubs.push(
     b.watchCollection("members", docs => { state.members = docs.map(d => ({ _id: d.id, ...d.data }) as Member); }, () => {}),
     b.watchCollection("requests", docs => { state.requests = docs.map(d => ({ _id: d.id, ...d.data }) as AccessRequest); }, () => {}),
+    b.watchCollection("leads", docs => { state.leads = docs.map(d => ({ _id: d.id, ...d.data }) as Record<string, any>).sort((x, y) => String(y.at || "").localeCompare(String(x.at || ""))); }, () => {}),
   );
 }
 
@@ -152,4 +154,16 @@ export const admin = {
   add: (uid: string, name: string) => queue("members/" + uid, b => b.set("members/" + uid, { name: firstName(name), role: "member", addedAt: new Date().toISOString() })),
   setRole: (m: Member, role: "admin" | "member") => queue("members/" + m._id, b => b.set("members/" + m._id, { name: m.name || "", role, addedAt: m.addedAt || new Date().toISOString() })),
   remove: (m: Member) => queue("members/" + m._id, b => b.remove("members/" + m._id)),
+  leadStatus: (id: string, status: "new" | "contacted") => queue("leads/" + id, b => b.update("leads/" + id, { status })),
+  leadRemove: (id: string) => queue("leads/" + id, b => b.remove("leads/" + id)),
 };
+
+/** Public request form (Lys Auto page): anyone, signed in or not, may create a lead; only admins read them. */
+export function submitLead(d: Record<string, unknown>): Promise<string> {
+  if (!conn) return Promise.reject(new Error("offline"));
+  const cut = (x: unknown, n: number) => String(x ?? "").trim().slice(0, n);
+  return conn.backend.add("leads", {
+    name: cut(d.name, 80), phone: cut(d.phone, 40), email: cut(d.email, 120), want: cut(d.want, 200), budget: cut(d.budget, 20),
+    msg: cut(d.msg, 2000), lang: cut(d.lang, 2), consent: d.consent === true, at: new Date().toISOString(), status: "new",
+  });
+}

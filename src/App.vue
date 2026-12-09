@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useRoute } from "vue-router";
+const route = useRoute();
 import { t } from "./i18n";
 import { LINKS } from "./i18n/content";
 import { ui } from "./ui";
@@ -23,7 +25,8 @@ watch(() => [hasExtension.value, canWrite.value, state.carsLoaded, state.pricesL
 </script>
 
 <template>
-  <LoginGate v-if="state.auth !== 'ok'" />
+  <RouterView v-if="route.meta.public" />
+  <LoginGate v-else-if="state.auth !== 'ok'" />
   <template v-else>
   <a class="skip" href="#main">{{ t.c.skip }}</a>
   <div class="app">

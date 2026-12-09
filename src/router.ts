@@ -14,10 +14,10 @@ export const SECTIONS = [
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: "/", redirect: "/cars" },
+    { path: "/", name: "home", component: () => import("./views/LandingView.vue"), meta: { public: true } }, // public Lys Auto page
     ...SECTIONS.map(s => ({ path: s.path, name: s.key, component: s.component })),
     { path: "/admin", name: "admin", component: () => import("./views/AdminView.vue") }, // from the avatar menu, admins only
-    { path: "/:any(.*)*", redirect: "/cars" },
+    { path: "/:any(.*)*", redirect: "/" },
   ],
   scrollBehavior: () => ({ top: 0 }),
 });

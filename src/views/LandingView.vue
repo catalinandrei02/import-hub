@@ -1,0 +1,127 @@
+<script setup lang="ts">
+// Public Lys Auto page (no sign-in): what we do, why it's different, a cost calculator, prices, FAQ and a request form.
+// The family/partner hub stays behind the login at #/cars. Texts: src/i18n/landing.ts (RO/EN/FR).
+import { computed, reactive, ref } from "vue";
+import { lang } from "../i18n";
+import { BRAND, FEE_EUR, LANDING } from "../i18n/landing";
+import { DEF_COSTS } from "../lib/constants";
+import { landed } from "../lib/costs";
+import { state, submitLead } from "../data/store";
+import FlagsLogo from "../components/FlagsLogo.vue";
+
+const L = computed(() => LANDING[lang.value]);
+const base = import.meta.env.BASE_URL;
+const VIDEO = "wawUWh-08UQ";
+const video = import.meta.env.MODE !== "mock" && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const videoSrc = `https://www.youtube-nocookie.com/embed/${VIDEO}?autoplay=1&mute=1&loop=1&playlist=${VIDEO}&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
+const playing = ref(false);
+const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+// Calculator: the hub's formula, up to the car cleared in NL (no RO transport, no RAR), plus our fee.
+const price = ref("30000"), dealer = ref(true);
+const eur = (n: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" : lang.value === "fr" ? "fr-FR" : "ro-RO", { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(n);
+const calc = computed(() => {
+  const p = Number(String(price.value).replace(/[^\d.]/g, "")) || 0;
+  const r = landed(p, dealer.value, DEF_COSTS);
+  const vals = [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, FEE_EUR];
+  return { vals, total: r.total - r.road - r.rar + FEE_EUR };
+});
+
+// Request form → leads/{autoId} (anyone may create one; only admins read them).
+const f = reactive({ name: "", phone: "", email: "", want: "", budget: "", msg: "", consent: false });
+const sent = ref(false), busy = ref(false), err = ref("");
+async function send() {
+  err.value = "";
+  if (!f.name.trim() || !(f.phone.trim() || f.email.trim()) || !f.consent) { err.value = L.value.need; return; }
+  busy.value = true;
+  try { await submitLead({ ...f, lang: lang.value }); sent.value = true; } catch { err.value = L.value.err; } finally { busy.value = false; }
+}
+const member = computed(() => state.auth === "ok");
+</script>
+
+<template>
+  <div class="lp">
+    <header class="lp-head">
+      <a class="brand" :href="base + '#/'" @click.prevent="go('top')"><FlagsLogo /><span class="brand-t">{{ BRAND }}</span></a>
+      <nav class="lp-nav" aria-label="Lys Auto"><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
+      <div class="lp-right">
+        <label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
+        <RouterLink class="btn lp-ghost" to="/cars" data-act="login">{{ member ? L.hubOpen : L.login }}</RouterLink>
+        <button class="cta" type="button" data-act="lp-offer" @click="go('oferta')">{{ L.cta }}</button>
+      </div>
+    </header>
+
+    <section id="top" class="lp-hero">
+      <div class="lp-media" aria-hidden="true">
+        <img :src="base + 'hero.jpg'" :srcset="`${base}hero-1200.jpg 1200w, ${base}hero.jpg 1920w`" sizes="100vw" alt="">
+        <iframe v-if="video" class="h2-video" :class="{ on: playing }" :src="videoSrc" title="" tabindex="-1" allow="autoplay; encrypted-media" @load="playing = true"></iframe>
+      </div>
+      <div class="lp-hero-in">
+        <h1>{{ L.h1 }}</h1>
+        <p class="lp-sub">{{ L.sub }}</p>
+        <div class="lp-ctas"><button class="cta" type="button" @click="go('oferta')">{{ L.cta }}</button><button class="btn lp-ghost" type="button" @click="go('calculator')">{{ L.ctaCalc }}</button></div>
+        <ul class="lp-proof"><li v-for="p in L.proof" :key="p">{{ p }}</li></ul>
+      </div>
+    </section>
+
+    <section class="lp-band"><div class="lp-in">
+      <h2>{{ L.whyH }}</h2>
+      <div class="lp-why"><article v-for="w in L.why" :key="w[0]"><h3>{{ w[0] }}</h3><p>{{ w[1] }}</p></article></div>
+    </div></section>
+
+    <section id="cum" class="lp-band lp-alt"><div class="lp-in">
+      <h2>{{ L.howH }}</h2>
+      <ol class="lp-how"><li v-for="(s, i) in L.how" :key="s[0]"><span class="n">{{ i + 1 }}</span><div><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div></li></ol>
+    </div></section>
+
+    <section id="calculator" class="lp-band"><div class="lp-in lp-calc">
+      <div>
+        <h2>{{ L.calcH }}</h2>
+        <p>{{ L.calcLead }}</p>
+        <label class="lp-field"><span>{{ L.price }}</span><input id="lp-price" v-model="price" inputmode="decimal"></label>
+        <div class="seg" role="group" :aria-label="L.seller">
+          <button type="button" :aria-pressed="dealer" data-seller="dealer" @click="dealer = true">{{ L.dealer }}</button>
+          <button type="button" :aria-pressed="!dealer" data-seller="private" @click="dealer = false">{{ L.priv }}</button>
+        </div>
+        <p class="lp-big" id="lp-total">{{ eur(calc.total) }}</p>
+        <p class="note">{{ L.total }}</p>
+      </div>
+      <div>
+        <table class="lp-table"><tbody>
+          <tr v-for="(r, i) in L.rows" :key="r" v-show="i !== 1 || dealer"><td>{{ r }}</td><td class="n">{{ eur(calc.vals[i]) }}</td></tr>
+          <tr class="tot"><td>{{ L.total }}</td><td class="n">{{ eur(calc.total) }}</td></tr>
+        </tbody></table>
+        <p class="note">{{ L.calcNote }}</p>
+      </div>
+    </div></section>
+
+    <section id="preturi" class="lp-band lp-alt"><div class="lp-in">
+      <h2>{{ L.priceH }}</h2>
+      <div class="lp-packs"><article v-for="(p, i) in L.packs" :key="p[0]" :class="{ featured: i === 1 }"><h3>{{ p[0] }}</h3><p class="lp-big">{{ p[1] }}</p><p>{{ p[2] }}</p></article></div>
+      <p class="note">{{ L.priceNote }}</p>
+    </div></section>
+
+    <section id="intrebari" class="lp-band"><div class="lp-in">
+      <h2>{{ L.faqH }}</h2>
+      <details v-for="q in L.faq" :key="q[0]" class="lp-faq"><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>
+    </div></section>
+
+    <section id="oferta" class="lp-band lp-alt"><div class="lp-in lp-form-wrap">
+      <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p></div>
+      <p v-if="sent" class="lp-sent" role="status" data-lead="sent">{{ L.sent }}</p>
+      <form v-else class="lp-form" novalidate @submit.prevent="send">
+        <label class="lp-field"><span>{{ L.f.name }}</span><input id="lp-name" v-model="f.name" autocomplete="name" maxlength="80"></label>
+        <label class="lp-field"><span>{{ L.f.phone }}</span><input id="lp-phone" v-model="f.phone" type="tel" autocomplete="tel" maxlength="40"></label>
+        <label class="lp-field"><span>{{ L.f.email }}</span><input id="lp-email" v-model="f.email" type="email" autocomplete="email" maxlength="120"></label>
+        <label class="lp-field"><span>{{ L.f.want }}</span><input id="lp-want" v-model="f.want" maxlength="200" placeholder="Audi Q5 2021–2023, Technik"></label>
+        <label class="lp-field"><span>{{ L.f.budget }}</span><input id="lp-budget" v-model="f.budget" inputmode="numeric" maxlength="20"></label>
+        <label class="lp-field wide"><span>{{ L.f.msg }}</span><textarea id="lp-msg" v-model="f.msg" rows="3" maxlength="2000"></textarea></label>
+        <label class="lp-check wide"><input id="lp-consent" v-model="f.consent" type="checkbox"> <span>{{ L.f.consent }}</span></label>
+        <p v-if="err" class="lp-err wide" role="alert">{{ err }}</p>
+        <button class="cta wide" type="submit" data-act="lp-send" :disabled="busy">{{ L.f.send }}</button>
+      </form>
+    </div></section>
+
+    <footer class="lp-foot"><p>{{ L.foot }}</p></footer>
+  </div>
+</template>

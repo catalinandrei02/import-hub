@@ -308,6 +308,27 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   report.checks.emailNotStored = await p.evaluate(() => !JSON.stringify([...window.__mock.store]).includes("example.test"));
   await p.close(); }
 
+// 4h. Public Lys Auto page: opens without signing in (production build), calculator, request form → leads
+{ const p = await open(PROD, "", 390, "dark"); await sleep(800);
+  report.checks.lpPublicProd = await p.evaluate(() => [!!document.querySelector(".lp-hero"), !document.querySelector(".gate"), document.querySelector(".lp-hero h1")?.textContent.slice(0, 40)].join(" | "));
+  const over = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); if (!over) report.overflow.push("landing 390");
+  await p.close(); }
+{ const p = await open(MOCK, "", 1440, "dark"); await sleep(500);
+  await setVal(p, "#lp-price", "25000"); await sleep(100);
+  report.checks.lpCalc = await p.$eval("#lp-total", e => e.textContent.trim());
+  await p.click('[data-act="lp-send"]'); await sleep(150);
+  report.checks.lpNeed = await p.$eval(".lp-err", e => e.textContent.slice(0, 30)).catch(() => null);
+  await setVal(p, "#lp-name", "Ion Test"); await setVal(p, "#lp-phone", "0700 000 000"); await setVal(p, "#lp-want", "Q5 2022");
+  await p.click("#lp-consent"); await p.click('[data-act="lp-send"]'); await sleep(400);
+  const lead = await p.evaluate(() => [...window.__mock.store].find(([k]) => k.startsWith("leads/"))?.[1]);
+  report.checks.lpLead = JSON.stringify({ sent: await p.evaluate(() => !!document.querySelector('[data-lead="sent"]')), name: lead?.name, status: lead?.status, consent: lead?.consent });
+  for (const l of ["en", "fr"]) { await p.select("#lp-lang", l); await sleep(100); report.checks["lp_" + l] = await p.$eval(".lp-hero h1", e => e.textContent.slice(0, 30)); }
+  await p.select("#lp-lang", "ro");
+  await p.screenshot({ path: path.join(OUT, "landing-1440.png"), fullPage: true });
+  await go(p, "admin"); await sleep(400);
+  report.checks.lpInAdmin = await p.evaluate(() => document.querySelectorAll('[data-sec="leads"] .arow').length);
+  await p.close(); }
+
 // 4c. Admin page (avatar menu): approve a request, change a role, remove a member (two presses), add by code
 { const p = await open(MOCK, "cars", 1280, "light");
   const store = () => p.evaluate(() => Object.fromEntries(window.__mock.store));
