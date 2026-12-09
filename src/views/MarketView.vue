@@ -18,7 +18,7 @@ const make = ref(ALL_MAKES.includes(q("make")) ? q("make") : "");
 const model = ref(make.value ? q("model") : "");
 const models = ref<string[]>([]);
 watch(make, async m => { const list = await getModels(m); if (make.value === m) models.value = list; }, { immediate: true });
-const f = reactive({ sort: "d", yearMin: q("yearMin").replace(/\D/g, ""), yearMax: q("yearMax").replace(/\D/g, ""), cyl: "", trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "", seller: "" });
+const f = reactive({ sort: "d", yearMin: q("yearMin").replace(/\D/g, ""), yearMax: q("yearMax").replace(/\D/g, ""), cyl: "", trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "" });
 const PAGE = 12; // 3 rows × 4 columns, then more on scroll
 const limit = ref(PAGE);
 const hits = ref<MarketHit[]>([]), next = ref<number | null>(null), busy = ref(false), error = ref(false), searched = ref(false);
@@ -43,7 +43,7 @@ const FUEL: Record<string, RegExp> = { gas: /^gas(oline)?$|essence|petrol/i, hyb
 const shown = computed(() => {
   const list = hits.value.filter(h =>
     (!n(f.yearMin) || (h.y || 0) >= n(f.yearMin)) && (!n(f.yearMax) || (h.y || 0) <= n(f.yearMax)) && (!f.trim || trimOf(h) === f.trim) && (!n(f.priceMin) || (h.p || 0) >= n(f.priceMin)) && (!n(f.priceMax) || (h.p || 0) <= n(f.priceMax)) && (!n(f.kmMax) || (h.k ?? 0) <= n(f.kmMax))
-    && (!f.trans || !h.tr || (f.trans === "auto") === /auto/i.test(h.tr)) && (!f.fuel || !h.fu || FUEL[f.fuel].test(h.fu)) && (!f.seller || h.st === f.seller));
+    && (!f.trans || !h.tr || (f.trans === "auto") === /auto/i.test(h.tr)) && (!f.fuel || !h.fu || FUEL[f.fuel].test(h.fu)));
   const key: Record<string, (h: MarketHit) => number> = { d: h => h.d ?? 999, p: h => h.p ?? 1e9, pd: h => -(h.p ?? 0), k: h => h.k ?? 1e9, y: h => -(h.y ?? 0) };
   return list.sort((a, b) => key[f.sort](a) - key[f.sort](b));
 });
@@ -96,7 +96,6 @@ const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.sr
         <label>{{ M.kmMax }}<input v-model="f.kmMax" inputmode="numeric"></label>
         <label>{{ M.trans }}<select v-model="f.trans"><option value="">{{ M.any }}</option><option value="auto">{{ M.auto }}</option><option value="manual">{{ M.manual }}</option></select></label>
         <label>{{ M.fuel }}<select v-model="f.fuel"><option value="">{{ M.any }}</option><option v-for="(v, k) in M.fuels" :key="k" :value="k">{{ v }}</option></select></label>
-        <label>{{ M.seller }}<select v-model="f.seller"><option value="">{{ M.any }}</option><option value="dealer">{{ M.dealer }}</option><option value="private">{{ M.private }}</option></select></label>
       </aside>
       <section class="mk-res" aria-live="polite">
         <p v-if="!marketReady()" class="note pb-warn">{{ M.notReady }}</p>

@@ -48,11 +48,11 @@ async function search(q: URLSearchParams, env: Env) {
   const base = `https://www.autotrader.ca/cars/${make ? make + "/" : ""}${model ? model + "/" : ""}`;
   const out: any[] = []; let total: number | null = null, pages: number | null = null, last = start - 1;
   for (let page = start; page < start + PAGES_PER_CALL; page++) {
-    const html = await get(`${base}?zip=${encodeURIComponent(zip)}${cyl ? "&cylinders=" + cyl : ""}&page=${page}`);
+    const html = await get(`${base}?zip=${encodeURIComponent(zip)}&custtype=D${cyl ? "&cylinders=" + cyl : ""}&page=${page}`);
     const pp = html && nextData(html)?.props?.pageProps;
     if (!pp || !Array.isArray(pp.listings)) { if (page === start) return { error: "unavailable" }; break; }
     total = pp.numberOfResults ?? total; pages = pp.numberOfPages ?? pages; last = page;
-    for (const x of pp.listings) { const h = hit(x); if (h.pr === "QC" && (h.d == null || h.d <= radius)) out.push(h); }
+    for (const x of pp.listings) { const h = hit(x); if (h.pr === "QC" && h.st === "dealer" && (h.d == null || h.d <= radius)) out.push(h); }
     // AutoTrader sorts by distance from the postal code: once a page is all beyond the radius, stop.
     if (pp.listings.every((x: any) => (x?.location?.distanceToSearchLocationInKm ?? 0) > radius)) { pages = page; break; }
     if (pages != null && page >= pages) break;

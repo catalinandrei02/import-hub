@@ -3,7 +3,7 @@
 import type { Lang } from "./content";
 
 const ro = {
-  h: "Mașini de vânzare în Québec", lead: "Anunțuri live de pe AutoTrader.ca, la dealeri și particulari pe o rază de 100 km în jurul Montréalului.",
+  h: "Mașini de vânzare în Québec", lead: "Anunțuri live de pe AutoTrader.ca, la dealeri pe o rază de 100 km în jurul Montréalului.",
   make: "Marcă", model: "Model", go: "Caută", any: "Oricare", sort: "Ordonează", sorts: { d: "Cele mai apropiate", p: "Preț crescător", pd: "Preț descrescător", k: "Km puțini", y: "Cele mai noi" },
   popular: "Populare", allMakes: "Toate mărcile", allModels: "Toate modelele", engine: "Motorizare", cyls: { "3": "3 cilindri (I3)", "4": "4 cilindri (I4)", "6": "6 cilindri (V6 / I6)", "8": "8 cilindri (V8)", "10plus": "10+ cilindri (V10 / V12)" }, trim: "Versiune",
   yearMin: "An minim", yearMax: "An maxim", priceMin: "Preț minim (CAD)", priceMax: "Preț maxim (CAD)", kmMax: "Km maxim", trans: "Cutie", auto: "Automată", manual: "Manuală", fuel: "Combustibil",
@@ -17,7 +17,7 @@ const ro = {
   median: "Prețul mediu pe piață pentru mașini similare: {v}", carfax: "Raport Carfax disponibil",
   costH: "Cât te costă în România", costLead: "Estimare cu cursurile de azi, cu mașina adusă și omologată în Cluj, plus taxa noastră. Prețurile de transport (maritim și Olanda → Cluj) și vama sunt orientative; asigurarea maritimă e 1,5% din prețul mașinii. Toate se plătesc la cost.",
   cost: ["Prețul mașinii", "GST Canada (5%, la dealer)", "Transport maritim Montréal → Rotterdam (orientativ)", "Asigurare maritimă (1,5% din preț)", "Taxă vamală UE (10%, orientativ)", "TVA la import (21%)", "Descărcare și acte în port", "Transport Olanda → Cluj (orientativ)", "RAR (omologare)", "Taxa Québec Auto (verificare + intermediere)"],
-  total: "Total estimat, în Cluj", gst: "Cumpărată de la dealer (cu GST)",
+  total: "Total estimat, în Cluj", gst: "Cumpărare pe persoană fizică (cu GST 5 %; pe firmă nu se plătește)",
   ctaH: "Vrei mașina asta?", ctaLead: "Omul nostru din Montréal o verifică pe loc, negociem și organizăm tot exportul. Plătești vânzătorului direct.",
   cta: "Contactează Québec Auto pentru import", name: "Nume", phone: "Telefon sau WhatsApp", email: "Email", msg: "Mesaj (opțional)", consent: "Sunt de acord să fiu contactat despre această mașină.",
   send: "Trimite cererea", sending: "Se trimite…", sent: "Mulțumim! Te contactăm în cel mult 24 de ore.", need: "Scrie numele, un telefon sau email și bifează acordul.", err: "Nu s-a putut trimite. Încearcă din nou.",
@@ -25,7 +25,7 @@ const ro = {
 };
 type MK = typeof ro;
 const en: MK = {
-  h: "Cars for sale in Québec", lead: "Live listings from AutoTrader.ca, dealers and private sellers within 100 km of Montréal.",
+  h: "Cars for sale in Québec", lead: "Live listings from AutoTrader.ca, dealers within 100 km of Montréal.",
   make: "Make", model: "Model", go: "Search", any: "Any", sort: "Sort by", sorts: { d: "Nearest", p: "Lowest price", pd: "Highest price", k: "Lowest km", y: "Newest" },
   popular: "Popular", allMakes: "All makes", allModels: "All models", engine: "Engine", cyls: { "3": "3 cylinders (I3)", "4": "4 cylinders (I4)", "6": "6 cylinders (V6 / I6)", "8": "8 cylinders (V8)", "10plus": "10+ cylinders (V10 / V12)" }, trim: "Trim",
   yearMin: "Min year", yearMax: "Max year", priceMin: "Min price (CAD)", priceMax: "Max price (CAD)", kmMax: "Max km", trans: "Gearbox", auto: "Automatic", manual: "Manual", fuel: "Fuel",
@@ -39,14 +39,14 @@ const en: MK = {
   median: "Average market price for similar cars: {v}", carfax: "Carfax report available",
   costH: "What it costs you in Romania", costLead: "Estimate at today's rates, with the car delivered and approved in Cluj, plus our fee. Transport prices (sea and Netherlands → Cluj) and customs are indicative; marine insurance is 1.5% of the car price. All paid at cost.",
   cost: ["Car price", "Canadian GST (5%, dealer)", "Shipping Montréal → Rotterdam (indicative)", "Marine insurance (1.5% of price)", "EU import duty (10%, indicative)", "Import VAT (21%)", "Unloading and port paperwork", "Transport Netherlands → Cluj (indicative)", "RAR (registration approval)", "Québec Auto fee (inspection + brokering)"],
-  total: "Estimated total, in Cluj", gst: "Bought from a dealer (with GST)",
+  total: "Estimated total, in Cluj", gst: "Bought as an individual (with 5 % GST; a company doesn't pay it)",
   ctaH: "Want this car?", ctaLead: "Our person in Montréal inspects it on site, we negotiate and organise the whole export. You pay the seller directly.",
   cta: "Contact Québec Auto to import it", name: "Name", phone: "Phone or WhatsApp", email: "Email", msg: "Message (optional)", consent: "I agree to be contacted about this car.",
   send: "Send request", sending: "Sending…", sent: "Thank you! We'll get back to you within 24 hours.", need: "Enter your name, a phone or email, and tick the consent.", err: "Couldn't send. Please try again.",
   original: "See the original listing", disclaimer: "Details come from the seller's public listing and may contain mistakes; we check them before any offer.",
 };
 const fr: MK = {
-  h: "Véhicules à vendre au Québec", lead: "Annonces en direct d'AutoTrader.ca, concessionnaires et particuliers à moins de 100 km de Montréal.",
+  h: "Véhicules à vendre au Québec", lead: "Annonces en direct d'AutoTrader.ca, concessionnaires à moins de 100 km de Montréal.",
   make: "Marque", model: "Modèle", go: "Chercher", any: "Tous", sort: "Trier par", sorts: { d: "Les plus proches", p: "Prix croissant", pd: "Prix décroissant", k: "Moins de km", y: "Plus récents" },
   popular: "Populaires", allMakes: "Toutes les marques", allModels: "Tous les modèles", engine: "Motorisation", cyls: { "3": "3 cylindres (I3)", "4": "4 cylindres (I4)", "6": "6 cylindres (V6 / I6)", "8": "8 cylindres (V8)", "10plus": "10+ cylindres (V10 / V12)" }, trim: "Version",
   yearMin: "Année min.", yearMax: "Année max.", priceMin: "Prix min. (CAD)", priceMax: "Prix max. (CAD)", kmMax: "Km max.", trans: "Boîte", auto: "Automatique", manual: "Manuelle", fuel: "Carburant",
@@ -60,7 +60,7 @@ const fr: MK = {
   median: "Prix moyen du marché pour des véhicules similaires : {v}", carfax: "Rapport Carfax disponible",
   costH: "Ce qu'il vous coûte en Roumanie", costLead: "Estimation aux taux du jour, véhicule livré et homologué à Cluj, plus nos frais. Les prix du transport (maritime et Pays-Bas → Cluj) et la douane sont indicatifs; l'assurance maritime est de 1,5 % du prix. Tout est payé au coût.",
   cost: ["Prix du véhicule", "TPS canadienne (5 %, concessionnaire)", "Transport maritime Montréal → Rotterdam (indicatif)", "Assurance maritime (1,5 % du prix)", "Droits de douane UE (10 %, indicatif)", "TVA à l'importation (21 %)", "Déchargement et formalités au port", "Transport Pays-Bas → Cluj (indicatif)", "RAR (homologation)", "Frais Québec Auto (inspection + intermédiation)"],
-  total: "Total estimé, à Cluj", gst: "Acheté chez un concessionnaire (avec TPS)",
+  total: "Total estimé, à Cluj", gst: "Achat par un particulier (avec TPS de 5 %; une entreprise ne la paie pas)",
   ctaH: "Ce véhicule vous intéresse ?", ctaLead: "Notre représentant à Montréal l'inspecte sur place, nous négocions et organisons toute l'exportation. Vous payez le vendeur directement.",
   cta: "Contactez Québec Auto pour l'importer", name: "Nom", phone: "Téléphone ou WhatsApp", email: "Courriel", msg: "Message (facultatif)", consent: "J'accepte d'être contacté au sujet de ce véhicule.",
   send: "Envoyer la demande", sending: "Envoi…", sent: "Merci ! Nous vous répondons en moins de 24 heures.", need: "Indiquez votre nom, un téléphone ou un courriel, et cochez le consentement.", err: "Envoi impossible. Réessayez.",

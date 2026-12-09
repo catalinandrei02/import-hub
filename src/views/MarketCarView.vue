@@ -23,7 +23,6 @@ const car = ref<MarketCar | null>(null), error = ref(false), loading = ref(true)
     if (marketReady()) car.value = await getCar(u);
     else throw new Error("off");
   } catch { error.value = true; }
-  dealer.value = car.value?.st !== "private"; // private sellers charge no GST
   loading.value = false;
 })();
 
