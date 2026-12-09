@@ -23,5 +23,5 @@ export const router = createRouter({
     { path: "/search/:rest(.*)*", redirect: "/masini" },
     { path: "/:any(.*)*", redirect: "/" },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (_to, _from, saved) => saved || { top: 0 }, // Back returns to where you were (the search page restores its own list first)
 });

@@ -1,7 +1,12 @@
+<script lang="ts">
+import type { MarketHit as Hit } from "../lib/market";
+// Kept between visits of the search page (module scope), so Back from a car page restores the list and scroll.
+let cache = null as null | { key: string; hits: Hit[]; next: number | null; limit: number; y: number; at: number };
+</script>
 <script setup lang="ts">
 // Public car search (#/masini): live AutoTrader.ca, around Montréal (the exact postal
 // code stays on the server), Québec only, ≤ 100 km. Filters run instantly on what was loaded.
-import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { fill, lang } from "../i18n";
 import { MARKET, tw } from "../i18n/market";
@@ -21,7 +26,12 @@ const make = ref(ALL_MAKES.includes(q("make")) ? q("make") : "");
 const model = ref(make.value ? q("model") : "");
 const models = ref<string[]>([]);
 watch(make, async m => { const list = await getModels(m); if (make.value === m) models.value = list; }, { immediate: true });
-const f = reactive({ sort: "d", yearMin: q("yearMin").replace(/\D/g, ""), yearMax: q("yearMax").replace(/\D/g, ""), cyl: q("cyl").replace(/[^\d+]/g, ""), trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "" });
+const f = reactive({ sort: "d", yearMin: q("yearMin").replace(/\D/g, ""), yearMax: q("yearMax").replace(/\D/g, ""), cyl: q("cyl").replace(/[^\d+]/g, ""), trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: q("kmMax").replace(/\D/g, ""), trans: q("trans"), fuel: q("fuel") });
+if (["d", "p", "pd", "k", "y"].includes(q("sort"))) f.sort = q("sort");
+if (q("trim")) f.trim = q("trim").slice(0, 40);
+// Every choice is in the address (replace, no history entries), so Back from a car page or a reload gives the same search.
+const query = () => Object.fromEntries(Object.entries({ make: make.value, model: model.value, ...f, sort: f.sort === "d" ? "" : f.sort }).filter(([, v]) => v));
+watch([make, model, f], () => router.replace({ query: query() }), { deep: true });
 const A = computed(() => ACCT[lang.value]);
 // Hearts and saved searches need a customer account; signed out, the account page opens and comes back here after.
 function needIn() { router.push({ path: "/cont", query: { next: route.fullPath } }); }
@@ -38,7 +48,7 @@ const hits = ref<MarketHit[]>([]), next = ref<number | null>(null), busy = ref(f
 async function run(page = 1) {
   if (!marketReady() || busy.value) return;
   busy.value = true; error.value = false;
-  if (page === 1) { hits.value = []; limit.value = PAGE; router.replace({ query: { make: make.value, model: model.value } }); }
+  if (page === 1) { hits.value = []; limit.value = PAGE; }
   try {
     const r = await searchMarket(make.value, model.value, page, f.cyl);
     const seen = new Set(hits.value.map(h => h.src + h.id));
@@ -47,8 +57,16 @@ async function run(page = 1) {
   } catch { error.value = true; }
   busy.value = false; searched.value = true;
 }
-watch(make, () => { model.value = ""; });
-run();
+watch(make, (m, old) => { if (old !== undefined && !restoring) model.value = ""; });
+let restoring = false;
+// Back from a car page: the results already loaded, how many were shown and the scroll position come back as they were.
+const key = () => [make.value, model.value, f.cyl].join("|");
+if (cache && cache.key === key() && Date.now() - cache.at < 30 * 60_000) {
+  restoring = true;
+  hits.value = cache.hits; next.value = cache.next; limit.value = cache.limit; searched.value = true;
+  const y = cache.y; nextTick(() => { restoring = false; requestAnimationFrame(() => window.scrollTo(0, y)); });
+} else run();
+onBeforeUnmount(() => { cache = { key: key(), hits: hits.value, next: next.value, limit: limit.value, y: window.scrollY, at: Date.now() }; });
 
 const n = (x: string) => Number(String(x).replace(/[^\d]/g, "")) || 0;
 const FUEL: Record<string, RegExp> = { gas: /^gas(oline)?$|essence|petrol/i, hybrid: /hybrid/i, diesel: /diesel/i, electric: /^electric/i };
@@ -67,9 +85,9 @@ const trims = computed(() => {
 });
 watch(trims, l => { if (f.trim && !l.some(t => t.k === f.trim)) f.trim = ""; });
 // Engine = number of cylinders, filtered by AutoTrader itself (like its own "Cylinders" filter), so a change searches again.
-watch(() => f.cyl, () => run());
+watch(() => f.cyl, () => { if (!restoring) run(); });
 const visible = computed(() => shown.value.slice(0, limit.value));
-watch(f, () => { limit.value = PAGE; });
+watch(f, () => { if (!restoring) limit.value = PAGE; });
 // Infinite scroll: when the end of the grid comes into view, show 12 more (fetching the next page when needed); stops when nothing is left.
 async function more() {
   if (busy.value || error.value) return;
