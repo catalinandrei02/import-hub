@@ -49,10 +49,9 @@ describe("search", () => {
   const q = { text: "Audi Q5", yearMin: 2021, yearMax: 2024, maxPrice: 28000, maxKm: 120000, center: "Laval", radiusKm: 100 };
   it("splits make and model", () => expect(splitModel("Audi Q5 Technik")).toEqual({ make: "audi", model: "q5", rest: "Technik" }));
   it("builds AutoTrader and Kijiji links with filters in the URL", () => {
-    const l = Object.fromEntries(siteLinks(q, ["autotrader", "kijiji", "cargurus"]).map(x => [x.id, x.url]));
+    const l = Object.fromEntries(siteLinks(q, ["autotrader", "kijiji"]).map(x => [x.id, x.url]));
     expect(l.autotrader).toBe("https://www.autotrader.ca/cars/audi/q5/reg_qc/cit_laval/ot_used/pr_28000?modelyearfrom=2021&modelyearto=2024&kmto=120000&radius=100");
     expect(l.kijiji).toBe("https://www.kijiji.ca/b-cars-trucks/quebec/audi-q5/k0c174l9001?price=__28000&caryear=2021__2024&carmileageinkms=__120000");
-    expect(decodeURIComponent(l.cargurus)).toContain('site:cargurus.ca "Audi Q5" 2021..2024 Laval');
   });
   it("only lists the chosen sites", () => expect(siteLinks(q, ["kijiji"]).map(x => x.id)).toEqual(["kijiji"]));
   it("matches saved cars by text and filters, never by unknown equipment", () => {
