@@ -12,6 +12,7 @@ const P: Record<string, string> = {
   documents: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5", share: "M12 3v12M8 7l4-4 4 4M5 13v7h14v-7",
   download: "M12 4v11M8 11l4 4 4-4M5 20h14", play: "M8 5.5v13l10.5-6.5z", pause: "M9 5v14M15 5v14",
   refresh: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4",
+  pin: "M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11ZM12 7.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z",
 };
 export type IconName = keyof typeof P;
 const props = defineProps<{ name: IconName; size?: number }>();

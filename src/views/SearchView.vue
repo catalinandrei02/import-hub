@@ -3,7 +3,7 @@ import AIcon from "../components/AIcon.vue";
 // Search page: one query + filters → matching saved cars (instant) and result links per listing site.
 // The same filters are what the daily automatic search reads from config/search.
 import { computed, nextTick, reactive, ref, watch } from "vue";
-import { canWrite, queue, state } from "../data/store";
+import { canWrite, isAdmin, queue, state } from "../data/store";
 import { SOURCES } from "../lib/constants";
 import { carName, carTrim, parseNum, safeUrl } from "../lib/cars";
 import { carGst, carLanded } from "../lib/costs";
@@ -85,7 +85,7 @@ async function save() {
               <div class="inp"><input :id="'s-' + k" v-model="s[k]" inputmode="numeric"><span v-if="k === 'maxPrice'" class="u">CAD</span><span v-if="k === 'maxKm'" class="u">KM</span></div></div>
           </section>
           <section class="group">
-            <div class="row full"><div class="lab"><label for="s-center">{{ t.search.center }}</label></div><div class="inp txt"><input id="s-center" v-model="s.center" :placeholder="t.live.centerPh"></div></div>
+            <div class="row full"><div class="lab"><label for="s-center">{{ t.search.center }}</label></div><div class="inp txt"><input id="s-center" v-model="s.center" :placeholder="t.live.centerPh" :disabled="!isAdmin" :title="isAdmin ? '' : t.live.fixedNote"></div></div>
             <div class="row"><div class="lab"><label for="s-radiusKm">{{ t.search.radius }}</label></div><div class="inp"><input id="s-radiusKm" v-model="s.radiusKm" inputmode="numeric"><span class="u">KM</span></div></div>
             <label v-for="k in (['mustAcc', 'must360'] as const)" :key="k" class="row sw" :for="'s-' + k"><span class="lab"><span class="t">{{ t.search.must }}: {{ k === 'mustAcc' ? t.search.acc : t.search.cam }}</span></span>
               <input :id="'s-' + k" v-model="s[k]" class="switch" type="checkbox" role="switch"></label>

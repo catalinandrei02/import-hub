@@ -241,7 +241,7 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   await p.click("#s-trim-Progressiv"); await setVal(p, "#s-model", "Audi Q5 Progressiv"); await sleep(150);
   report.checks.searchFoundProgressiv = await p.$$eval("button.srtitle", l => l.map(x => x.textContent.trim()));
   await setVal(p, "#s-model", "Audi Q5"); await sleep(100);
-  await p.click("#s-source-facebook"); await setVal(p, "#s-maxPrice", "27500");
+  await p.click("#s-source-facebook"); await setVal(p, "#s-maxPrice", "27500"); await setVal(p, "#s-center", "H0H 0H0");
   await p.click('#search-form [type=submit]'); await sleep(250);
   s = await store(); report.checks.searchSaved = JSON.stringify({ maxPrice: s["config/search"].maxPrice, sources: s["config/search"].sources, freq: s["config/search"].frequencyDays });
   report.checks.scanUntouched = JSON.stringify(s["config/scan"]).length > 10 && !(await p.evaluate(() => window.__mock.writes.some(w => w[1] === "config/scan")));
@@ -476,8 +476,9 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   report.checks.goneChip = await p.evaluate(() => document.querySelectorAll(".car .chip.bad").length > 0);
   await p.screenshot({ path: path.join(OUT, "pricecheck-1440.png") });
   // Search now: both sites through the extension, around the postal code in Centre, within 100 km, filters applied.
+  await go(p, "search/settings"); await sleep(300); await setVal(p, "#s-center", "H0H 0H0"); await p.click('#search-form [type=submit]'); await sleep(300);
   await go(p, "search"); await sleep(400);
-  await setVal(p, "#se-q", "Audi Q5"); await setVal(p, "#se-postal", "H0H 0H0"); await sleep(100);
+  await setVal(p, "#se-q", "Audi Q5"); await sleep(100); report.checks.findPostalFixed = await p.evaluate(() => !document.querySelector("#se-postal") && document.querySelector(".se-pc")?.textContent.trim());
   await p.click('[data-act="se-go"]');
   await p.waitForFunction(() => !document.querySelector('[data-act="se-go"]')?.disabled && document.querySelector(".se-card"), { timeout: 120000 }).catch(() => {});
   report.checks.liveSearch = await p.evaluate(() => [...document.querySelectorAll(".se-card")].map(c => c.dataset.src + ":" + c.querySelector(".se-t").textContent.trim().slice(0, 30)).join(" | "));

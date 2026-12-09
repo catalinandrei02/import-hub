@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // Search engine (members only): type any make and model, get live results from AutoTrader.ca and CarGurus.ca around a
 // postal code, Québec only, with the sites' filters, as photo cards. Data is read through the Chrome extension.
-// The daily auto-search settings live on #/search/settings (SearchView.vue).
-import { computed, reactive, ref, watch } from "vue";
+// Area fixed: the postal code in config/search + 100 km (never chosen here).
+import { computed, onMounted, reactive, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { canWrite, state } from "../data/store";
 import type { SearchSettings } from "../data/types";
 import { detailUrl, postalOf, searchNeedsUpdate, searchUrls, skipReason } from "../lib/priceCheck";
 import type { SearchHit } from "../lib/listingReader";
 import { hasExtension, searchWithExtension } from "../lib/extension";
-import { findSaved, ACC_RE, CAM_RE } from "../lib/importer";
+import { findSaved } from "../lib/importer";
 import { cad, fmt } from "../lib/format";
 import { fill, t } from "../i18n";
 import { ui } from "../ui";
@@ -18,14 +19,15 @@ import AIcon from "../components/AIcon.vue";
 
 const L = computed(() => t.value.live);
 const SITE: Record<string, string> = { cargurus: "CarGurus", autotrader: "AutoTrader" };
-const DEF = { q: "", postal: "", radius: "100", yearMin: "", yearMax: "", priceMin: "", priceMax: "", kmMax: "", trim: "", seller: "", trans: "", awd: false, fuel: "", color: "", maxDays: "", drop: false, eq: [] as string[], sort: "distance" };
+const DEF = { q: "", radius: "100", yearMin: "", yearMax: "", priceMin: "", priceMax: "", kmMax: "", trim: "", seller: "", trans: "", awd: false, fuel: "", color: "", maxDays: "", drop: false, eq: [] as string[], sort: "distance" };
 const load = (): typeof DEF => { try { return { ...DEF, ...JSON.parse(localStorage.getItem("hub-find") || "{}") }; } catch { return { ...DEF }; } };
 const f = reactive<typeof DEF>(load());
 if (!f.q) f.q = state.search.model || "Audi Q5";
-if (!f.postal) f.postal = state.search.center || "";
+const route = useRoute();
+if (typeof route.query.q === "string" && route.query.q.trim()) f.q = route.query.q.trim().slice(0, 60);
 watch(f, v => { try { localStorage.setItem("hub-find", JSON.stringify(v)); } catch { /* ignore */ } }, { deep: true });
 const n = (x: unknown) => Number(String(x ?? "").replace(/[^\d]/g, "")) || null;
-const settings = computed<SearchSettings>(() => ({ ...state.search, enabled: true, model: f.q.trim(), center: f.postal, radiusKm: n(f.radius) || 100,
+const settings = computed<SearchSettings>(() => ({ ...state.search, enabled: true, model: f.q.trim(), center: state.search.center || "", radiusKm: 100, // fixed: the owner's postal code (config/search, members only) + 100 km
   yearMin: n(f.yearMin), yearMax: n(f.yearMax), maxPrice: n(f.priceMax), maxKm: n(f.kmMax), trims: [], mustAcc: false, must360: false,
   dealers: f.seller !== "private", privates: f.seller !== "dealer", exclude: state.search.exclude || "", sources: ["cargurus", "autotrader"] }));
 const urls = computed(() => searchUrls(settings.value));
@@ -59,8 +61,6 @@ async function more() {
 }
 
 // Site-style filters, applied instantly to what was found.
-const EQ: Record<string, RegExp> = { acc: ACC_RE, cam: CAM_RE, heat: /heated seat|si[eè]ges? chauffants/i, vent: /ventilated|cooled seat|ventil[ée]s/i, pano: /panoram|sunroof|moonroof|toit ouvrant/i,
-  nav: /navigation|gps/i, carplay: /carplay|android auto/i, bo: /bang|olufsen|b&o/i, hud: /head[- ]?up|t[êe]te haute/i, leather: /leather|cuir/i };
 const AWD = /quattro|awd|all[- ]wheel|4matic|xdrive|4x4|4wd|int[ée]grale/i;
 const FUEL: Record<string, RegExp> = { gas: /gas|petrol|essence/i, diesel: /diesel|tdi/i, hybrid: /hybrid|hybride|tfsi e\b|phev/i, electric: /electric|électrique|e-tron/i };
 const text = (h: SearchHit) => [h.t, ...(h.o || [])].join(" ");
@@ -74,13 +74,14 @@ const shown = computed(() => {
     if (f.color && !(h.co || "").toLowerCase().includes(f.color.toLowerCase())) return false;
     if (n(f.maxDays) && h.dl != null && h.dl > n(f.maxDays)!) return false;
     if (f.drop && !(h.p0 && h.p && h.p0 > h.p)) return false;
-    if ((h.o || []).length && f.eq.some(k => !EQ[k].test(text(h)))) return false;
     return true;
   });
   const key: Record<string, (h: SearchHit) => number> = { distance: h => h.d ?? 999, price: h => h.p ?? 1e9, km: h => h.k ?? 1e9, year: h => -(+(h.t.match(/\b(19|20)\d{2}\b/) || [0])[0]), newest: h => h.dl ?? 9999, drop: h => -((h.p0 || 0) - (h.p || 0)) };
   return list.slice().sort((a, b) => key[f.sort](a) - key[f.sort](b));
 });
-const reset = () => Object.assign(f, { ...DEF, q: f.q, postal: f.postal, radius: f.radius, eq: [] });
+const reset = () => Object.assign(f, { ...DEF, q: f.q, radius: f.radius, eq: [] });
+// Coming from the landing search (?q=), start at once when everything is ready (data loads after sign-in).
+onMounted(() => { if (route.query.q) { const stop = watch(ready, r => { if (r) { stop(); go(); } }, { immediate: true }); } });
 const saved = (h: SearchHit) => findSaved(state.cars, { vin: h.v, url: detailUrl(h) });
 const add = (h: SearchHit) => (ui.dialog = { kind: "car", car: { url: detailUrl(h) }, autoFill: true });
 const open = (id: string) => { ui.selCar = id; ui.detail = true; };
@@ -91,8 +92,7 @@ const year = (h: SearchHit) => (h.t.match(/\b(19|20)\d{2}\b/) || [""])[0];
   <HeroSection small :title="L.engineH">
     <form class="se-bar" role="search" novalidate autocomplete="off" @submit.prevent="go">
       <label class="se-q"><span class="sr-only">{{ L.qPh }}</span><AIcon name="search" /><input id="se-q" v-model="f.q" type="search" :placeholder="L.qPh"></label>
-      <label class="se-pc"><span class="sr-only">{{ L.postal }}</span><input id="se-postal" v-model="f.postal" :placeholder="L.centerPh" maxlength="7"></label>
-      <label class="se-r"><span class="sr-only">{{ L.radius }}</span><select id="se-radius" v-model="f.radius"><option v-for="r in ['25', '50', '100', '150', '250']" :key="r" :value="r">{{ r }} km</option></select></label>
+      <span class="se-pc" :title="L.fixedNote"><AIcon name="pin" />{{ state.search.center || "—" }} · 100 km</span>
       <button class="cta" type="submit" data-act="se-go" :disabled="!ready || !!busy">{{ busy ? fill(L.running, { s: busy }) : L.go }}</button>
     </form>
   </HeroSection>
@@ -118,10 +118,7 @@ const year = (h: SearchHit) => (h.t.match(/\b(19|20)\d{2}\b/) || [""])[0];
         <div class="se-row two"><label>{{ L.f.color }}<input v-model="f.color" :placeholder="L.f.colorPh"></label><label>{{ L.f.maxDays }}<input v-model="f.maxDays" inputmode="numeric"></label></div>
         <label class="se-ck"><input v-model="f.awd" type="checkbox"> {{ L.f.awd }}</label>
         <label class="se-ck"><input v-model="f.drop" type="checkbox"> {{ L.f.drop }}</label>
-        <div class="se-eq"><span class="note">{{ L.f.eq }}</span>
-          <button v-for="(v, k) in L.f.eqs" :key="k" type="button" class="chip" :class="{ on: f.eq.includes(k) }" :aria-pressed="f.eq.includes(k)" @click="f.eq = f.eq.includes(k) ? f.eq.filter((x: string) => x !== k) : [...f.eq, k]">{{ v }}</button></div>
         <button class="link" type="button" @click="reset">{{ L.f.reset }}</button>
-        <RouterLink class="link" to="/search/settings">{{ L.settings }} →</RouterLink>
       </aside>
 
       <section class="se-res" aria-live="polite">
@@ -138,7 +135,6 @@ const year = (h: SearchHit) => (h.t.match(/\b(19|20)\d{2}\b/) || [""])[0];
               <p class="se-p">{{ h.p ? cad(h.p) : "—" }}</p>
               <p class="note">{{ [year(h), h.k ? fmt(h.k) + " km" : "", h.tr].filter(Boolean).join(" · ") }}</p>
               <p class="note">{{ [h.s, h.l, h.d != null ? fill(L.km, { n: h.d }) : ""].filter(Boolean).join(" · ") }}</p>
-              <p v-if="f.eq.length && !(h.o || []).length" class="note lv-unk">{{ L.f.unknown }}</p>
               <button v-if="saved(h)" class="btn" type="button" @click="open(saved(h)!._id)">{{ L.saved }}</button>
               <button v-else class="btn primary" type="button" data-act="se-add" :disabled="!canWrite" @click="add(h)">{{ L.add }}</button>
             </div>

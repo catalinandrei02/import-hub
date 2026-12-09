@@ -12,12 +12,12 @@ type L = {
   faqH: string; faq: [string, string][];
   formH: string; formLead: string; f: { name: string; phone: string; email: string; want: string; budget: string; msg: string; consent: string; send: string };
   sent: string; err: string; need: string;
-  foot: string; ext: string;
+  foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string;
 };
 const ro: L = {
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
   cta: "Cere o ofertă", login: "Intră", hubOpen: "Deschide hub-ul",
-  h1: "Mașini din Québec, verificate pe loc la Montréal, aduse în România",
+  h1: "Mașina ta din Québec",
   sub: "Cumpărăm de la dealeri și particulari din Québec, nu de la licitații cu mașini avariate. Taxă fixă de 1.500 € cu TVA pentru verificare și intermediere; transportul, taxele de import și RAR-ul se plătesc separat.",
   ctaCalc: "Calculează costul", proof: ["Inspecție pe loc înainte de cumpărare", "Plătești direct vânzătorului", "Costul total, pe fiecare mașină"],
   whyH: "De ce altfel decât importurile din SUA",
@@ -58,12 +58,12 @@ const ro: L = {
   formH: "Cere o ofertă", formLead: "Spune-ne ce mașină cauți. Îți răspundem în 24 de ore.",
   f: { name: "Nume", phone: "Telefon", email: "Email", want: "Ce mașină cauți", budget: "Buget (€)", msg: "Altceva de știut", consent: "Sunt de acord să fiu contactat pentru această cerere.", send: "Trimite cererea" },
   sent: "Mulțumim! Am primit cererea și te contactăm în 24 de ore.", err: "N-am putut trimite cererea. Încearcă din nou.", need: "Completează numele, un telefon sau un email și bifează acordul.",
-  foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome",
+  foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome", sMake: "Marcă", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "Căutăm la dealeri și particulari din Québec, în jurul Montréalului", sGo: "Caută mașina",
 };
 const en: L = {
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
   cta: "Ask for an offer", login: "Sign in", hubOpen: "Open the hub",
-  h1: "Cars from Québec, checked in person in Montréal, brought to Romania",
+  h1: "Your car from Québec",
   sub: "We buy from dealers and private sellers in Québec, not from auctions of damaged cars. A fixed fee of 1,500 € with VAT for checking and brokering; shipping, import taxes and RAR are paid separately.",
   ctaCalc: "Work out the cost", proof: ["Inspected in person before you buy", "You pay the seller directly", "The full cost, for every car"],
   whyH: "Not like the US imports",
@@ -104,12 +104,12 @@ const en: L = {
   formH: "Ask for an offer", formLead: "Tell us which car you're looking for. We answer within 24 hours.",
   f: { name: "Name", phone: "Phone", email: "Email", want: "Which car you want", budget: "Budget (€)", msg: "Anything else", consent: "I agree to be contacted about this request.", send: "Send the request" },
   sent: "Thank you! We got your request and will contact you within 24 hours.", err: "Couldn't send the request. Please try again.", need: "Fill in your name, a phone or an email, and tick the consent box.",
-  foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension",
+  foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension", sMake: "Make", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "We search Québec dealers and private sellers around Montréal", sGo: "Find my car",
 };
 const fr: L = {
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
   cta: "Demander une offre", login: "Se connecter", hubOpen: "Ouvrir le hub",
-  h1: "Des véhicules du Québec, vérifiés sur place à Montréal, livrés en Roumanie",
+  h1: "Votre auto du Québec",
   sub: "Nous achetons chez des concessionnaires et des particuliers du Québec, pas aux enchères de véhicules accidentés. Frais fixes de 1 500 € TVA incluse pour la vérification et le courtage ; le transport, les taxes d'importation et la RAR se paient à part.",
   ctaCalc: "Calculer le coût", proof: ["Inspection sur place avant l'achat", "Vous payez le vendeur directement", "Le coût total, pour chaque véhicule"],
   whyH: "Pas comme les importations des États-Unis",
@@ -150,6 +150,6 @@ const fr: L = {
   formH: "Demander une offre", formLead: "Dites-nous quel véhicule vous cherchez. Réponse sous 24 heures.",
   f: { name: "Nom", phone: "Téléphone", email: "Courriel", want: "Quel véhicule vous cherchez", budget: "Budget (€)", msg: "Autre chose à savoir", consent: "J'accepte d'être contacté au sujet de cette demande.", send: "Envoyer la demande" },
   sent: "Merci ! Nous avons reçu votre demande et vous contactons sous 24 heures.", err: "Impossible d'envoyer la demande. Réessayez.", need: "Indiquez votre nom, un téléphone ou un courriel, et cochez l'accord.",
-  foot: "Québec Auto · Importation de véhicules du Québec vers la Roumanie · Coûts indicatifs ; l'offre finale utilise les prix du jour.", ext: "Pour l'équipe : télécharger l'extension Chrome",
+  foot: "Québec Auto · Importation de véhicules du Québec vers la Roumanie · Coûts indicatifs ; l'offre finale utilise les prix du jour.", ext: "Pour l'équipe : télécharger l'extension Chrome", sMake: "Marque", sModel: "Modèle", sArea: "Montréal + 100 km", sAreaNote: "Nous cherchons chez les concessionnaires et particuliers du Québec, autour de Montréal", sGo: "Trouver mon auto",
 };
 export const LANDING: Record<"ro" | "en" | "fr", L> = { ro, en, fr };

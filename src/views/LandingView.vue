@@ -8,7 +8,10 @@ import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { state, submitLead } from "../data/store";
 import BrandLogo from "../components/BrandLogo.vue";
-import BrandScene from "../components/BrandScene.vue";
+import heroCar from "../assets/hero-car.jpg";
+import heroCarSm from "../assets/hero-car-sm.jpg";
+import { useRouter } from "vue-router";
+import { MAKES } from "../lib/makes";
 
 const L = computed(() => LANDING[lang.value]);
 const base = import.meta.env.BASE_URL;
@@ -34,6 +37,17 @@ async function send() {
   try { await submitLead({ ...f, lang: lang.value }); sent.value = true; } catch { err.value = L.value.err; } finally { busy.value = false; }
 }
 const member = computed(() => state.auth === "ok");
+// Hero search (like the listing sites): make + model; the area is fixed (Montréal region, our partner's radius) and
+// the exact postal code never appears on this public page. Members go to the live search, visitors to the request form.
+const router = useRouter();
+const make = ref("Audi"), model = ref("Q5");
+const models = computed(() => MAKES[make.value] || []);
+function pickMake() { model.value = models.value[0] || ""; }
+function find() {
+  const q = [make.value, model.value].filter(Boolean).join(" ");
+  if (member.value) { router.push({ path: "/search", query: { q } }); return; }
+  f.want = q; go("oferta"); setTimeout(() => document.getElementById("lp-name")?.focus({ preventScroll: true }), 600);
+}
 const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the members' Chrome extension (unpacked install)
 </script>
 
@@ -50,11 +64,17 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
     </header>
 
     <section id="top" class="lp-hero">
-      <div class="lp-media" aria-hidden="true"><BrandScene /></div>
+      <div class="lp-media" aria-hidden="true"><img :src="heroCar" :srcset="`${heroCarSm} 1100w, ${heroCar} 2000w`" sizes="100vw" alt="" fetchpriority="high"></div>
       <div class="lp-hero-in">
         <h1>{{ L.h1 }}</h1>
         <p class="lp-sub">{{ L.sub }}</p>
-        <div class="lp-ctas"><button class="cta" type="button" @click="go('oferta')">{{ L.cta }}</button><button class="btn lp-ghost" type="button" @click="go('calculator')">{{ L.ctaCalc }}</button></div>
+        <form class="lp-find" role="search" @submit.prevent="find">
+          <label><span class="sr-only">{{ L.sMake }}</span><select id="lp-make" v-model="make" @change="pickMake"><option v-for="(_, m) in MAKES" :key="m" :value="m">{{ m }}</option></select></label>
+          <label><span class="sr-only">{{ L.sModel }}</span><select id="lp-model" v-model="model"><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
+          <span class="lp-area" :title="L.sAreaNote"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>{{ L.sArea }}</span>
+          <button class="cta" type="submit" data-act="lp-find">{{ L.sGo }}</button>
+        </form>
+        <p class="lp-findnote">{{ L.sAreaNote }} · <button class="link" type="button" @click="go('calculator')">{{ L.ctaCalc }}</button></p>
         <ul class="lp-proof"><li v-for="p in L.proof" :key="p">{{ p }}</li></ul>
       </div>
     </section>
