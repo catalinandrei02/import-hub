@@ -11,6 +11,8 @@ import { state, canWrite } from "./data/store";
 import { watch } from "vue";
 import { hasExtension } from "./lib/extension";
 import { isDue, runDaily } from "./lib/priceCheck";
+import { startAutoClients } from "./lib/autoClient";
+startAutoClients(); // site requests with a car link become client files
 
 // Daily price check: starts by itself once per visit when the last one is over 20 h old and this Chrome has the extension.
 let tried = false;

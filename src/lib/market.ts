@@ -9,6 +9,7 @@ export interface MarketCar extends MarketHit {
   vin?: string; median?: number | null; cat?: number | null; desc?: string; images: string[]; listed?: string; carfax?: boolean;
   specs: Record<string, string | number | null>; eq: Record<string, string[]>;
 }
+import type { ListingData } from "./listingReader";
 const MOCK = import.meta.env.MODE === "mock";
 // Our Worker (public address, not a secret; the postal code is a secret inside it). VITE_MARKET_API overrides it.
 export const MARKET_API = String(import.meta.env.VITE_MARKET_API || "https://quebecauto-market.quebecauto.workers.dev").replace(/\/$/, "");
@@ -55,6 +56,12 @@ export function getRates() {
   if (MOCK) return Promise.resolve(null);
   const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
   return ratesP ??= api(`/rates?d=${d}`).then((r: any) => (r?.cadEur > 0 && r?.usdEur > 0 ? { cadEur: r.cadEur, usdEur: r.usdEur } : null)).catch(() => null);
+}
+/** A Worker car in the listing reader's shape, so the hub imports it like any listing (photos, equipment, price, VIN…). */
+export function carToListing(c: MarketCar): ListingData {
+  return { u: c.u, t: [c.y, c.make, c.model].filter(Boolean).join(" ") || c.t, p: String(c.p ?? ""), k: String(c.k ?? ""), y: String(c.y ?? ""),
+    v: c.vin || "", s: c.seller || "", l: c.city || "", st: "dealer", tr: c.trim || "", i: (c.images?.length ? c.images : c.img || []).slice(0, 40),
+    eq: Object.values(c.eq || {}).flat().slice(0, 200) };
 }
 export const getCar = (u: string): Promise<MarketCar> => api(`/car?u=${encodeURIComponent(u)}`);
 /** The seller's description translated into the page language (Workers AI). */

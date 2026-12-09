@@ -8,7 +8,7 @@ import { MARKET, tw } from "../i18n/market";
 import { FEE_EUR, LANDING, ROAD_CLUJ_EUR } from "../i18n/landing";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
-import { getCar, marketReady, translateDesc, type MarketCar, getRates } from "../lib/market";
+import { carToListing, getCar, marketReady, translateDesc, type MarketCar, getRates } from "../lib/market";
 import { cad, fmt } from "../lib/format";
 import { state, submitLead } from "../data/store";
 
@@ -16,8 +16,7 @@ import { state, submitLead } from "../data/store";
 const router = useRouter();
 function saveToHub() {
   const c = car.value; if (!c) return;
-  const eq = Object.values(c.eq || {}).flat().slice(0, 200);
-  const d = { u: c.u, t: [c.y, c.make, c.model].filter(Boolean).join(" ") || c.t, p: String(c.p ?? ""), k: String(c.k ?? ""), y: String(c.y ?? ""), v: c.vin || "", s: c.seller || "", l: c.city || "", st: "dealer", tr: c.trim || "", i: (c.images?.length ? c.images : c.img).slice(0, 40), eq };
+  const d = carToListing(c);
   router.push({ path: "/clients", query: { add: JSON.stringify(d) } });
 }
 import PublicHead from "../components/PublicHead.vue";
@@ -71,7 +70,7 @@ async function send() {
   busy.value = true;
   try {
     const c = car.value!;
-    await submitLead({ name: f.name, phone: f.phone, email: f.email, want: `${c.t} · ${c.p ? cad(c.p) : ""}`.slice(0, 200), budget: "", msg: `${f.msg}\n\n${c.u}`.trim(), consent: true, lang: lang.value });
+    await submitLead({ name: f.name, phone: f.phone, email: f.email, want: c.u.slice(0, 600), budget: "", msg: `${f.msg}\n\n${c.t} · ${c.p ? cad(c.p) : ""}`.trim().slice(0, 2000), consent: true, lang: lang.value });
     sent.value = true;
   } catch { err.value = M.value.err; } finally { busy.value = false; }
 }

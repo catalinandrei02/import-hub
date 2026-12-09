@@ -14,7 +14,7 @@ export interface Car {
   flags?: string[]; notes?: string;
   /** s<i> → "YYYY-MM-DD" when ticked; legacy `true` accepted. */
   steps?: Record<string, string | boolean>;
-  addedBy?: "manual" | "claude"; addedAt?: string; updatedAt?: string;
+  addedBy?: "manual" | "claude" | "site"; addedAt?: string; updatedAt?: string;
   // v2 additions
   gst?: boolean; contact?: string; stock?: string; offer?: number | null;
   /** v2, no longer shown (the Germany comparison was removed); old docs may still have it. */

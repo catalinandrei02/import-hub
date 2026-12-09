@@ -31,7 +31,7 @@ const V3 = {
     },
     admin: {
       menu: "Administrare", h: "Administrare", lead: "Cine are acces la site, cererile noi și cât folosește fiecare site-ul. Doar adminii văd pagina asta.",
-      extH: "Extensia Chrome", extLead: "Pentru echipă: citește anunțurile și verifică zilnic prețurile mașinilor salvate. Se instalează în Chrome ca extensie neîmpachetată.", extGet: "Descarcă extensia",
+      extH: "Extensia Chrome (opțional)", extLead: "Anunțurile AutoTrader le citim direct, fără extensie (poze, preț, verificarea zilnică a prețului). Extensia mai e utilă doar pentru linkuri de pe site-urile dealerilor.", extGet: "Descarcă extensia",
       leadsH: "Mesaje de pe site", leadsNone: "Încă nicio cerere de pe pagina publică.", leadNew: "Nouă", leadDone: "Contactat", leadMark: "Marchează contactat", leadUnmark: "Marchează nouă",
       reqH: "Cereri de acces", reqNone: "Nicio cerere nouă.", approve: "Aprobă", reject: "Respinge",
       memH: "Membri", admin: "Admin", member: "Membru", you: "tu", makeAdmin: "Fă admin", makeMember: "Fă membru", remove: "Scoate", sure: "Sigur? Apasă din nou",
@@ -141,7 +141,7 @@ const V3 = {
     },
     admin: {
       menu: "Admin", h: "Admin", lead: "Who has access, new requests and how much each person uses the site. Only admins see this page.",
-      extH: "Chrome extension", extLead: "For the team: reads listings and checks the saved cars' prices daily. Install it in Chrome as an unpacked extension.", extGet: "Download the extension",
+      extH: "Chrome extension (optional)", extLead: "AutoTrader listings are read directly, no extension needed (photos, price, the daily price check). The extension is only useful for links on dealer websites.", extGet: "Download the extension",
       leadsH: "Messages from the site", leadsNone: "No requests from the public page yet.", leadNew: "New", leadDone: "Contacted", leadMark: "Mark contacted", leadUnmark: "Mark new",
       reqH: "Access requests", reqNone: "No new requests.", approve: "Approve", reject: "Reject",
       memH: "Members", admin: "Admin", member: "Member", you: "you", makeAdmin: "Make admin", makeMember: "Make member", remove: "Remove", sure: "Sure? Press again",
@@ -251,7 +251,7 @@ const V3 = {
     },
     admin: {
       menu: "Administration", h: "Administration", lead: "Qui a accès au site, les nouvelles demandes et l'utilisation de chacun. Seuls les administrateurs voient cette page.",
-      extH: "Extension Chrome", extLead: "Pour l'équipe : lit les annonces et vérifie chaque jour les prix des véhicules enregistrés. S'installe dans Chrome comme extension non empaquetée.", extGet: "Télécharger l'extension",
+      extH: "Extension Chrome (facultative)", extLead: "Les annonces AutoTrader sont lues directement, sans extension (photos, prix, vérification quotidienne). L'extension ne sert plus que pour les liens des sites de concessionnaires.", extGet: "Télécharger l'extension",
       leadsH: "Messages du site", leadsNone: "Aucune demande de la page publique pour l'instant.", leadNew: "Nouvelle", leadDone: "Contacté", leadMark: "Marquer contacté", leadUnmark: "Marquer nouvelle",
       reqH: "Demandes d'accès", reqNone: "Aucune nouvelle demande.", approve: "Approuver", reject: "Refuser",
       memH: "Membres", admin: "Administrateur", member: "Membre", you: "vous", makeAdmin: "Rendre administrateur", makeMember: "Rendre membre", remove: "Retirer", sure: "Sûr ? Appuyez à nouveau",
