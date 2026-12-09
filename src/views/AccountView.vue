@@ -6,7 +6,7 @@ import { useRoute, useRouter } from "vue-router";
 import { fill, lang } from "../i18n";
 import { ACCT } from "../i18n/account";
 import { acct, removeCar, removeSearch, searchQuery, signedIn, type SavedCar } from "../data/account";
-import { resetPassword, signIn, signInEmail, signOut, signUpEmail, state } from "../data/store";
+import { isAdmin, resetPassword, signIn, signInEmail, signOut, signUpEmail, state } from "../data/store";
 import { emailError } from "../lib/signin";
 import { getCar } from "../lib/market";
 import { cad, fmt } from "../lib/format";
@@ -108,7 +108,7 @@ const searchLabel = (s: (typeof acct.searches)[number]) => [
         </section>
 
         <div class="acc-foot">
-          <RouterLink v-if="state.auth === 'ok'" class="btn" to="/clients">{{ A.hub }}</RouterLink>
+          <RouterLink v-if="isAdmin" class="btn" to="/clients">Admin</RouterLink>
           <button class="btn" type="button" data-act="acc-out" @click="signOut()">{{ A.out }}</button>
         </div>
       </template>
