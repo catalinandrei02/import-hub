@@ -14,9 +14,6 @@ import heroCarSm from "../assets/hero-car-sm.jpg";
 import { useRoute, useRouter } from "vue-router";
 import { ALL_MAKES, TOP_MAKES } from "../lib/makes";
 import { getRates } from "../lib/market";
-import viamarLogo from "../assets/partners/viamar.png";
-import marlogLogo from "../assets/partners/marlog.png";
-const LOGOS: Record<string, string> = { Viamar: viamarLogo, Marlog: marlogLogo };
 import { MARKET } from "../i18n/market";
 import { getModels } from "../lib/market";
 
@@ -140,10 +137,6 @@ function find() {
       <details v-for="q in L.faq" :key="q[0]" class="lp-faq"><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>
     </div></section>
 
-    <section id="colaborari" class="lp-band"><div class="lp-in">
-      <h2>{{ L.partH }}</h2>
-      <div class="lp-partners"><a v-for="p in L.part" :key="p[0]" :href="p[2]" target="_blank" rel="noopener"><span class="lp-logo"><img :src="LOGOS[p[0]]" :alt="p[0]" loading="lazy"></span><strong class="sr-only">{{ p[0] }}</strong><span>{{ p[1] }}</span></a></div>
-    </div></section>
     <section id="oferta" class="lp-band lp-alt"><div class="lp-in lp-form-wrap">
       <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p></div>
       <p v-if="sent" class="lp-sent" role="status" data-lead="sent">{{ L.sent }}</p>

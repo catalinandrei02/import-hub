@@ -931,3 +931,7 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 [data-theme="day"] .gate .lang select { color: var(--ink); background: var(--bg) }
 [data-theme="day"] .lp-packs article.featured * { color: #fafbfd !important }
 [data-theme="day"] .lp-partners .lp-logo { background: #fafbfd }
+/* Menus stay on one row (owner's rule): no wrapping, a too-long menu scrolls sideways */
+.lp-nav, .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .lp-nav::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none }
+.lp-nav a, .lp-nav button, .tabs a, .lp-right > *, .hright > * { white-space: nowrap; flex: none }
+.lp-find select, .mk-side select { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
