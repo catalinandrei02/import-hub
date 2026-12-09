@@ -41,6 +41,7 @@ function add() {
   run(() => admin.add(c, name.value), t.value.admin.added).then(() => { code.value = ""; name.value = ""; });
 }
 function openCar(id: string) { ui.selCar = id; ui.detail = true; }
+const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the team's Chrome extension (unpacked install), admins only here
 </script>
 
 <template>
@@ -98,6 +99,11 @@ function openCar(id: string) { ui.selCar = id; ui.detail = true; }
           </ul>
         </section>
 
+        <section class="glass pad" data-sec="extension">
+          <h2 class="label">{{ t.admin.extH }}</h2>
+          <p class="note">{{ t.admin.extLead }}</p>
+          <a class="btn" :href="extZip" download>{{ t.admin.extGet }}</a>
+        </section>
         <section class="glass pad" data-sec="add">
           <h2 class="label">{{ t.admin.addH }}</h2>
           <p class="note">{{ t.admin.addLead }}</p>

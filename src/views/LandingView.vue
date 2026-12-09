@@ -59,7 +59,6 @@ function find() {
   if (digits(priceMax.value)) query.priceMax = digits(priceMax.value);
   router.push({ path: "/masini", query });
 }
-const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the members' Chrome extension (unpacked install)
 </script>
 
 <template>
@@ -148,7 +147,5 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
       </form>
     </div></section>
 
-    <footer class="lp-foot"><p>{{ L.foot }}</p>
-      <p class="lp-ext"><a :href="extZip" download>{{ L.ext }}</a></p></footer>
   </div>
 </template>

@@ -30,7 +30,8 @@ const V3 = {
     },
     admin: {
       menu: "Administrare", h: "Administrare", lead: "Cine are acces la site, cererile noi și cât folosește fiecare site-ul. Doar adminii văd pagina asta.",
-      leadsH: "Cereri de ofertă (de pe site)", leadsNone: "Încă nicio cerere de pe pagina publică.", leadNew: "Nouă", leadDone: "Contactat", leadMark: "Marchează contactat", leadUnmark: "Marchează nouă",
+      extH: "Extensia Chrome", extLead: "Pentru echipă: citește anunțurile și verifică zilnic prețurile mașinilor salvate. Se instalează în Chrome ca extensie neîmpachetată.", extGet: "Descarcă extensia",
+      leadsH: "Mesaje de pe site", leadsNone: "Încă nicio cerere de pe pagina publică.", leadNew: "Nouă", leadDone: "Contactat", leadMark: "Marchează contactat", leadUnmark: "Marchează nouă",
       reqH: "Cereri de acces", reqNone: "Nicio cerere nouă.", approve: "Aprobă", reject: "Respinge",
       memH: "Membri", admin: "Admin", member: "Membru", you: "tu", makeAdmin: "Fă admin", makeMember: "Fă membru", remove: "Scoate", sure: "Sigur? Apasă din nou",
       code: "Cod", views: "Mașini deschise", last: "Ultima dată", never: "niciodată",
@@ -138,7 +139,8 @@ const V3 = {
     },
     admin: {
       menu: "Admin", h: "Admin", lead: "Who has access, new requests and how much each person uses the site. Only admins see this page.",
-      leadsH: "Offer requests (from the site)", leadsNone: "No requests from the public page yet.", leadNew: "New", leadDone: "Contacted", leadMark: "Mark contacted", leadUnmark: "Mark new",
+      extH: "Chrome extension", extLead: "For the team: reads listings and checks the saved cars' prices daily. Install it in Chrome as an unpacked extension.", extGet: "Download the extension",
+      leadsH: "Messages from the site", leadsNone: "No requests from the public page yet.", leadNew: "New", leadDone: "Contacted", leadMark: "Mark contacted", leadUnmark: "Mark new",
       reqH: "Access requests", reqNone: "No new requests.", approve: "Approve", reject: "Reject",
       memH: "Members", admin: "Admin", member: "Member", you: "you", makeAdmin: "Make admin", makeMember: "Make member", remove: "Remove", sure: "Sure? Press again",
       code: "Code", views: "Cars opened", last: "Last seen", never: "never",
@@ -246,7 +248,8 @@ const V3 = {
     },
     admin: {
       menu: "Administration", h: "Administration", lead: "Qui a accès au site, les nouvelles demandes et l'utilisation de chacun. Seuls les administrateurs voient cette page.",
-      leadsH: "Demandes d'offre (du site)", leadsNone: "Aucune demande de la page publique pour l'instant.", leadNew: "Nouvelle", leadDone: "Contacté", leadMark: "Marquer contacté", leadUnmark: "Marquer nouvelle",
+      extH: "Extension Chrome", extLead: "Pour l'équipe : lit les annonces et vérifie chaque jour les prix des véhicules enregistrés. S'installe dans Chrome comme extension non empaquetée.", extGet: "Télécharger l'extension",
+      leadsH: "Messages du site", leadsNone: "Aucune demande de la page publique pour l'instant.", leadNew: "Nouvelle", leadDone: "Contacté", leadMark: "Marquer contacté", leadUnmark: "Marquer nouvelle",
       reqH: "Demandes d'accès", reqNone: "Aucune nouvelle demande.", approve: "Approuver", reject: "Refuser",
       memH: "Membres", admin: "Administrateur", member: "Membre", you: "vous", makeAdmin: "Rendre administrateur", makeMember: "Rendre membre", remove: "Retirer", sure: "Sûr ? Appuyez à nouveau",
       code: "Code", views: "Véhicules ouverts", last: "Dernière visite", never: "jamais",
