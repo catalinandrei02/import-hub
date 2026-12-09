@@ -18,7 +18,7 @@ const make = ref(ALL_MAKES.includes(q("make")) ? q("make") : "");
 const model = ref(make.value ? q("model") : "");
 const models = ref<string[]>([]);
 watch(make, async m => { const list = await getModels(m); if (make.value === m) models.value = list; }, { immediate: true });
-const f = reactive({ sort: "d", yearMin: "", yearMax: "", cyl: "", trim: "", priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "", seller: "" });
+const f = reactive({ sort: "d", yearMin: "", yearMax: "", cyl: "", trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "", seller: "" });
 const PAGE = 12; // 3 rows × 4 columns, then more on scroll
 const limit = ref(PAGE);
 const hits = ref<MarketHit[]>([]), next = ref<number | null>(null), busy = ref(false), error = ref(false), searched = ref(false);
@@ -42,7 +42,7 @@ const n = (x: string) => Number(String(x).replace(/[^\d]/g, "")) || 0;
 const FUEL: Record<string, RegExp> = { gas: /^gas(oline)?$|essence|petrol/i, hybrid: /hybrid/i, diesel: /diesel/i, electric: /^electric/i };
 const shown = computed(() => {
   const list = hits.value.filter(h =>
-    (!n(f.yearMin) || (h.y || 0) >= n(f.yearMin)) && (!n(f.yearMax) || (h.y || 0) <= n(f.yearMax)) && (!f.trim || trimOf(h) === f.trim) && (!n(f.priceMax) || (h.p || 0) <= n(f.priceMax)) && (!n(f.kmMax) || (h.k ?? 0) <= n(f.kmMax))
+    (!n(f.yearMin) || (h.y || 0) >= n(f.yearMin)) && (!n(f.yearMax) || (h.y || 0) <= n(f.yearMax)) && (!f.trim || trimOf(h) === f.trim) && (!n(f.priceMin) || (h.p || 0) >= n(f.priceMin)) && (!n(f.priceMax) || (h.p || 0) <= n(f.priceMax)) && (!n(f.kmMax) || (h.k ?? 0) <= n(f.kmMax))
     && (!f.trans || !h.tr || (f.trans === "auto") === /auto/i.test(h.tr)) && (!f.fuel || !h.fu || FUEL[f.fuel].test(h.fu)) && (!f.seller || h.st === f.seller));
   const key: Record<string, (h: MarketHit) => number> = { d: h => h.d ?? 999, p: h => h.p ?? 1e9, pd: h => -(h.p ?? 0), k: h => h.k ?? 1e9, y: h => -(h.y ?? 0) };
   return list.sort((a, b) => key[f.sort](a) - key[f.sort](b));
@@ -91,6 +91,7 @@ const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.sr
         <label>{{ M.trim }}<select v-model="f.trim" :disabled="!trims.length"><option value="">{{ M.any }}</option><option v-for="t in trims" :key="t.k" :value="t.k">{{ t.k }} ({{ t.v }})</option></select></label>
         <label>{{ M.yearMin }}<input v-model="f.yearMin" inputmode="numeric" maxlength="4" placeholder="2018"></label>
         <label>{{ M.yearMax }}<input v-model="f.yearMax" inputmode="numeric" maxlength="4" placeholder="2024"></label>
+        <label>{{ M.priceMin }}<input v-model="f.priceMin" inputmode="numeric"></label>
         <label>{{ M.priceMax }}<input v-model="f.priceMax" inputmode="numeric"></label>
         <label>{{ M.kmMax }}<input v-model="f.kmMax" inputmode="numeric"></label>
         <label>{{ M.trans }}<select v-model="f.trans"><option value="">{{ M.any }}</option><option value="auto">{{ M.auto }}</option><option value="manual">{{ M.manual }}</option></select></label>

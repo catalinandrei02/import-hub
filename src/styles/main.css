@@ -900,3 +900,7 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .lp-chips button:hover { background: rgba(255, 255, 255, .07) }
 .lp-proof-link::before { content: none !important } .lp-proof-link .link { color: #fff; font-size: inherit }
 @media (max-width: 760px) { .lp-find { grid-template-columns: 1fr; padding: 14px } .lp-find-row { grid-template-columns: 1fr 1fr } .lp-find-row .lp-ff:nth-child(3), .lp-find-row .cta { grid-column: 1 / -1 } }
+.lp-find-row { grid-template-columns: 1.2fr 1.2fr .85fr .85fr auto }
+.lp-find input { all: unset; box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 14px; background: var(--card); border: 1px solid var(--line-2); border-radius: 10px; color: var(--ink) }
+.lp-find input::placeholder { color: var(--ink-2) } .lp-find input:focus-visible { outline: 2px solid var(--cta); outline-offset: 2px }
+@media (max-width: 760px) { .lp-find-row { grid-template-columns: 1fr 1fr } .lp-find-row .lp-ff:nth-child(3) { grid-column: auto } .lp-find-row .cta { grid-column: 1 / -1 } }

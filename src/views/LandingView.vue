@@ -49,14 +49,14 @@ const make = ref(""), model = ref(""), models = ref<string[]>([]);
 const MK = computed(() => MARKET[lang.value]);
 async function pickMake() { model.value = ""; models.value = []; const m = make.value, list = await getModels(m); if (make.value === m) models.value = list; }
 // Hero search like the listing sites: labelled fields, an optional max price and one-click popular makes.
-const PRICES = [15000, 20000, 25000, 30000, 35000, 40000, 50000, 60000, 80000];
 const QUICK = ["Toyota", "Honda", "Audi", "BMW", "Mercedes-Benz", "Lexus", "Mazda", "Porsche"];
-const priceMax = ref("");
-const fmtCad = (p: number) => new Intl.NumberFormat(lang.value === "en" ? "en-CA" : "fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(p);
+const priceMin = ref(""), priceMax = ref("");
+const digits = (v: string) => v.replace(/\D/g, "");
 function find(quick?: string) {
   const mk = quick || make.value, query: Record<string, string> = {};
   if (mk) { query.make = mk; if (!quick && model.value) query.model = model.value; }
-  if (priceMax.value) query.priceMax = priceMax.value;
+  if (digits(priceMin.value)) query.priceMin = digits(priceMin.value);
+  if (digits(priceMax.value)) query.priceMax = digits(priceMax.value);
   router.push({ path: "/masini", query });
 }
 const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the members' Chrome extension (unpacked install)
@@ -84,7 +84,8 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
           <div class="lp-find-row">
           <label class="lp-ff"><span>{{ L.sMake }}</span><select id="lp-make" v-model="make" @change="pickMake"><option value="">{{ MK.allMakes }}</option><optgroup :label="MK.popular"><option v-for="m in TOP_MAKES" :key="m" :value="m">{{ m }}</option></optgroup><optgroup :label="MK.allMakes"><option v-for="m in ALL_MAKES" :key="m" :value="m">{{ m }}</option></optgroup></select></label>
           <label class="lp-ff"><span>{{ L.sModel }}</span><select id="lp-model" v-model="model" :disabled="!make"><option value="">{{ MK.allModels }}</option><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
-          <label class="lp-ff"><span>{{ L.sPrice }}</span><select id="lp-price" v-model="priceMax"><option value="">{{ L.sAny }}</option><option v-for="p in PRICES" :key="p" :value="String(p)">{{ fmtCad(p) }}</option></select></label>
+          <label class="lp-ff"><span>{{ L.sPriceMin }}</span><input id="lp-pmin" v-model="priceMin" inputmode="numeric" maxlength="7" :placeholder="L.sAny"></label>
+          <label class="lp-ff"><span>{{ L.sPrice }}</span><input id="lp-price" v-model="priceMax" inputmode="numeric" maxlength="7" :placeholder="L.sAny"></label>
           <button class="cta" type="submit" data-act="lp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{{ L.sGo }}</button>
           </div>
           <div class="lp-chips"><span>{{ L.sPopular }}</span><button v-for="m in QUICK" :key="m" type="button" @click="find(m)">{{ m }}</button></div>
