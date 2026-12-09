@@ -5,6 +5,7 @@ import { lang } from "../i18n";
 import { LANDING } from "../i18n/landing";
 import { state } from "../data/store";
 import BrandLogo from "./BrandLogo.vue";
+import ThemeToggle from "./ThemeToggle.vue";
 const L = computed(() => LANDING[lang.value]);
 const member = computed(() => state.auth === "ok");
 </script>
@@ -14,7 +15,7 @@ const member = computed(() => state.auth === "ok");
     <RouterLink class="brand" to="/"><BrandLogo /></RouterLink>
     <nav class="lp-nav" aria-label="Québec Auto"><RouterLink to="/masini">{{ L.cars }}</RouterLink><RouterLink v-for="n in L.nav" :key="n[0]" :to="{ path: '/', query: { s: n[0].slice(1) } }">{{ n[1] }}</RouterLink></nav>
     <div class="lp-right">
-      <label class="lang"><span class="sr-only">Limba</span><select v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
+      <ThemeToggle /><label class="lang"><span class="sr-only">Limba</span><select v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
       <RouterLink class="btn lp-ghost" to="/clients">{{ member ? L.hubOpen : L.login }}</RouterLink>
       <RouterLink class="cta" :to="{ path: '/', query: { s: 'oferta' } }">{{ L.cta }}</RouterLink>
     </div>

@@ -15,6 +15,7 @@
 </head>
 <body>
   <div id="app"></div>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("qa-theme")==="night"?"night":"day"}catch(e){document.documentElement.dataset.theme="day"}</script>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

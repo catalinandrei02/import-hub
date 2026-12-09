@@ -8,6 +8,7 @@ import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { state, submitLead } from "../data/store";
 import BrandLogo from "../components/BrandLogo.vue";
+import ThemeToggle from "../components/ThemeToggle.vue";
 import heroCar from "../assets/hero-car.jpg";
 import heroCarSm from "../assets/hero-car-sm.jpg";
 import { useRoute, useRouter } from "vue-router";
@@ -73,7 +74,7 @@ function find() {
       <a class="brand" :href="base + '#/'" @click.prevent="go('top')"><BrandLogo /></a>
       <nav class="lp-nav" aria-label="Québec Auto"><RouterLink to="/masini">{{ L.cars }}</RouterLink><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
       <div class="lp-right">
-        <label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
+        <ThemeToggle /><label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
         <RouterLink class="btn lp-ghost" to="/clients" data-act="login">{{ member ? L.hubOpen : L.login }}</RouterLink>
         <button class="cta" type="button" data-act="lp-offer" @click="go('oferta')">{{ L.cta }}</button>
       </div>

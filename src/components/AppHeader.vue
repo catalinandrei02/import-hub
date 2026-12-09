@@ -9,6 +9,7 @@ import { canWrite, state } from "../data/store";
 import { signInWithHelp } from "../lib/signin";
 import { ui } from "../ui";
 import UserMenu from "./UserMenu.vue";
+import ThemeToggle from "./ThemeToggle.vue";
 
 const route = useRoute();
 function addCar() { ui.dialog = { kind: "car", car: null }; }
@@ -28,6 +29,7 @@ const doSignIn = signInWithHelp;
         </div>
       </nav>
       <div class="hright">
+        <ThemeToggle />
         <label class="lang">
           <span class="sr-only">{{ t.langL }}</span>
           <select id="lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select>
