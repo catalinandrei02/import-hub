@@ -13,6 +13,7 @@ import { fill, t } from "../i18n";
 import { toast, ui } from "../ui";
 import HeroSection from "../components/HeroSection.vue";
 import StatusBanner from "../components/StatusBanner.vue";
+import LiveSearch from "../components/LiveSearch.vue";
 
 const SRC: Record<string, string> = { cargurus: "CarGurus.ca", autohebdo: "AutoHebdo", kijiji: "Kijiji", autotrader: "AutoTrader.ca", facebook: "Facebook Marketplace" };
 const TRIMS = ["Technik", "Progressiv", "Komfort"];
@@ -31,6 +32,10 @@ const query = computed<Query>(() => ({
   center: s.center || "", radiusKm: parseNum(s.radiusKm), trims: s.trims, mustAcc: !!s.mustAcc, must360: !!s.must360,
 }));
 const links = computed(() => siteLinks(query.value, s.sources || []));
+// The form as it is now (not only what's saved), for "Search now".
+const liveSettings = computed(() => ({ ...state.search, model: String(s.model || state.search.model || ""), yearMin: parseNum(s.yearMin), yearMax: parseNum(s.yearMax),
+  maxPrice: parseNum(s.maxPrice), maxKm: parseNum(s.maxKm), center: String(s.center || ""), radiusKm: parseNum(s.radiusKm) || 100, trims: s.trims || [],
+  mustAcc: !!s.mustAcc, must360: !!s.must360, dealers: s.dealers !== false, privates: s.privates !== false, exclude: String(s.exclude || ""), sources: s.sources }) as any);
 const found = computed(() => matchCars(state.cars, query.value));
 const summary = computed(() => {
   const q = query.value, parts: string[] = [];
@@ -84,7 +89,7 @@ async function save() {
               <div class="inp"><input :id="'s-' + k" v-model="s[k]" inputmode="numeric"><span v-if="k === 'maxPrice'" class="u">CAD</span><span v-if="k === 'maxKm'" class="u">KM</span></div></div>
           </section>
           <section class="group">
-            <div class="row full"><div class="lab"><label for="s-center">{{ t.search.center }}</label></div><div class="inp txt"><input id="s-center" v-model="s.center"></div></div>
+            <div class="row full"><div class="lab"><label for="s-center">{{ t.search.center }}</label></div><div class="inp txt"><input id="s-center" v-model="s.center" :placeholder="t.live.centerPh"></div></div>
             <div class="row"><div class="lab"><label for="s-radiusKm">{{ t.search.radius }}</label></div><div class="inp"><input id="s-radiusKm" v-model="s.radiusKm" inputmode="numeric"><span class="u">KM</span></div></div>
             <label v-for="k in (['mustAcc', 'must360'] as const)" :key="k" class="row sw" :for="'s-' + k"><span class="lab"><span class="t">{{ t.search.must }}: {{ k === 'mustAcc' ? t.search.acc : t.search.cam }}</span></span>
               <input :id="'s-' + k" v-model="s[k]" class="switch" type="checkbox" role="switch"></label>
@@ -95,6 +100,7 @@ async function save() {
         </div>
       </section>
 
+      <LiveSearch :settings="liveSettings" />
       <section ref="results" class="glass pad sres" style="display:grid;gap:14px">
         <div class="spread"><h2 class="label" style="flex:1">{{ t.find.sitesH }}</h2><span class="note">{{ fill(t.find.results, { n: links.length }) }}</span></div>
         <p class="note">{{ t.find.sitesNote }}</p>

@@ -163,17 +163,64 @@ export function readListing(base?: string): ListingData | void {
 
 
 /** One result on a listing site's search page (CarGurus.ca: window.__remixContext → loaderData[...] .search.tiles). */
-export interface SearchHit { id: string; t: string; v: string; p: number | null; k: number | null; d: number | null; s: string; st: string; l: string; o: string[]; i: string }
+/** d = distance from the search centre in km; u = the listing link; src = the site; tr transmission, fu fuel, co colour,
+ *  dl days listed, p0 original price (a drop when above p) — each "" / null when the site doesn't say. */
+export interface SearchHit { id: string; t: string; v: string; p: number | null; k: number | null; d: number | null; s: string; st: string; l: string; o: string[]; i: string; u?: string; src?: string;
+  tr?: string; fu?: string; co?: string; dl?: number | null; p0?: number | null;
+  /** province code ("QC") from the site, or from the postal code's first letter (G, H, J = Québec); "" if unknown */
+  pr?: string }
 export interface SearchData { u: string; total: number | null; hits: SearchHit[]; blocked?: boolean }
 
 /**
  * Reads a search results page. Self-contained like readListing (its source text runs in the extension's tab).
  * Checked on a real CarGurus.ca page, Nov 2026. `blocked` = the page has no results data (e.g. an anti-bot check).
  */
-export function readSearch(): SearchData {
+export async function readSearch(): Promise<SearchData> {
   const doc = document;
   const out: SearchData = { u: location.href.split("#")[0], total: null, hits: [] };
   const json = (start: string) => { const sc = Array.from(doc.querySelectorAll("script:not([src])")).find(x => (x.textContent || "").startsWith(start)); if (!sc) return null; try { return JSON.parse((sc.textContent || "").slice(start.length).replace(/^\s*=\s*/, "").replace(/;\s*$/, "")); } catch { return null; } };
+  const num = (x: any) => { const n = Number(String(x ?? "").replace(/[^\d]/g, "")); return n || null; };
+  const titleCase = (x: any) => String(x || "").toLowerCase().replace(/(^|[\s-])(\S)/g, (m: string) => m.toUpperCase());
+  const prov = (code: any, zip: any) => { const c = String(code || "").toUpperCase(); if (/^[A-Z]{2}$/.test(c)) return c; const z = String(zip || "").trim().toUpperCase()[0] || ""; return /[GHJ]/.test(z) ? "QC" : z ? "OUT" : ""; };
+  // AutoTrader.ca (Next.js, checked Dec 2026): __NEXT_DATA__ → props.pageProps.listings[], each with
+  // location.distanceToSearchLocationInKm from the ?zip= postal code; pages 2–3 are read with fetch from this page.
+  const atList = (nd: any) => (nd && nd.props && nd.props.pageProps && Array.isArray(nd.props.pageProps.listings) ? nd.props.pageProps : null);
+  const ndEl = doc.getElementById("__NEXT_DATA__");
+  let at: any = null; try { at = atList(JSON.parse((ndEl && ndEl.textContent) || "null")); } catch { at = null; }
+  if (at) {
+    out.total = typeof at.numberOfResults === "number" ? at.numberOfResults : null;
+    let all: any[] = at.listings.slice();
+    for (const page of [2, 3]) {
+      if (out.total != null && all.length >= out.total) break;
+      try {
+        const u = new URL(location.href); u.searchParams.set("page", String(page));
+        const html = await (await fetch(u.toString(), { credentials: "include" })).text();
+        const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+        const more = m ? atList(JSON.parse(m[1])) : null;
+        if (!more || !more.listings.length) break;
+        all = all.concat(more.listings);
+      } catch { break; }
+    }
+    const seen: Record<string, boolean> = {};
+    for (const x of all) {
+      if (!x || !x.id || seen[x.id]) continue; seen[x.id] = true;
+      const ve = x.vehicle || {}, sl = x.seller || {}, lo = x.location || {};
+      const det = (Array.isArray(x.vehicleDetails) ? x.vehicleDetails : []) as any[];
+      const km = det.map((v: any) => String(v && v.data || "")).find((v: string) => /km/i.test(v));
+      const detOf = (re: RegExp) => String((det.find((v: any) => re.test(String(v && (v.iconName || v.ariaLabel) || ""))) || {}).data || "");
+      const img = (Array.isArray(x.images) ? x.images : [])[0];
+      out.hits.push({
+        id: String(x.id), t: String(x.title || [ve.modelYear, ve.make, ve.model, ve.motorTypeName].filter(Boolean).join(" ")).slice(0, 120), v: String(ve.vin || x.vin || "").toUpperCase(),
+        p: (x.price && (x.price.priceRaw || num(x.price.priceFormatted))) || null, k: num(km), d: typeof lo.distanceToSearchLocationInKm === "number" ? lo.distanceToSearchLocationInKm : null,
+        s: String((sl.dealer && sl.dealer.companyName) || sl.companyName || "").slice(0, 80), st: /priv/i.test(String(sl.type || "")) ? "private" : "dealer",
+        l: titleCase(lo.city).slice(0, 60), o: [], i: img ? String(img).replace(/\d{3,4}x\d{3,4}(\.\w+)$/, "1920x1440$1") : "", u: String(x.url || "").split("?")[0], src: "autotrader",
+        pr: prov(lo.provinceCode, lo.zip),
+        tr: String(ve.transmission || detOf(/gear/i)), fu: String(ve.fuel || detOf(/gas_pump|fuel/i)), co: String(ve.bodyColor || ve.color || ""), dl: null, p0: null,
+      });
+    }
+    return out;
+  }
+  // CarGurus.ca (Remix): window.__remixContext → loaderData[...].search.tiles; distance in km from ?zip=.
   const ctx: any = (window as any).__remixContext || json("window.__remixContext");
   const r: any = Object.values((ctx && ctx.state && ctx.state.loaderData) || {}).find((x: any) => x && x.search && Array.isArray(x.search.tiles));
   if (!r) { out.blocked = true; return out; }
@@ -185,11 +232,14 @@ export function readSearch(): SearchData {
     const km = typeof m.value === "number" ? (/MILE/i.test(String(m.unit)) ? Math.round(m.value * 1.609) : m.value) : null;
     out.hits.push({
       id: String(x.id), t: String(x.yearMakeModelTrim || x.listingTitle || "").slice(0, 120), v: String(x.vin || "").toUpperCase(),
-      p: typeof pr.current === "number" ? pr.current : null, k: km, d: typeof x.distance === "number" ? x.distance : null,
+      p: typeof pr.current === "number" ? pr.current : null, k: km, d: typeof x.distance === "number" ? Math.round(x.distance) : null, // cargurus.ca: km (the page shows "21 km away")
       s: String(sd.serviceProviderName || sd.name || "").slice(0, 80),
       st: /priv/i.test(String(sd.sellerType || sd.type || "")) || sd.privateSeller === true || sd.isPrivate === true ? "private" : "dealer",
-      l: String((sd.address && sd.address.city) || sd.city || "").slice(0, 60),
+      l: String((sd.address && sd.address.city) || sd.city || "").slice(0, 60), pr: prov(sd.region, sd.postalCode),
       o: Array.isArray(x.options) ? x.options.map(String).slice(0, 60) : [], i: String((x.pictureData && x.pictureData.url) || ""),
+      u: location.origin + "/details/" + x.id, src: "cargurus",
+      tr: String(x.localizedTransmission || x.transmission || ""), fu: String(x.fuelType || (x.engine && x.engine.fuelType) || ""), // fuelDto is consumption only
+      co: String((x.exteriorColor && typeof x.exteriorColor === "object" ? x.exteriorColor.normalized || x.exteriorColor.name : x.exteriorColor) || ""), dl: typeof x.daysOnMarket === "number" ? x.daysOnMarket : null, p0: typeof pr.original === "number" ? pr.original : null,
     });
   }
   return out;

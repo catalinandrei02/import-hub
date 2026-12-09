@@ -80,11 +80,18 @@ const FAKE_DEALER = `<!doctype html><html lang="fr"><head><title>Audi Q5 2023 Pr
 <div class="vdp-info-inline"><h4>Sécurité</h4><ul><li>Freins ABS</li><li>Caméra 360°</li></ul></div>
 <p><a href="https://vhr.carfax.ca/?id=EXAMPLE123">Rapport Carfax</a> <a href="https://www.carfax.ca/">Carfax</a></p>
 </body></html>`;
+// AutoTrader.ca search results (Next.js, checked Dec 2026): listings with distanceToSearchLocationInKm.
+const atHit = (id, o) => ({ id, title: "2022 Audi Q5 45 TFSI Technik", price: { priceRaw: 27900 }, vehicle: { make: "Audi", model: "Q5" },
+  vehicleDetails: [{ data: "55,000 km" }], location: { city: "LAVAL", distanceToSearchLocationInKm: 12 }, seller: { type: "Dealer", dealer: { companyName: "AT Dealer" } },
+  images: [`http://localhost:4181/fake/at-${id}/1280x960.webp`], url: `http://localhost:4181/fake-at.html?listing=${id}`, ...o });
+const atSrp = { props: { pageProps: { numberOfResults: 4, listings: [atHit("a1"), atHit("a2", { location: { city: "OTTAWA", distanceToSearchLocationInKm: 190 } }), atHit("a4", { location: { city: "HAWKESBURY", provinceCode: "ON", distanceToSearchLocationInKm: 95 } }), atHit("a3", { price: { priceRaw: 39000 } })] } } };
+const FAKE_AT_SRP = `<!doctype html><html><head><title>Audi Q5 for Sale | AutoTrader.ca</title></head><body><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(atSrp)}</script></body></html>`;
 function serve(dir, port) {
   return new Promise(r => {
     const s = http.createServer((req, res) => {
       if (req.url.startsWith("/fake-cgr")) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(FAKE_CGR); }
       if (req.url.startsWith("/fake-dealer")) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(FAKE_DEALER); }
+      if (req.url.startsWith("/fake-at-srp")) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(FAKE_AT_SRP); }
       if (req.url.startsWith("/fake-srp")) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(FAKE_SRP); }
       if (req.url.startsWith("/fake-gone")) { res.writeHead(200, { "content-type": "text/html" }); return res.end("<!doctype html><title>Listing not found - CarGurus</title><p>This listing is no longer available.</p>"); }
       if (req.url.startsWith("/fake-at")) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(FAKE_AT); }
@@ -468,6 +475,13 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   report.checks.priceBar = await p.$eval('[data-sec="prices"]', e => e.innerText.replace(/\s+/g, " ").slice(0, 120)).catch(() => null);
   report.checks.goneChip = await p.evaluate(() => document.querySelectorAll(".car .chip.bad").length > 0);
   await p.screenshot({ path: path.join(OUT, "pricecheck-1440.png") });
+  // Search now: both sites through the extension, around the postal code in Centre, within 100 km, filters applied.
+  await go(p, "search"); await sleep(400);
+  await setVal(p, "#s-center", "H0H 0H0"); await sleep(100);
+  await p.click('[data-act="live-go"]');
+  await p.waitForFunction(() => !document.querySelector('[data-act="live-go"]')?.disabled && document.querySelector('[data-sec="live"] .livelist'), { timeout: 120000 }).catch(() => {});
+  report.checks.liveSearch = await p.evaluate(() => [...document.querySelectorAll('[data-sec="live"] .livelist li')].map(li => li.dataset.src + ":" + li.querySelector(".lv-t small").textContent.split(" · ").find(x => / km$/.test(x) && !/^\d{2},/.test(x))).join(" | "));
+  await p.screenshot({ path: path.join(OUT, "live-1440.png") });
   await eb.close(); }
 { const p = await open(MOCK, "cars", 1440, "dark");
   await p.click('[data-act="details"][data-id="s2"]'); await sleep(300);

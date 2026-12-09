@@ -129,7 +129,9 @@ describe("auto-search filters", () => {
     expect(skipReason({ ...h, t: "2022 Audi Q5 Progressiv", v: "WA1EAAFY0N2000001" }, S)).toBe("trim");
     expect(skipReason({ ...h, o: ["Adaptive Cruise Control"] }, S)).toBe("cam");
     expect(skipReason({ ...h, s: "VW Lauzon Blainville" }, S)).toBe("excluded");
-    expect(skipReason({ ...h, d: 90 }, S)).toBe("distance");
+    expect(skipReason({ ...h, d: 150 }, S)).toBe("distance"); // km
+    expect(skipReason({ ...h, pr: "ON" }, S)).toBe("province"); expect(skipReason({ ...h, pr: "QC" }, S)).toBe("");
+    expect(skipReason({ ...h, o: [] }, S)).toBe(""); // no options listed: unknown, not excluded
   });
   it("turns a result into a watched car without inventing options", () => {
     const c = hitToCar({ ...h, o: [] }, ["https://x.test/1.jpg"], "2026-11-16T10:00:00Z");

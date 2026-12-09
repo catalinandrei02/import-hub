@@ -30,11 +30,24 @@ const CG: Record<string, string> = {
 };
 // Test build (npm run dev:mock / e2e): local fake pages shaped like CarGurus.ca instead of the real site.
 const MOCK = import.meta.env.MODE === "mock";
-export const searchUrl = (s: SearchSettings) => (MOCK ? location.origin + "/fake-srp.html" : CG[String(s.model || "").trim().toLowerCase().replace(/\s+/g, " ")] || null);
+/** A Canadian postal code in the Search settings' centre field ("A1A 1A1"), stored members-only, never in the code. */
+export const postalOf = (s: SearchSettings) => { const m = String(s.center || "").toUpperCase().match(/\b([A-Z]\d[A-Z]) ?(\d[A-Z]\d)\b/); return m ? m[1] + m[2] : ""; };
+/** The search pages to read, one per site the settings allow: CarGurus.ca and AutoTrader.ca, centred on the postal code. */
+export function searchUrls(s: SearchSettings): { src: string; url: string }[] {
+  const on = (x: string) => !Array.isArray(s.sources) || s.sources.includes(x);
+  if (MOCK) return [{ src: "cargurus", url: location.origin + "/fake-srp.html" }, { src: "autotrader", url: location.origin + "/fake-at-srp.html" }].filter(x => on(x.src));
+  const pc = postalOf(s), r = s.radiusKm || 100, out: { src: string; url: string }[] = [];
+  const cg = CG[String(s.model || "").trim().toLowerCase().replace(/\s+/g, " ")];
+  if (cg && on("cargurus")) out.push({ src: "cargurus", url: cg + (pc ? `?zip=${pc}&distance=${r}` : "") });
+  const [make, ...rest] = String(s.model || "").trim().toLowerCase().split(/\s+/);
+  if (make && rest.length && on("autotrader")) out.push({ src: "autotrader", url: `https://www.autotrader.ca/cars/${encodeURIComponent(make)}/${rest.map(encodeURIComponent).join("-")}/` + (pc ? `?zip=${pc}` : "") });
+  return out;
+}
+export const searchUrl = (s: SearchSettings) => searchUrls(s)[0]?.url || null;
 export const searchOn = (s: SearchSettings) => !!s.enabled && (!Array.isArray(s.sources) || s.sources.includes("cargurus"));
-export const searchNeedsUpdate = () => hasExtension.value && extVersion.value !== "" && extVersion.value < "1.3.0";
+export const searchNeedsUpdate = () => hasExtension.value && extVersion.value !== "" && extVersion.value < "1.6.0";
 export function isSearchDue(p: PriceRun | null, s: SearchSettings, now = Date.now()) {
-  if (!searchOn(s) || !searchUrl(s)) return false;
+  if (!searchOn(s) || !searchUrls(s).length) return false;
   const days = [1, 3, 7].includes(+s.frequencyDays) ? +s.frequencyDays : 7;
   return !p?.searchRun || now - Date.parse(p.searchRun) > days * 86400_000 - 4 * 3600_000;
 }
@@ -42,26 +55,44 @@ const yes = (o: string[], re: RegExp) => o.some(x => re.test(x));
 
 /** Why a search result is skipped ("" = keep). Pure, unit-tested. */
 export function skipReason(h: SearchHit, s: SearchSettings): string {
+  // Québec only (owner's rule: we only buy where our partner can see the car).
+  if (h.pr && h.pr !== "QC") return "province";
   const year = +(h.t.match(/\b(19|20)\d{2}\b/) || [0])[0];
   if (s.yearMin && year && year < s.yearMin) return "year";
   if (s.yearMax && year && year > s.yearMax) return "year";
   if (s.maxPrice && h.p && h.p > s.maxPrice) return "price";
   if (s.maxKm && h.k && h.k > s.maxKm) return "km";
-  if (s.radiusKm && h.d != null && h.d * 1.609 > s.radiusKm * 1.15) return "distance"; // CarGurus distance looks like miles
+  if (s.radiusKm && h.d != null && h.d > s.radiusKm) return "distance"; // km from the postal code (readers convert)
   if (s.trims?.length) {
     const dv = h.v.length === 17 ? decodeVin(h.v) : null;
     const text = h.t + " " + (dv && !dv.err ? dv.trim : "");
     if (!s.trims.some(tr => new RegExp("\\b" + tr + "\\b", "i").test(text))) return "trim";
   }
-  if (s.mustAcc && !yes(h.o, ACC_RE)) return "acc";
-  if (s.must360 && !yes(h.o, CAM_RE)) return "cam";
+  // Must-haves are checked only when the site lists options (AutoTrader's search results don't): unknown isn't "no".
+  if (s.mustAcc && h.o.length && !yes(h.o, ACC_RE)) return "acc";
+  if (s.must360 && h.o.length && !yes(h.o, CAM_RE)) return "cam";
   if (h.st === "private" ? s.privates === false : s.dealers === false) return "seller";
   const ex = String(s.exclude || "").split("\n").map(x => x.trim().toLowerCase()).filter(Boolean);
   if (h.s && ex.some(x => h.s.toLowerCase().includes(x))) return "excluded";
   return "";
 }
 
-export const detailUrl = (h: SearchHit) => (MOCK ? location.origin + "/fake-cgr-details/" : "https://www.cargurus.ca/details/") + h.id;
+export const detailUrl = (h: SearchHit) => (MOCK ? location.origin + "/fake-cgr-details/" + h.id : h.u || "https://www.cargurus.ca/details/" + h.id);
+
+/** Reads every site's search page through the extension and returns the matching cars, nearest first. */
+export async function findCars(s: SearchSettings, onSite?: (src: string) => void) {
+  const hits: SearchHit[] = [], blocked: string[] = [];
+  let total = 0;
+  for (const { src, url } of searchUrls(s)) {
+    onSite?.(src);
+    const data = await searchWithExtension(url);
+    if (!data || data.blocked) { blocked.push(src); continue; }
+    total += data.total || 0;
+    for (const h of data.hits) if (!skipReason(h, s) && !hits.some(x => (h.v && x.v === h.v) || detailUrl(x) === detailUrl(h))) hits.push({ ...h, src: h.src || src });
+  }
+  hits.sort((a, b) => (a.d ?? 999) - (b.d ?? 999) || (a.p ?? 1e9) - (b.p ?? 1e9));
+  return { hits, blocked, total };
+}
 
 export function hitToCar(h: SearchHit, photos: string[], now: string): Omit<Car, "_id"> {
   const dv = h.v.length === 17 ? decodeVin(h.v) : null;
@@ -92,11 +123,11 @@ export async function runDaily(opts: { search: boolean; prices: boolean }): Prom
     if (opts.search && searchOn(s) && searchUrl(s) && !searchNeedsUpdate()) {
       Object.assign(run, { phase: "search", done: 0, total: 1 });
       Object.assign(res, { searchRun: now, found: [], blocked: false, searchTotal: null });
-      const data = await searchWithExtension(searchUrl(s)!);
-      if (!data || data.blocked) res.blocked = true;
+      const data = await findCars(s);
+      if (data.blocked.length && !data.hits.length) res.blocked = true;
       else {
         res.searchTotal = data.total;
-        const fresh = data.hits.filter(h => !skipReason(h, s) && !findSaved(state.cars, { vin: h.v, url: detailUrl(h) }));
+        const fresh = data.hits.filter(h => !findSaved(state.cars, { vin: h.v, url: detailUrl(h) }));
         const take = fresh.slice(0, MAX_NEW);
         Object.assign(run, { done: 0, total: take.length });
         for (const h of take) {

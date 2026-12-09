@@ -780,6 +780,24 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 /* Québec Auto logo */
 .qa-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink) }
 .qa-mark { width: 34px; height: 34px; flex: none }
-.qa-word { font-family: "Manrope", var(--sans); font-weight: 800; font-size: 1.0625rem; letter-spacing: .04em; white-space: nowrap }
-.qa-word b { color: #6b9bff; font-weight: 800 }
+.qa-word { font-family: "Manrope", var(--sans); font-weight: 800; font-size: 1.1875rem; letter-spacing: -.01em; white-space: nowrap }
+.qa-word b { color: #6b9bff; font-weight: 800 } .qa-word small { font-size: .72em; color: var(--ink-2); font-weight: 700 }
 @media (max-width: 26rem) { .qa-word { font-size: .9375rem } .qa-mark { width: 30px; height: 30px } }
+
+/* Search now (live results) */
+.live { display: grid; gap: 12px }
+.livelist { list-style: none; margin: 0; padding: 0; display: grid }
+.livelist li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line) }
+.livelist li:first-child { border-top: 0 }
+.livelist img { width: 96px; height: 72px; object-fit: cover; background: var(--surface-2) }
+.lv-t { display: grid; gap: 2px; min-width: 0 } .lv-t a { color: var(--ink); text-decoration: none } .lv-t small { color: var(--ink-2) }
+.lv-p { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums }
+@media (max-width: 40rem) { .livelist li { grid-template-columns: 72px minmax(0, 1fr); } .livelist img { width: 72px; height: 54px } .lv-p, .livelist li .btn { grid-column: 2 } }
+
+.lvf { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); align-items: end }
+.lvf label { display: grid; gap: 4px; font-size: .8125rem; color: var(--ink-2) }
+.lvf input, .lvf select { all: unset; box-sizing: border-box; min-height: 40px; padding: 0 10px; background: var(--card); color: var(--ink); border: 1px solid var(--line-2); font-size: .9375rem }
+.lvf .lvck { display: flex; align-items: center; gap: 8px; min-height: 40px } .lvf .lvck input { all: revert; width: 18px; height: 18px; accent-color: var(--cta) }
+.lveq { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.lveq .chip { cursor: pointer; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2) } .lveq .chip.on { background: var(--cta); border-color: var(--cta); color: #fff }
+.lv-drop { color: var(--ok) !important } .lv-unk { color: var(--warn) !important }
