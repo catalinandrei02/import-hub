@@ -9,9 +9,9 @@ import { resetPassword, signInEmail, signOut, signUpEmail, state } from "../data
 import { emailError, signInWithHelp } from "../lib/signin";
 import { copyText } from "../ui";
 import FlagsLogo from "./FlagsLogo.vue";
+import BrandScene from "./BrandScene.vue";
 
 const mode = computed(() => (state.auth === "none" ? "none" : state.auth === "denied" ? "denied" : state.auth === "signedOut" ? "signedOut" : "checking"));
-const base = import.meta.env.BASE_URL;
 // Email accounts: same approval flow as Google (a request goes to the admins). The email is never stored in the db.
 const tab = ref<"in" | "up">("in");
 const name = ref(""), email = ref(""), pass = ref(""), msg = ref(""), msgOk = ref(false), busy = ref(false);
@@ -77,8 +77,6 @@ async function other() { await signOut(); await signInWithHelp(); }
         </div>
       </div>
     </section>
-    <div class="gate-art" aria-hidden="true">
-      <img :src="base + 'hero.jpg'" :srcset="`${base}hero-1200.jpg 1200w, ${base}hero.jpg 2400w`" sizes="(min-width: 62rem) 55vw, 100vw" alt="">
-    </div>
+    <div class="gate-art" aria-hidden="true"><BrandScene /></div>
   </main>
 </template>

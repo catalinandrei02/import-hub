@@ -8,13 +8,10 @@ import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { state, submitLead } from "../data/store";
 import FlagsLogo from "../components/FlagsLogo.vue";
+import BrandScene from "../components/BrandScene.vue";
 
 const L = computed(() => LANDING[lang.value]);
 const base = import.meta.env.BASE_URL;
-const VIDEO = "wawUWh-08UQ";
-const video = import.meta.env.MODE !== "mock" && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
-const videoSrc = `https://www.youtube-nocookie.com/embed/${VIDEO}?autoplay=1&mute=1&loop=1&playlist=${VIDEO}&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
-const playing = ref(false);
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
 // Calculator: the hub's formula, up to the car cleared in NL (no RO transport, no RAR), plus our fee.
@@ -52,10 +49,7 @@ const member = computed(() => state.auth === "ok");
     </header>
 
     <section id="top" class="lp-hero">
-      <div class="lp-media" aria-hidden="true">
-        <img :src="base + 'hero.jpg'" :srcset="`${base}hero-1200.jpg 1200w, ${base}hero.jpg 1920w`" sizes="100vw" alt="">
-        <iframe v-if="video" class="h2-video" :class="{ on: playing }" :src="videoSrc" title="" tabindex="-1" allow="autoplay; encrypted-media" @load="playing = true"></iframe>
-      </div>
+      <div class="lp-media" aria-hidden="true"><BrandScene /></div>
       <div class="lp-hero-in">
         <h1>{{ L.h1 }}</h1>
         <p class="lp-sub">{{ L.sub }}</p>

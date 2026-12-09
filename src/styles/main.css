@@ -4,18 +4,18 @@
    Layout: white header bar · hero split into a black text block and a car tile · content as tiles · black footer. */
 :root {
   --bg: #ffffff; --surface: #f2f2f2; --surface-2: #e5e5e5; --card: #ffffff;
-  --ink: #000000; --ink-2: #4c4c4c; --ink-3: #737373; --line: #d9d9d9; --line-2: #b3b3b3;
-  --panel: #000000; --on-panel: #ffffff; --on-panel-2: #b3b3b3; --panel-line: #333333;
-  --hero: #000000; --on-hero: #ffffff; --on-hero-2: #b3b3b3; --hero-field: #ffffff; --hero-field-ink: #000000;
-  --cta: #000000; --on-cta: #ffffff; --cta-hover: #333333; --soft: #f2f2f2; --soft-hover: #e5e5e5;
-  --accent: #000000; --focus: #000000; --red: #f50537;
+  --ink: #0a1424; --ink-2: #4c4c4c; --ink-3: #737373; --line: #d9d9d9; --line-2: #b3b3b3;
+  --panel: #0a1424; --on-panel: #ffffff; --on-panel-2: #b3b3b3; --panel-line: #333333;
+  --hero: #0a1424; --on-hero: #ffffff; --on-hero-2: #b3b3b3; --hero-field: #ffffff; --hero-field-ink: #0a1424;
+  --cta: #0a1424; --on-cta: #ffffff; --cta-hover: #333333; --soft: #f2f2f2; --soft-hover: #e5e5e5;
+  --accent: #0a1424; --focus: #0a1424; --red: #f50537;
   --ok: #0a7d27; --warn: #9a5b00; --err: #bb0a30;
-  --g1: #000000; --g2: #808080; --g3: #f50537; --g4: #b3b3b3;
+  --g1: #0a1424; --g2: #808080; --g3: #f50537; --g4: #b3b3b3;
   --art: #d9d9d9; --art-2: #bfbfbf; --tyre: #262626; --rim: #8c8c8c;
-  --switch-off: #b3b3b3; --switch-on: #000000; --thumb: #ffffff;
-  --on-deep: #000000; --on-deep-2: #4c4c4c; --deep-line: #d9d9d9;
-  --shadow: rgba(0,0,0,.18); --scrim: rgba(0,0,0,.5);
-  --sans: "Archivo", "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --switch-off: #b3b3b3; --switch-on: #0a1424; --thumb: #ffffff;
+  --on-deep: #0a1424; --on-deep-2: #4c4c4c; --deep-line: #d9d9d9;
+  --shadow: rgba(10,20,36,.18); --scrim: rgba(10,20,36,.5);
+  --sans: "Inter", "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --wide: 112%; --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   --gutter: clamp(16px, 4vw, 60px); --gap: clamp(16px, 2vw, 24px);
@@ -60,7 +60,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; text-wrap: balance }
 .hright { display: flex; align-items: center; gap: 12px }
 .lang { position: relative; display: inline-flex; align-items: center }
 .lang select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--ink); font: 500 .9375rem var(--sans); min-height: 44px; padding: 0 24px 0 6px; cursor: pointer }
-.lang select option { color: #000000; background: #ffffff }
+.lang select option { color: #0a1424; background: #ffffff }
 @media (max-width: 61.99rem) {
   .head { grid-template-columns: minmax(0, 1fr) auto; min-height: 56px }
   .navrow { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) }
@@ -230,7 +230,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; text-wrap: balance }
 .inp input, .inp select, .inp textarea { all: unset; display: block; box-sizing: border-box; flex: 1; min-width: 0; padding: 10px 0; font-size: 1rem; font-weight: 500; text-align: end; color: var(--ink) }
 .inp.txt input, .inp select, .inp textarea { text-align: start; font-weight: 400 }
 .inp select { cursor: pointer }
-.inp select option { color: #000000; background: #ffffff }
+.inp select option { color: #0a1424; background: #ffffff }
 .inp.area { align-items: stretch }
 .inp textarea { min-height: 5.5rem; padding: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical; line-height: 1.45 }
 .inp .u { font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--ink-2); white-space: nowrap }
@@ -360,7 +360,7 @@ dialog::backdrop { background: var(--scrim) }
   padding: 14px 22px; background: var(--cta); color: var(--on-cta); font-size: .9375rem; text-align: center }
 
 /* Footer */
-.foot { background: #000000; color: #b3b3b3; padding-block: 48px max(40px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line) }
+.foot { background: #0a1424; color: #b3b3b3; padding-block: 48px max(40px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line) }
 .foot-in { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); font-size: .875rem }
 .foot-col { display: grid; gap: 8px; align-content: start }
 .foot-brand { margin: 0 0 4px; color: #ffffff; font-size: 1rem; font-weight: 700; font-stretch: 125%; letter-spacing: .04em; text-transform: uppercase }
@@ -416,7 +416,7 @@ dialog { box-shadow: none }
 .foot { border-top: 0 }
 .chip { background: var(--surface-2) }
 
-/* Icons (@audi/audi-icon, Apache-2.0) */
+/* Icons (our own, AIcon.vue) */
 .aicon { display: inline-flex; flex: none; line-height: 0 }
 .aicon svg { display: block }
 .lang .aicon { position: absolute; right: 0; pointer-events: none }
@@ -433,21 +433,21 @@ dialog { box-shadow: none }
 .bm { cursor: grab }
 
 /* Car photo slideshow: a black stage beside the details drawer (wide screens) or a block inside it (phones). */
-.show { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--tile); background: #000000; color: #ffffff; min-width: 0 }
+.show { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--tile); background: #0a1424; color: #ffffff; min-width: 0 }
 .show.stage { position: fixed; z-index: 71; top: 0; bottom: 0; left: 0; right: min(34rem, 100%); padding: var(--tile) }
 .show.inline { grid-template-rows: auto auto }
-.show-main { position: relative; min-height: 0; overflow: hidden; background: #000000 }
+.show-main { position: relative; min-height: 0; overflow: hidden; background: #0a1424 }
 .show.inline .show-main { aspect-ratio: 4 / 3 }
 .show-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block }
-.show-nav, .show-ctl { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 56px; height: 56px; background: #000000; color: #ffffff }
+.show-nav, .show-ctl { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 56px; height: 56px; background: #0a1424; color: #ffffff }
 .show-nav { position: absolute; top: 50%; translate: 0 -50% }
 .show-nav.prev { left: 0 } .show-nav.next { right: 0 }
-.show-nav:hover, .show-ctl:hover { background: #ffffff; color: #000000 }
+.show-nav:hover, .show-ctl:hover { background: #ffffff; color: #0a1424 }
 .show-nav:focus-visible, .show-ctl:focus-visible, .show-thumbs button:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px }
 .show-ctl[disabled] { opacity: .4; cursor: default }
-.show-bar { position: absolute; left: 0; bottom: 0; display: flex; align-items: stretch; background: #000000 }
+.show-bar { position: absolute; left: 0; bottom: 0; display: flex; align-items: stretch; background: #0a1424 }
 .show-count { display: grid; place-items: center; min-width: 72px; padding-inline: 14px; font-variant-numeric: tabular-nums; font-size: .875rem }
-.show-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: 112px; gap: var(--tile); overflow-x: auto; scrollbar-width: thin; scrollbar-color: #555555 #000000 }
+.show-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: 112px; gap: var(--tile); overflow-x: auto; scrollbar-width: thin; scrollbar-color: #555555 #0a1424 }
 .show.inline .show-thumbs { grid-auto-columns: 72px }
 .show-thumbs button { all: unset; box-sizing: border-box; cursor: pointer; aspect-ratio: 4 / 3; background: #222222; opacity: .55 }
 .show-thumbs button[aria-current="true"] { opacity: 1; box-shadow: inset 0 -3px 0 #ffffff }
@@ -459,7 +459,7 @@ dialog { box-shadow: none }
 .show-msg { display: grid; gap: 12px; width: min(100%, 30rem); justify-items: start }
 .show-msg .note, .show-msg .label { color: #d0d0d0 } .show-msg .big { color: #ffffff; margin: 0 }
 .show-msg .label { border-color: #333333 }
-.show-msg .btn { background: #ffffff; color: #000000 } .show-msg .btn.primary { background: #ffffff; color: #000000 }
+.show-msg .btn { background: #ffffff; color: #0a1424 } .show-msg .btn.primary { background: #ffffff; color: #0a1424 }
 .steps-ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 4px }
 @media (prefers-reduced-motion: no-preference) { .show-main img { animation: show-in .35s ease-out } }
 @keyframes show-in { from { opacity: 0 } to { opacity: 1 } }
@@ -475,21 +475,21 @@ dialog { box-shadow: none }
 .linkbox > a.btn { justify-self: start }
 
 /* Login screen: split like the hero (black text block + full-bleed photo); the only thing non-members see. */
-.gate { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: #000000; color: #ffffff; gap: var(--tile) }
+.gate { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: #0a1424; color: #ffffff; gap: var(--tile) }
 @media (min-width: 62rem) { .gate { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) } }
 .gate-in { display: grid; grid-template-rows: auto 1fr; padding: max(16px, env(safe-area-inset-top, 0px)) 16px 40px; min-width: 0 }
 @media (min-width: 40rem) { .gate-in { padding: 24px 48px 56px } }
 .gate-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px }
-.gate .brand { color: #ffffff } .gate .lang select { color: #ffffff; background: #000000 }
+.gate .brand { color: #ffffff } .gate .lang select { color: #ffffff; background: #0a1424 }
 .gate-body { align-self: center; display: grid; gap: 18px; max-width: 34rem; padding-block: 32px }
 .gate h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.02; font-weight: 400; font-stretch: 112% }
 .gate .proof { margin: 0; color: #bdbdbd; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase }
 .gate .lead { margin: 0; color: #d6d6d6; line-height: 1.55 }
 .gate-act { display: grid; gap: 14px; justify-items: start }
-.gate-btn { background: #ffffff; color: #000000; min-height: 52px; padding-inline: 28px; font-weight: 600 }
+.gate-btn { background: #ffffff; color: #0a1424; min-height: 52px; padding-inline: 28px; font-weight: 600 }
 .gate-btn:hover { background: #d9d9d9 }
 .gate-ghost { color: #ffffff; border-color: #ffffff; background: transparent }
-.gate-ghost:hover { background: #ffffff; color: #000000 }
+.gate-ghost:hover { background: #ffffff; color: #0a1424 }
 .gate-row { display: flex; flex-wrap: wrap; gap: var(--tile) }
 .gate-code { display: inline-block; padding: 8px 12px; background: #1a1a1a; color: #ffffff; overflow-wrap: anywhere; font-size: .875rem }
 .gate-art { position: relative; min-height: 260px; overflow: hidden; background: #111111 }
@@ -549,7 +549,7 @@ dialog { box-shadow: none }
 .gate-tabs button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px }
 .gate-form { display: grid; gap: 12px; width: 100%; max-width: 26rem }
 .gate-form label { display: grid; gap: 6px; color: #d6d6d6; font-size: .875rem }
-.gate-form input { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; background: #ffffff; color: #000000; font-size: 1rem }
+.gate-form input { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; background: #ffffff; color: #0a1424; font-size: 1rem }
 .gate-form input:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px }
 .gate-form small, .gate-note { color: #9a9a9a; font-size: .8125rem; margin: 0 }
 .gate-msg { margin: 0; color: #ff8a9b; font-size: .875rem } .gate-msg.ok { color: #9fe0b0 }
@@ -570,22 +570,22 @@ dialog { box-shadow: none }
 .gate-art img { object-position: 62% 60% }
 
 /* ===== Hero (v4): photo edge to edge, title bottom-left over a navy fade, actions in a bar under the photo ===== */
-.hero2 { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(320px, 54vh, 600px); background: #000000; color: #ffffff; overflow: hidden }
+.hero2 { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(320px, 54vh, 600px); background: #0a1424; color: #ffffff; overflow: hidden }
 .h2-media { position: absolute; inset: 0; z-index: -1 }
 .h2-media img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 58%; display: block }
 .h2-media .carart { position: absolute; inset: 10% 15% auto auto; width: min(60%, 760px) }
 .hero2::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 34%, rgba(0,0,0,0) 58%),
-              linear-gradient(0deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 45%) }
+  background: linear-gradient(90deg, rgba(10,20,36,.78) 0%, rgba(10,20,36,.45) 34%, rgba(10,20,36,0) 58%),
+              linear-gradient(0deg, rgba(10,20,36,.55) 0%, rgba(10,20,36,0) 45%) }
 .h2-text { display: grid; gap: 10px; justify-items: start; max-width: 40rem; min-width: 0;
   padding: 32px max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(28px, 5vh, 48px) max(var(--gutter), env(safe-area-inset-left, 0px), calc((100vw - 92rem) / 2 + var(--gutter))) }
 .hero2 h1 { margin: 0; font-size: clamp(2.25rem, 4.6vw, 4rem); line-height: 1.02; font-weight: 400; font-stretch: var(--wide); letter-spacing: -.01em }
 .hero2 .lead { margin: 0; max-width: 46ch; font-size: 1rem; line-height: 1.5; color: #d6d6d6 }
 .hero2 .proof { color: #d6d6d6 } .hero2 .proof b { color: #ffffff }
-.hero2 .cta { background: #ffffff; color: #000000 } .hero2 .cta:hover:not(:disabled) { background: #d9d9d9 }
+.hero2 .cta { background: #ffffff; color: #0a1424 } .hero2 .cta:hover:not(:disabled) { background: #d9d9d9 }
 @media (max-width: 40rem) {
   .hero2 { min-height: 0; aspect-ratio: 3 / 2 }
-  .hero2::after { background: linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.35) 42%, rgba(0,0,0,0) 70%) }
+  .hero2::after { background: linear-gradient(0deg, rgba(10,20,36,.82) 0%, rgba(10,20,36,.35) 42%, rgba(10,20,36,0) 70%) }
   .h2-text { padding-block: 20px 18px } .hero2 .lead { display: none } .hero2 h1 { font-size: clamp(1.9rem, 8.5vw, 2.4rem) }
 }
 
@@ -611,11 +611,11 @@ dialog { box-shadow: none }
 /* The hero photo (owner's, square studio shot): car in the middle third, dark sky above and ground below. The band keeps
    a ~2.2:1 shape so the whole car shows with room for the title on the ground under it. */
 .h2-media img { object-position: 50% 64% }
-.hero2::after { background: linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 26%, rgba(0,0,0,0) 42%) }
+.hero2::after { background: linear-gradient(0deg, rgba(10,20,36,.85) 0%, rgba(10,20,36,.35) 26%, rgba(10,20,36,0) 42%) }
 @media (max-width: 40rem) {
   .hero2 { aspect-ratio: 1 / 1; max-height: none }
   .h2-media img { object-position: 50% 82% }
-  .hero2::after { background: linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.3) 24%, rgba(0,0,0,0) 40%) }
+  .hero2::after { background: linear-gradient(0deg, rgba(10,20,36,.85) 0%, rgba(10,20,36,.3) 24%, rgba(10,20,36,0) 40%) }
 }
 
 /* Cars page bar: add box + Active / Dropped / All filter on one row (stacked on phones). */
@@ -659,18 +659,18 @@ dialog { box-shadow: none }
 
 /* Dark only (owner): Audi's dark web palette from the style guide — black, white, the grey scale, Audi red. No light mode, no switch. */
 :root {
-  --bg: #000000; --surface: #1a1a1a; --surface-2: #262626; --card: #0d0d0d;
+  --bg: #0a1424; --surface: #1a1a1a; --surface-2: #262626; --card: #0d0d0d;
   --ink: #ffffff; --ink-2: #b3b3b3; --ink-3: #8c8c8c; --line: #333333; --line-2: #595959;
   --panel: #1a1a1a; --on-panel: #ffffff; --on-panel-2: #b3b3b3; --panel-line: #333333;
-  --hero: #000000; --on-hero: #ffffff; --on-hero-2: #b3b3b3; --hero-field: #ffffff; --hero-field-ink: #000000;
-  --cta: #ffffff; --on-cta: #000000; --cta-hover: #d9d9d9; --soft: #1a1a1a; --soft-hover: #333333;
+  --hero: #0a1424; --on-hero: #ffffff; --on-hero-2: #b3b3b3; --hero-field: #ffffff; --hero-field-ink: #0a1424;
+  --cta: #ffffff; --on-cta: #0a1424; --cta-hover: #d9d9d9; --soft: #1a1a1a; --soft-hover: #333333;
   --accent: #ffffff; --focus: #ffffff; --red: #ff3d5f;
   --ok: #4fc36a; --warn: #f0b04a; --err: #ff6b81;
   --g1: #ffffff; --g2: #808080; --g3: #ff3d5f; --g4: #4c4c4c;
   --art: #333333; --art-2: #4c4c4c; --tyre: #0d0d0d; --rim: #737373;
-  --switch-off: #595959; --switch-on: #ffffff; --thumb: #000000;
+  --switch-off: #595959; --switch-on: #ffffff; --thumb: #0a1424;
   --on-deep: #ffffff; --on-deep-2: #b3b3b3; --deep-line: #333333;
-  --shadow: rgba(0,0,0,.6); --scrim: rgba(0,0,0,.7);
+  --shadow: rgba(10,20,36,.6); --scrim: rgba(10,20,36,.7);
   color-scheme: dark;
 }
 
@@ -705,7 +705,7 @@ dialog { box-shadow: none }
 
 /* ===== Public Lys Auto page (LandingView.vue) ===== */
 .lp { min-height: 100dvh; background: var(--bg); color: var(--ink) }
-.lp-head { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px; padding: 10px max(var(--gutter), env(safe-area-inset-left, 0px)); background: rgba(0,0,0,.86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line) }
+.lp-head { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px; padding: 10px max(var(--gutter), env(safe-area-inset-left, 0px)); background: rgba(10,20,36,.86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line) }
 .lp-head .brand { color: #fff }
 .lp-nav { display: flex; gap: 2px; margin-left: 12px; flex: 1; min-width: 0 }
 .lp-nav button { all: unset; cursor: pointer; padding: 10px 12px; font-size: .9375rem; color: var(--ink-2) } .lp-nav button:hover, .lp-nav button:focus-visible { color: var(--ink) }
@@ -713,10 +713,10 @@ dialog { box-shadow: none }
 .lp-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-2) } .lp-ghost:hover { border-color: var(--ink) }
 @media (max-width: 62rem) { .lp-nav { display: none } }
 @media (max-width: 40rem) { .lp-right .lp-ghost { display: none } .lp-right .cta { padding-inline: 14px } }
-.lp-hero { position: relative; isolation: isolate; display: grid; align-items: end; min-height: min(86vh, 760px); overflow: hidden; background: #000 }
+.lp-hero { position: relative; isolation: isolate; display: grid; align-items: end; min-height: min(86vh, 760px); overflow: hidden; background: #0a1424 }
 .lp-media { position: absolute; inset: 0; z-index: -1; container-type: size }
 .lp-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62% }
-.lp-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.1) 75%) }
+.lp-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(10,20,36,.88) 0%, rgba(10,20,36,.45) 45%, rgba(10,20,36,.1) 75%) }
 .lp-hero-in { display: grid; gap: 16px; max-width: 92rem; width: 100%; margin: 0 auto; padding: 48px max(var(--gutter), env(safe-area-inset-left, 0px)) clamp(36px, 6vh, 64px) }
 .lp-hero h1 { margin: 0; max-width: 18ch; font-size: clamp(2.2rem, 5vw, 4.25rem); line-height: 1.03; font-weight: 400; font-stretch: var(--wide); text-wrap: balance }
 .lp-sub { margin: 0; max-width: 56ch; font-size: clamp(1rem, 1.4vw, 1.1875rem); color: #d9d9d9 }
@@ -746,7 +746,7 @@ dialog { box-shadow: none }
 .lp-table tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0 }
 .lp-packs { display: grid; gap: var(--tile); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)) }
 .lp-packs article { background: var(--bg); padding: 26px; display: grid; gap: 8px; align-content: start }
-.lp-packs article.featured { background: #fff } .lp-packs article.featured * { color: #000 !important }
+.lp-packs article.featured { background: #fff } .lp-packs article.featured * { color: #0a1424 !important }
 .lp-faq { border-bottom: 1px solid var(--line); padding: 16px 0 } .lp-faq summary { cursor: pointer; font-weight: 600; font-size: 1.0625rem } .lp-faq p { margin-top: 10px; max-width: 70ch }
 .lp-form-wrap { grid-template-columns: minmax(0, 1fr) } @media (min-width: 62rem) { .lp-form-wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 48px } }
 .lp-form { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)) } .lp-form .wide { grid-column: 1 / -1 }
@@ -754,3 +754,25 @@ dialog { box-shadow: none }
 .lp-err { color: var(--err) !important } .lp-sent { font-size: 1.125rem; color: var(--ink) !important; background: var(--bg); padding: 24px }
 .lp-form .cta { justify-self: start; min-height: 52px; padding-inline: 28px }
 .lp-foot { padding: 28px max(var(--gutter), env(safe-area-inset-left, 0px)); border-top: 1px solid var(--line) } .lp-foot p { max-width: 92rem; margin: 0 auto; font-size: .8125rem; color: var(--ink-3) }
+
+/* ===== Lys Auto identity (owner: nothing that looks like Audi) =====
+   Own palette: night navy, light ink, Lys blue for actions; Manrope titles, Inter text; own icons and illustration. */
+:root {
+  --bg: #0a1424; --card: #0e1a2e; --surface: #12203a; --surface-2: #182a49; --soft: #12203a; --soft-hover: #1c3052;
+  --line: #22365a; --line-2: #3a5180; --ink: #f3f6fb; --ink-2: #a9b6cc; --ink-3: #7d8ba3;
+  --panel: #12203a; --on-panel: #f3f6fb; --on-panel-2: #a9b6cc; --panel-line: #22365a;
+  --hero: #0a1424; --on-hero: #f3f6fb; --on-hero-2: #a9b6cc; --hero-field: #f3f6fb; --hero-field-ink: #0a1424;
+  --cta: #3f7dff; --on-cta: #ffffff; --cta-hover: #5b91ff; --accent: #3f7dff; --focus: #8fb2ff; --red: #ff5a6a;
+  --art: #22365a; --art-2: #3a5180; --switch-on: #3f7dff; --deep-line: #22365a;
+}
+h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot-brand { font-family: "Manrope", var(--sans) }
+.brand-t { letter-spacing: .02em; font-weight: 800 }
+.hero2 h1, .lp-hero h1, .lp h2, .gate h1 { font-weight: 700; letter-spacing: -.015em }
+.hero2 .cta, .lp .cta, .gate-btn, .h2-bar .pillform .cta { background: var(--cta); color: var(--on-cta) }
+.hero2 .cta:hover:not(:disabled), .lp .cta:hover:not(:disabled), .gate-btn:hover { background: var(--cta-hover) }
+.lp-packs article.featured { background: var(--cta) } .lp-packs article.featured * { color: #fff !important }
+.scene { position: absolute; inset: 0; width: 100%; height: 100% }
+.h2-media .scene, .lp-media .scene, .gate-art .scene { display: block }
+.lp-head { background: rgba(10,20,36,.88) }
+@media (max-width: 40rem) { .h2-bar .pillform { flex-wrap: wrap } .h2-bar .pillform input { flex: 1 1 9rem } .h2-bar .pillform output, .h2-bar .pillform .cta { flex: 1 1 auto; justify-content: center } }
+.h2-bar .note { overflow-wrap: anywhere }

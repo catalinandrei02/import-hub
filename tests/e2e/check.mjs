@@ -381,7 +381,7 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   report.checks.importSaved = k ? JSON.stringify({ price: st[k].price, km: st[k].km, photos: st[k].photos.length, addedBy: st[k].addedBy }) : null;
   await sleep(300);
   report.checks.cardShowsPhoto = await p.evaluate(() => [...document.querySelectorAll(".car img.cphoto")].filter(i => i.complete && i.naturalWidth > 0).length);
-  report.checks.heroShowsPhoto = await p.evaluate(() => !!document.querySelector(".hero2:not(.nophoto) .h2-media img"));
+  report.checks.heroShowsPhoto = await p.evaluate(() => !!document.querySelector(".hero2 .h2-media .scene, .hero2 .h2-media img"));
   // Same car on a CarGurus-like page: the whole gallery is read, and its photos are added to the saved car with no form.
   const c = await browser.newPage();
   await c.goto(MOCK + "fake-cg.html", { waitUntil: "load" });

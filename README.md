@@ -39,5 +39,5 @@ Every push to `main` builds and deploys through `.github/workflows/deploy.yml`. 
 
 ## Third-party
 
-- Interface icons: [Audi Icons](https://github.com/oneaudi/audi-icon) (`@audi/audi-icon`), Apache-2.0. Licence text in `public/LICENSE-audi-icon.txt`. No trademark rights are granted; the site uses no Audi logo or font.
+- Interface icons: our own (src/components/AIcon.vue).
 - Font: Archivo (Google Fonts, SIL Open Font License).
