@@ -8,7 +8,8 @@ export const SECTIONS = [
   { path: "/documents", key: "docs", component: () => import("./views/DocsView.vue") },
   // Not in the main menu (owner's request); still reachable at #/contacts.
   { path: "/contacts", key: "contacts", component: () => import("./views/ContactsView.vue"), hidden: true },
-  { path: "/search", key: "search", component: () => import("./views/SearchView.vue") },
+  { path: "/search", key: "search", component: () => import("./views/FindView.vue") }, // search engine (AutoTrader + CarGurus, live)
+  { path: "/search/settings", key: "searchSettings", component: () => import("./views/SearchView.vue"), hidden: true }, // daily auto-search settings
 ] as const;
 
 export const router = createRouter({

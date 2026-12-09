@@ -190,7 +190,8 @@ export async function readSearch(): Promise<SearchData> {
   if (at) {
     out.total = typeof at.numberOfResults === "number" ? at.numberOfResults : null;
     let all: any[] = at.listings.slice();
-    for (const page of [2, 3]) {
+    const first = Number(new URL(location.href).searchParams.get("page")) || 1;
+    for (const page of [first + 1, first + 2]) {
       if (out.total != null && all.length >= out.total) break;
       try {
         const u = new URL(location.href); u.searchParams.set("page", String(page));

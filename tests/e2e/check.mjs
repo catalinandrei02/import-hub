@@ -11,7 +11,7 @@ const puppeteer = require(path.join(os.homedir(), "node_modules/puppeteer"));
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, "shots"));
 fs.mkdirSync(OUT, { recursive: true });
-const ROUTES = ["cars", "costs", "steps", "documents", "contacts", "search"];
+const ROUTES = ["cars", "costs", "steps", "documents", "contacts", "search", "search/settings"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
 
 // A fake listing page for the "Add to Import Hub" bookmark (JSON-LD like the real sites, plus a large photo).
@@ -145,7 +145,7 @@ for (const w of [390, 1440]) for (const scheme of ["light", "dark"]) {
       const bad = x.text.match(/.{0,30}(undefined|\[object|NaN|\{n\}|\{v\}|\{d\}|\{f\}).{0,30}/);
       if (bad) report.i18n.push(`${w} ${scheme} ${l} ${r}: ${bad[0]}`);
       texts[l][r] = x.text;
-      if (l === "ro") await p.screenshot({ path: path.join(OUT, `${r}-${w}-${scheme}.png`) });
+      if (l === "ro") await p.screenshot({ path: path.join(OUT, `${r.replace("/", "-")}-${w}-${scheme}.png`) });
     }
   }
   if (w === 1440 && scheme === "dark") {
@@ -235,7 +235,7 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   s = await store(); report.checks.ratesSaved = s["config/costs"]?.cadEur + " @ " + s["config/costs"]?.updatedAt;
   await setVal(p, "#r-insPct", "150"); await sleep(60);
   report.checks.rateValidation = await p.evaluate(() => document.querySelector("#rates-form [type=submit]").disabled && !!document.getElementById("r-insPct-e"));
-  await go(p, "search"); await sleep(200);
+  await go(p, "search/settings"); await sleep(200);
   report.checks.searchLinks = await p.$$eval(".srtitle[data-site]", a => a.map(x => x.dataset.site + " " + x.href.slice(0, 90)));
   report.checks.searchFoundAll = await p.$$eval(".sres:nth-of-type(2) .sr, .sres .sr button.srtitle", l => l.length);
   await p.click("#s-trim-Progressiv"); await setVal(p, "#s-model", "Audi Q5 Progressiv"); await sleep(150);
@@ -477,10 +477,10 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   await p.screenshot({ path: path.join(OUT, "pricecheck-1440.png") });
   // Search now: both sites through the extension, around the postal code in Centre, within 100 km, filters applied.
   await go(p, "search"); await sleep(400);
-  await setVal(p, "#s-center", "H0H 0H0"); await sleep(100);
-  await p.click('[data-act="live-go"]');
-  await p.waitForFunction(() => !document.querySelector('[data-act="live-go"]')?.disabled && document.querySelector('[data-sec="live"] .livelist'), { timeout: 120000 }).catch(() => {});
-  report.checks.liveSearch = await p.evaluate(() => [...document.querySelectorAll('[data-sec="live"] .livelist li')].map(li => li.dataset.src + ":" + li.querySelector(".lv-t small").textContent.split(" · ").find(x => / km$/.test(x) && !/^\d{2},/.test(x))).join(" | "));
+  await setVal(p, "#se-q", "Audi Q5"); await setVal(p, "#se-postal", "H0H 0H0"); await sleep(100);
+  await p.click('[data-act="se-go"]');
+  await p.waitForFunction(() => !document.querySelector('[data-act="se-go"]')?.disabled && document.querySelector(".se-card"), { timeout: 120000 }).catch(() => {});
+  report.checks.liveSearch = await p.evaluate(() => [...document.querySelectorAll(".se-card")].map(c => c.dataset.src + ":" + c.querySelector(".se-t").textContent.trim().slice(0, 30)).join(" | "));
   await p.screenshot({ path: path.join(OUT, "live-1440.png") });
   await eb.close(); }
 { const p = await open(MOCK, "cars", 1440, "dark");

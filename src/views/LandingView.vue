@@ -34,6 +34,7 @@ async function send() {
   try { await submitLead({ ...f, lang: lang.value }); sent.value = true; } catch { err.value = L.value.err; } finally { busy.value = false; }
 }
 const member = computed(() => state.auth === "ok");
+const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the members' Chrome extension (unpacked install)
 </script>
 
 <template>
@@ -116,6 +117,7 @@ const member = computed(() => state.auth === "ok");
       </form>
     </div></section>
 
-    <footer class="lp-foot"><p>{{ L.foot }}</p></footer>
+    <footer class="lp-foot"><p>{{ L.foot }}</p>
+      <p class="lp-ext"><a :href="extZip" download>{{ L.ext }}</a></p></footer>
   </div>
 </template>

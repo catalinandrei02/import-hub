@@ -13,7 +13,6 @@ import { fill, t } from "../i18n";
 import { toast, ui } from "../ui";
 import HeroSection from "../components/HeroSection.vue";
 import StatusBanner from "../components/StatusBanner.vue";
-import LiveSearch from "../components/LiveSearch.vue";
 
 const SRC: Record<string, string> = { cargurus: "CarGurus.ca", autohebdo: "AutoHebdo", kijiji: "Kijiji", autotrader: "AutoTrader.ca", facebook: "Facebook Marketplace" };
 const TRIMS = ["Technik", "Progressiv", "Komfort"];
@@ -33,9 +32,6 @@ const query = computed<Query>(() => ({
 }));
 const links = computed(() => siteLinks(query.value, s.sources || []));
 // The form as it is now (not only what's saved), for "Search now".
-const liveSettings = computed(() => ({ ...state.search, model: String(s.model || state.search.model || ""), yearMin: parseNum(s.yearMin), yearMax: parseNum(s.yearMax),
-  maxPrice: parseNum(s.maxPrice), maxKm: parseNum(s.maxKm), center: String(s.center || ""), radiusKm: parseNum(s.radiusKm) || 100, trims: s.trims || [],
-  mustAcc: !!s.mustAcc, must360: !!s.must360, dealers: s.dealers !== false, privates: s.privates !== false, exclude: String(s.exclude || ""), sources: s.sources }) as any);
 const found = computed(() => matchCars(state.cars, query.value));
 const summary = computed(() => {
   const q = query.value, parts: string[] = [];
@@ -100,7 +96,6 @@ async function save() {
         </div>
       </section>
 
-      <LiveSearch :settings="liveSettings" />
       <section ref="results" class="glass pad sres" style="display:grid;gap:14px">
         <div class="spread"><h2 class="label" style="flex:1">{{ t.find.sitesH }}</h2><span class="note">{{ fill(t.find.results, { n: links.length }) }}</span></div>
         <p class="note">{{ t.find.sitesNote }}</p>

@@ -801,3 +801,30 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .lveq { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .lveq .chip { cursor: pointer; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2) } .lveq .chip.on { background: var(--cta); border-color: var(--cta); color: #fff }
 .lv-drop { color: var(--ok) !important } .lv-unk { color: var(--warn) !important }
+
+/* Search engine (FindView) */
+.se-bar { display: grid; grid-template-columns: 1fr 8.5rem 6.5rem auto; gap: 8px; width: 100%; max-width: 62rem }
+.se-bar input, .se-bar select, .se-side input, .se-side select { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; background: var(--card); color: var(--ink); border: 1px solid var(--line-2); font-size: 1rem }
+.se-q { position: relative; display: block } .se-q svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: .7 } .se-q input { padding-left: 40px }
+.se { display: grid; grid-template-columns: 17rem 1fr; gap: 20px; align-items: start; margin-top: 12px }
+.se-side { display: grid; gap: 12px; position: sticky; top: 76px }
+.se-side label { display: grid; gap: 4px; font-size: .8125rem; color: var(--ink-2) } .se-side input, .se-side select { min-height: 40px; font-size: .9375rem }
+.se-row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.se-side .se-ck { display: flex; align-items: center; gap: 8px; font-size: .9375rem; color: var(--ink) } .se-side .se-ck input { all: revert; width: 18px; height: 18px; accent-color: var(--cta) }
+.se-eq { display: flex; flex-wrap: wrap; gap: 6px } .se-eq .note { width: 100% }
+.se-eq .chip { cursor: pointer; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2) } .se-eq .chip.on { background: var(--cta); border-color: var(--cta); color: #fff }
+.se-res { display: grid; gap: 12px; min-width: 0 }
+.se-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)) }
+.se-card { display: grid; grid-template-rows: auto 1fr; background: var(--card); border: 1px solid var(--line); min-width: 0 }
+.se-img { position: relative; display: block; aspect-ratio: 4 / 3; background: #0d1a2e; overflow: hidden } .se-img img { width: 100%; height: 100%; object-fit: cover; display: block }
+.se-src { position: absolute; left: 8px; top: 8px; padding: 2px 8px; font-size: .75rem; background: rgba(10, 20, 36, .85); color: #fff }
+.se-drop { position: absolute; right: 8px; top: 8px; padding: 2px 8px; font-size: .75rem; background: var(--ok); color: #04170c; font-weight: 700 }
+.se-body { display: grid; gap: 4px; padding: 12px; align-content: start } .se-body .btn { margin-top: 6px; justify-self: start }
+.se-t { color: var(--ink); font-weight: 700; text-decoration: none; overflow-wrap: anywhere } .se-t:hover { text-decoration: underline }
+.se-p { font-family: "Manrope", var(--sans); font-size: 1.25rem; font-weight: 800; margin: 0 }
+.se-more { justify-self: center }
+.lv-unk { color: var(--warn) !important }
+@media (max-width: 860px) { .se { grid-template-columns: 1fr } .se-side { position: static } .se-bar { grid-template-columns: 1fr 1fr } .se-q, .se-bar .cta { grid-column: 1 / -1 } }
+
+.lp-ext { margin-top: 6px; font-size: .75rem; opacity: .7 } .lp-ext a { color: inherit }
+.se-bar select { line-height: 46px } .se-side select { line-height: 38px } .lvf select { line-height: 38px }

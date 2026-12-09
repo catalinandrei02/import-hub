@@ -12,7 +12,7 @@ type L = {
   faqH: string; faq: [string, string][];
   formH: string; formLead: string; f: { name: string; phone: string; email: string; want: string; budget: string; msg: string; consent: string; send: string };
   sent: string; err: string; need: string;
-  foot: string;
+  foot: string; ext: string;
 };
 const ro: L = {
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
@@ -58,7 +58,7 @@ const ro: L = {
   formH: "Cere o ofertă", formLead: "Spune-ne ce mașină cauți. Îți răspundem în 24 de ore.",
   f: { name: "Nume", phone: "Telefon", email: "Email", want: "Ce mașină cauți", budget: "Buget (€)", msg: "Altceva de știut", consent: "Sunt de acord să fiu contactat pentru această cerere.", send: "Trimite cererea" },
   sent: "Mulțumim! Am primit cererea și te contactăm în 24 de ore.", err: "N-am putut trimite cererea. Încearcă din nou.", need: "Completează numele, un telefon sau un email și bifează acordul.",
-  foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.",
+  foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome",
 };
 const en: L = {
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
@@ -104,7 +104,7 @@ const en: L = {
   formH: "Ask for an offer", formLead: "Tell us which car you're looking for. We answer within 24 hours.",
   f: { name: "Name", phone: "Phone", email: "Email", want: "Which car you want", budget: "Budget (€)", msg: "Anything else", consent: "I agree to be contacted about this request.", send: "Send the request" },
   sent: "Thank you! We got your request and will contact you within 24 hours.", err: "Couldn't send the request. Please try again.", need: "Fill in your name, a phone or an email, and tick the consent box.",
-  foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.",
+  foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension",
 };
 const fr: L = {
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
@@ -150,6 +150,6 @@ const fr: L = {
   formH: "Demander une offre", formLead: "Dites-nous quel véhicule vous cherchez. Réponse sous 24 heures.",
   f: { name: "Nom", phone: "Téléphone", email: "Courriel", want: "Quel véhicule vous cherchez", budget: "Budget (€)", msg: "Autre chose à savoir", consent: "J'accepte d'être contacté au sujet de cette demande.", send: "Envoyer la demande" },
   sent: "Merci ! Nous avons reçu votre demande et vous contactons sous 24 heures.", err: "Impossible d'envoyer la demande. Réessayez.", need: "Indiquez votre nom, un téléphone ou un courriel, et cochez l'accord.",
-  foot: "Québec Auto · Importation de véhicules du Québec vers la Roumanie · Coûts indicatifs ; l'offre finale utilise les prix du jour.",
+  foot: "Québec Auto · Importation de véhicules du Québec vers la Roumanie · Coûts indicatifs ; l'offre finale utilise les prix du jour.", ext: "Pour l'équipe : télécharger l'extension Chrome",
 };
 export const LANDING: Record<"ro" | "en" | "fr", L> = { ro, en, fr };
