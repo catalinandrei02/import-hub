@@ -894,3 +894,4 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 @media (max-width: 760px) { .lp-hero .lp-find { grid-template-columns: 1fr 1fr } .lp-hero .lp-find > label:nth-child(-n+2) { grid-column: auto } }
 /* Car cards: the photo button fills the card (a block button shrinks to its content otherwise), long seller text wraps */
 .mk-card { overflow: hidden } .mk-card .se-img { width: 100%; box-sizing: border-box } .mk-card .se-body { min-width: 0; overflow-wrap: anywhere }
+.lp-packs article { min-width: 0; overflow-wrap: anywhere } .lp-packs article .lp-big { font-size: clamp(1.75rem, 3vw, 2.5rem) }
