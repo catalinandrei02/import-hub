@@ -308,7 +308,7 @@ for (const [w, scheme] of [[390, "dark"], [1440, "light"]]) {
   report.checks.emailNotStored = await p.evaluate(() => !JSON.stringify([...window.__mock.store]).includes("example.test"));
   await p.close(); }
 
-// 4h. Public Lys Auto page: opens without signing in (production build), calculator, request form → leads
+// 4h. Public Québec Auto page: opens without signing in (production build), calculator, request form → leads
 { const p = await open(PROD, "", 390, "dark"); await sleep(800);
   report.checks.lpPublicProd = await p.evaluate(() => [!!document.querySelector(".lp-hero"), !document.querySelector(".gate"), document.querySelector(".lp-hero h1")?.textContent.slice(0, 40)].join(" | "));
   const over = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); if (!over) report.overflow.push("landing 390");

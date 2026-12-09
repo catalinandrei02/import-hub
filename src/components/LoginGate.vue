@@ -8,7 +8,7 @@ import { ref } from "vue";
 import { resetPassword, signInEmail, signOut, signUpEmail, state } from "../data/store";
 import { emailError, signInWithHelp } from "../lib/signin";
 import { copyText } from "../ui";
-import FlagsLogo from "./FlagsLogo.vue";
+import BrandLogo from "./BrandLogo.vue";
 import BrandScene from "./BrandScene.vue";
 
 const mode = computed(() => (state.auth === "none" ? "none" : state.auth === "denied" ? "denied" : state.auth === "signedOut" ? "signedOut" : "checking"));
@@ -34,13 +34,13 @@ async function other() { await signOut(); await signInWithHelp(); }
   <main id="main" class="gate" :data-mode="mode">
     <section class="gate-in" aria-labelledby="gate-h">
       <div class="gate-top">
-        <span class="brand"><FlagsLogo /><span class="brand-t">Import Hub</span></span>
+        <span class="brand"><BrandLogo /></span>
         <label class="lang"><span class="sr-only">{{ t.langL }}</span>
           <select id="gate-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
       </div>
       <div class="gate-body">
         <p class="proof">{{ t.gate.private }}</p>
-        <h1 id="gate-h">Import Hub</h1>
+        <h1 id="gate-h">Québec Auto</h1>
         <p class="lead">{{ t.gate.lead }}</p>
         <div class="gate-act" role="status" aria-live="polite">
           <p v-if="mode === 'checking'" class="lead">{{ t.gate.checking }}</p>

@@ -703,7 +703,7 @@ dialog { box-shadow: none }
 .h2-video.on { opacity: 1 }
 @media (max-width: 40rem) { .hero2:not(.small) { height: 80vw } }
 
-/* ===== Public Lys Auto page (LandingView.vue) ===== */
+/* ===== Public Québec Auto page (LandingView.vue) ===== */
 .lp { min-height: 100dvh; background: var(--bg); color: var(--ink) }
 .lp-head { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px; padding: 10px max(var(--gutter), env(safe-area-inset-left, 0px)); background: rgba(10,20,36,.86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line) }
 .lp-head .brand { color: #fff }
@@ -755,7 +755,7 @@ dialog { box-shadow: none }
 .lp-form .cta { justify-self: start; min-height: 52px; padding-inline: 28px }
 .lp-foot { padding: 28px max(var(--gutter), env(safe-area-inset-left, 0px)); border-top: 1px solid var(--line) } .lp-foot p { max-width: 92rem; margin: 0 auto; font-size: .8125rem; color: var(--ink-3) }
 
-/* ===== Lys Auto identity (owner: nothing that looks like Audi) =====
+/* ===== Québec Auto identity (owner: nothing that looks like Audi) =====
    Own palette: night navy, light ink, Lys blue for actions; Manrope titles, Inter text; own icons and illustration. */
 :root {
   --bg: #0a1424; --card: #0e1a2e; --surface: #12203a; --surface-2: #182a49; --soft: #12203a; --soft-hover: #1c3052;
@@ -776,3 +776,10 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .lp-head { background: rgba(10,20,36,.88) }
 @media (max-width: 40rem) { .h2-bar .pillform { flex-wrap: wrap } .h2-bar .pillform input { flex: 1 1 9rem } .h2-bar .pillform output, .h2-bar .pillform .cta { flex: 1 1 auto; justify-content: center } }
 .h2-bar .note { overflow-wrap: anywhere }
+
+/* Québec Auto logo */
+.qa-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink) }
+.qa-mark { width: 34px; height: 34px; flex: none }
+.qa-word { font-family: "Manrope", var(--sans); font-weight: 800; font-size: 1.0625rem; letter-spacing: .04em; white-space: nowrap }
+.qa-word b { color: #6b9bff; font-weight: 800 }
+@media (max-width: 26rem) { .qa-word { font-size: .9375rem } .qa-mark { width: 30px; height: 30px } }

@@ -158,7 +158,7 @@ export const admin = {
   leadRemove: (id: string) => queue("leads/" + id, b => b.remove("leads/" + id)),
 };
 
-/** Public request form (Lys Auto page): anyone, signed in or not, may create a lead; only admins read them. */
+/** Public request form (Québec Auto page): anyone, signed in or not, may create a lead; only admins read them. */
 export function submitLead(d: Record<string, unknown>): Promise<string> {
   if (!conn) return Promise.reject(new Error("offline"));
   const cut = (x: unknown, n: number) => String(x ?? "").trim().slice(0, n);

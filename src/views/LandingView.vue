@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// Public Lys Auto page (no sign-in): what we do, why it's different, a cost calculator, prices, FAQ and a request form.
+// Public Québec Auto page (no sign-in): what we do, why it's different, a cost calculator, prices, FAQ and a request form.
 // The family/partner hub stays behind the login at #/cars. Texts: src/i18n/landing.ts (RO/EN/FR).
 import { computed, reactive, ref } from "vue";
 import { lang } from "../i18n";
-import { BRAND, FEE_EUR, LANDING } from "../i18n/landing";
+import { FEE_EUR, LANDING } from "../i18n/landing";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { state, submitLead } from "../data/store";
-import FlagsLogo from "../components/FlagsLogo.vue";
+import BrandLogo from "../components/BrandLogo.vue";
 import BrandScene from "../components/BrandScene.vue";
 
 const L = computed(() => LANDING[lang.value]);
@@ -39,8 +39,8 @@ const member = computed(() => state.auth === "ok");
 <template>
   <div class="lp">
     <header class="lp-head">
-      <a class="brand" :href="base + '#/'" @click.prevent="go('top')"><FlagsLogo /><span class="brand-t">{{ BRAND }}</span></a>
-      <nav class="lp-nav" aria-label="Lys Auto"><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
+      <a class="brand" :href="base + '#/'" @click.prevent="go('top')"><BrandLogo /></a>
+      <nav class="lp-nav" aria-label="Québec Auto"><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
       <div class="lp-right">
         <label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
         <RouterLink class="btn lp-ghost" to="/cars" data-act="login">{{ member ? L.hubOpen : L.login }}</RouterLink>

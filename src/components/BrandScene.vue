@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Lys Auto's own hero picture (no car brand, no photos): night over Montréal's skyline and Mont-Royal, the route to
+// Québec Auto's own hero picture (no car brand, no photos): night over Montréal's skyline and Mont-Royal, the route to
 // Romania as a dashed arc, the Québec fleur-de-lis as a watermark, a generic SUV with its lights on. Scales to cover.
 const stars = Array.from({ length: 70 }, (_, i) => ({ x: (i * 397) % 1600, y: (i * 211) % 420, r: i % 7 === 0 ? 1.6 : 0.9, o: 0.25 + ((i * 37) % 60) / 100 }));
 const towers = [[60, 120], [120, 210], [190, 150], [250, 280], [320, 190], [380, 330], [440, 230], [500, 170], [560, 260], [630, 140], [690, 200]];

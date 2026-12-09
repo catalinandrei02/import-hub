@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FlagsLogo from "./FlagsLogo.vue";
+import BrandLogo from "./BrandLogo.vue";
 import AIcon from "./AIcon.vue";
 import { useRoute } from "vue-router";
 import { SECTIONS } from "../router";
@@ -19,8 +19,7 @@ const doSignIn = signInWithHelp;
   <header class="topbar">
     <div class="wrap head">
       <RouterLink class="brand" to="/cars">
-        <FlagsLogo />
-        <span class="brand-t">Import Hub</span>
+        <BrandLogo />
       </RouterLink>
       <nav class="navrow" :aria-label="t.nav.main">
         <div class="tabs">
