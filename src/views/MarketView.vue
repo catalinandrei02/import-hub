@@ -89,8 +89,8 @@ const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.sr
         <label>{{ M.sort }}<select v-model="f.sort"><option v-for="(v, k) in M.sorts" :key="k" :value="k">{{ v }}</option></select></label>
         <label>{{ M.engine }}<select v-model="f.cyl"><option value="">{{ M.any }}</option><option v-for="(v, k) in M.cyls" :key="k" :value="k">{{ v }}</option></select></label>
         <label>{{ M.trim }}<select v-model="f.trim" :disabled="!trims.length"><option value="">{{ M.any }}</option><option v-for="t in trims" :key="t.k" :value="t.k">{{ t.k }} ({{ t.v }})</option></select></label>
-        <label>{{ M.yearMin }}<input v-model="f.yearMin" inputmode="numeric" maxlength="4" placeholder="2018"></label>
-        <label>{{ M.yearMax }}<input v-model="f.yearMax" inputmode="numeric" maxlength="4" placeholder="2024"></label>
+        <label>{{ M.yearMin }}<input v-model="f.yearMin" inputmode="numeric" maxlength="4"></label>
+        <label>{{ M.yearMax }}<input v-model="f.yearMax" inputmode="numeric" maxlength="4"></label>
         <label>{{ M.priceMin }}<input v-model="f.priceMin" inputmode="numeric"></label>
         <label>{{ M.priceMax }}<input v-model="f.priceMax" inputmode="numeric"></label>
         <label>{{ M.kmMax }}<input v-model="f.kmMax" inputmode="numeric"></label>
