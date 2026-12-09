@@ -18,7 +18,7 @@ const make = ref(ALL_MAKES.includes(q("make")) ? q("make") : "");
 const model = ref(make.value ? q("model") : "");
 const models = ref<string[]>([]);
 watch(make, async m => { const list = await getModels(m); if (make.value === m) models.value = list; }, { immediate: true });
-const f = reactive({ sort: "d", yearMin: "", yearMax: "", cyl: "", trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "", seller: "" });
+const f = reactive({ sort: "d", yearMin: q("yearMin").replace(/\D/g, ""), yearMax: q("yearMax").replace(/\D/g, ""), cyl: "", trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "", seller: "" });
 const PAGE = 12; // 3 rows × 4 columns, then more on scroll
 const limit = ref(PAGE);
 const hits = ref<MarketHit[]>([]), next = ref<number | null>(null), busy = ref(false), error = ref(false), searched = ref(false);

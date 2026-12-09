@@ -13,7 +13,7 @@ type L = {
   faqH: string; faq: [string, string][];
   formH: string; formLead: string; formSearch: string; wantPh: string; f: { name: string; phone: string; email: string; want: string; budget: string; msg: string; consent: string; send: string };
   sent: string; err: string; need: string;
-  foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string; sTitle: string; sPrice: string; sPriceMin: string; sAny: string; sPopular: string;
+  foot: string; ext: string; sMake: string; sModel: string; sArea: string; sAreaNote: string; sGo: string; sTitle: string; sPrice: string; sPriceMin: string; phYearMin: string; phYearMax: string; phPriceMin: string; phPriceMax: string; sAny: string; sPopular: string;
 };
 const ro: L = {
   cars: "Mașini de vânzare",
@@ -66,7 +66,7 @@ const ro: L = {
   formH: "Ai găsit mașina?", formLead: "Trimite-ne linkul anunțului (din motorul nostru de căutare, AutoTrader sau de la un dealer) și îți răspundem în 24 de ore cu costul final și pașii următori.", formSearch: "Încă n-ai ales? Caută mașini", wantPh: "https://…",
   f: { name: "Nume", phone: "Telefon", email: "Email", want: "Linkul anunțului", budget: "Buget (€)", msg: "Întrebări sau detalii", consent: "Sunt de acord să fiu contactat pentru această cerere.", send: "Trimite cererea" },
   sent: "Mulțumim! Am primit cererea și te contactăm în 24 de ore.", err: "N-am putut trimite cererea. Încearcă din nou.", need: "Completează numele, un telefon sau un email și bifează acordul.",
-  foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome", sMake: "Marcă", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "Căutăm la dealeri și particulari din Québec, în jurul Montréalului", sGo: "Caută mașini", sTitle: "Caută între mașinile din Québec", sPrice: "Preț maxim (CAD)", sPriceMin: "Preț minim (CAD)", sAny: "Oricare", sPopular: "Populare:",
+  foot: "Québec Auto · Import de mașini din Québec în România · Costuri orientative; oferta finală are prețurile zilei.", ext: "Pentru echipă: descarcă extensia Chrome", sMake: "Marcă", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "Căutăm la dealeri și particulari din Québec, în jurul Montréalului", sGo: "Caută mașini", sTitle: "Caută între mașinile din Québec", sPrice: "Preț maxim (CAD)", sPriceMin: "Preț minim (CAD)", phYearMin: "An min", phYearMax: "An max", phPriceMin: "Preț min $", phPriceMax: "Preț max $", sAny: "Oricare", sPopular: "Populare:",
 };
 const en: L = {
   cars: "Cars for sale",
@@ -119,7 +119,7 @@ const en: L = {
   formH: "Found your car?", formLead: "Send us the listing's link (from our search engine, AutoTrader or a dealer) and we'll reply within 24 hours with the final cost and next steps.", formSearch: "Haven't picked one yet? Search cars", wantPh: "https://…",
   f: { name: "Name", phone: "Phone", email: "Email", want: "Listing link", budget: "Budget (€)", msg: "Questions or details", consent: "I agree to be contacted about this request.", send: "Send the request" },
   sent: "Thank you! We got your request and will contact you within 24 hours.", err: "Couldn't send the request. Please try again.", need: "Fill in your name, a phone or an email, and tick the consent box.",
-  foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension", sMake: "Make", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "We search Québec dealers and private sellers around Montréal", sGo: "Search cars", sTitle: "Search cars for sale in Québec", sPrice: "Max price (CAD)", sPriceMin: "Min price (CAD)", sAny: "Any", sPopular: "Popular:",
+  foot: "Québec Auto · Car imports from Québec to Romania · Costs are estimates; the final offer uses the day's prices.", ext: "For the team: download the Chrome extension", sMake: "Make", sModel: "Model", sArea: "Montréal + 100 km", sAreaNote: "We search Québec dealers and private sellers around Montréal", sGo: "Search cars", sTitle: "Search cars for sale in Québec", sPrice: "Max price (CAD)", sPriceMin: "Min price (CAD)", phYearMin: "Min year", phYearMax: "Max year", phPriceMin: "Min price $", phPriceMax: "Max price $", sAny: "Any", sPopular: "Popular:",
 };
 const fr: L = {
   cars: "Véhicules à vendre",
@@ -172,6 +172,6 @@ const fr: L = {
   formH: "Vous avez trouvé votre véhicule ?", formLead: "Envoyez-nous le lien de l'annonce (de notre moteur de recherche, AutoTrader ou d'un concessionnaire) et nous répondons en 24 heures avec le coût final et les prochaines étapes.", formSearch: "Pas encore choisi ? Chercher des véhicules", wantPh: "https://…",
   f: { name: "Nom", phone: "Téléphone", email: "Courriel", want: "Lien de l'annonce", budget: "Budget (€)", msg: "Questions ou détails", consent: "J'accepte d'être contacté au sujet de cette demande.", send: "Envoyer la demande" },
   sent: "Merci ! Nous avons reçu votre demande et vous contactons sous 24 heures.", err: "Impossible d'envoyer la demande. Réessayez.", need: "Indiquez votre nom, un téléphone ou un courriel, et cochez l'accord.",
-  foot: "Québec Auto · Importation de véhicules du Québec vers la Roumanie · Coûts indicatifs ; l'offre finale utilise les prix du jour.", ext: "Pour l'équipe : télécharger l'extension Chrome", sMake: "Marque", sModel: "Modèle", sArea: "Montréal + 100 km", sAreaNote: "Nous cherchons chez les concessionnaires et particuliers du Québec, autour de Montréal", sGo: "Chercher", sTitle: "Chercher parmi les véhicules du Québec", sPrice: "Prix max. ($ CA)", sPriceMin: "Prix min. ($ CA)", sAny: "Tous", sPopular: "Populaires :",
+  foot: "Québec Auto · Importation de véhicules du Québec vers la Roumanie · Coûts indicatifs ; l'offre finale utilise les prix du jour.", ext: "Pour l'équipe : télécharger l'extension Chrome", sMake: "Marque", sModel: "Modèle", sArea: "Montréal + 100 km", sAreaNote: "Nous cherchons chez les concessionnaires et particuliers du Québec, autour de Montréal", sGo: "Chercher", sTitle: "Chercher parmi les véhicules du Québec", sPrice: "Prix max. ($ CA)", sPriceMin: "Prix min. ($ CA)", phYearMin: "Année min", phYearMax: "Année max", phPriceMin: "Prix min $", phPriceMax: "Prix max $", sAny: "Tous", sPopular: "Populaires :",
 };
 export const LANDING: Record<"ro" | "en" | "fr", L> = { ro, en, fr };

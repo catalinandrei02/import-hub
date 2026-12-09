@@ -48,13 +48,13 @@ const router = useRouter();
 const make = ref(""), model = ref(""), models = ref<string[]>([]);
 const MK = computed(() => MARKET[lang.value]);
 async function pickMake() { model.value = ""; models.value = []; const m = make.value, list = await getModels(m); if (make.value === m) models.value = list; }
-// Hero search like the listing sites: labelled fields, an optional max price and one-click popular makes.
-const QUICK = ["Toyota", "Honda", "Audi", "BMW", "Mercedes-Benz", "Lexus", "Mazda", "Porsche"];
-const priceMin = ref(""), priceMax = ref("");
+// Hero search: one row (make, model, year and price min/max); the area is fixed and only named in the note below.
+const priceMin = ref(""), priceMax = ref(""), yearMin = ref(""), yearMax = ref("");
 const digits = (v: string) => v.replace(/\D/g, "");
-function find(quick?: string) {
-  const mk = quick || make.value, query: Record<string, string> = {};
-  if (mk) { query.make = mk; if (!quick && model.value) query.model = model.value; }
+function find() {
+  const query: Record<string, string> = {};
+  if (make.value) { query.make = make.value; if (model.value) query.model = model.value; }
+  for (const [k, v] of [["yearMin", yearMin.value], ["yearMax", yearMax.value]] as const) if (digits(v)) query[k] = digits(v);
   if (digits(priceMin.value)) query.priceMin = digits(priceMin.value);
   if (digits(priceMax.value)) query.priceMax = digits(priceMax.value);
   router.push({ path: "/masini", query });
@@ -80,17 +80,16 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
         <h1>{{ L.h1 }}</h1>
         <p class="lp-sub">{{ L.sub }}</p>
         <form class="lp-find" role="search" @submit.prevent="find()">
-          <div class="lp-find-head"><strong>{{ L.sTitle }}</strong><span class="lp-area" :title="L.sAreaNote"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>{{ L.sArea }}</span></div>
-          <div class="lp-find-row">
-          <label class="lp-ff"><span>{{ L.sMake }}</span><select id="lp-make" v-model="make" @change="pickMake"><option value="">{{ MK.allMakes }}</option><optgroup :label="MK.popular"><option v-for="m in TOP_MAKES" :key="m" :value="m">{{ m }}</option></optgroup><optgroup :label="MK.allMakes"><option v-for="m in ALL_MAKES" :key="m" :value="m">{{ m }}</option></optgroup></select></label>
-          <label class="lp-ff"><span>{{ L.sModel }}</span><select id="lp-model" v-model="model" :disabled="!make"><option value="">{{ MK.allModels }}</option><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
-          <label class="lp-ff"><span>{{ L.sPriceMin }}</span><input id="lp-pmin" v-model="priceMin" inputmode="numeric" maxlength="7" :placeholder="L.sAny"></label>
-          <label class="lp-ff"><span>{{ L.sPrice }}</span><input id="lp-price" v-model="priceMax" inputmode="numeric" maxlength="7" :placeholder="L.sAny"></label>
-          <button class="cta" type="submit" data-act="lp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{{ L.sGo }}</button>
-          </div>
-          <div class="lp-chips"><span>{{ L.sPopular }}</span><button v-for="m in QUICK" :key="m" type="button" @click="find(m)">{{ m }}</button></div>
+          <label><span class="sr-only">{{ L.sMake }}</span><select id="lp-make" v-model="make" @change="pickMake"><option value="">{{ MK.allMakes }}</option><optgroup :label="MK.popular"><option v-for="m in TOP_MAKES" :key="m" :value="m">{{ m }}</option></optgroup><optgroup :label="MK.allMakes"><option v-for="m in ALL_MAKES" :key="m" :value="m">{{ m }}</option></optgroup></select></label>
+          <label><span class="sr-only">{{ L.sModel }}</span><select id="lp-model" v-model="model" :disabled="!make"><option value="">{{ MK.allModels }}</option><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
+          <label><span class="sr-only">{{ L.phYearMin }}</span><input id="lp-ymin" v-model="yearMin" inputmode="numeric" maxlength="4" :placeholder="L.phYearMin"></label>
+          <label><span class="sr-only">{{ L.phYearMax }}</span><input id="lp-ymax" v-model="yearMax" inputmode="numeric" maxlength="4" :placeholder="L.phYearMax"></label>
+          <label><span class="sr-only">{{ L.sPriceMin }}</span><input id="lp-pmin" v-model="priceMin" inputmode="numeric" maxlength="7" :placeholder="L.phPriceMin"></label>
+          <label><span class="sr-only">{{ L.sPrice }}</span><input id="lp-price" v-model="priceMax" inputmode="numeric" maxlength="7" :placeholder="L.phPriceMax"></label>
+          <button class="cta" type="submit" data-act="lp-find">{{ L.sGo }}</button>
         </form>
-        <ul class="lp-proof"><li v-for="p in L.proof" :key="p">{{ p }}</li><li class="lp-proof-link"><button class="link" type="button" @click="go('calculator')">{{ L.ctaCalc }}</button></li></ul>
+        <p class="lp-findnote">📍 {{ L.sArea }} · {{ L.sAreaNote }} · <button class="link" type="button" @click="go('calculator')">{{ L.ctaCalc }}</button></p>
+        <ul class="lp-proof"><li v-for="p in L.proof" :key="p">{{ p }}</li></ul>
       </div>
     </section>
 
