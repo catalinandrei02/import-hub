@@ -2,10 +2,11 @@
 // Login screen: the whole site is shown only to signed-in family members (uid in members/{uid}).
 // Everyone else sees this page: sign in, "checking", "no access" with the code to send the owner, or "not connected".
 // The real protection is firestore.rules; this screen keeps the site itself private-looking too.
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { lang, t } from "../i18n";
 import { ref } from "vue";
-import { resetPassword, signInEmail, signOut, signUpEmail, state } from "../data/store";
+import { resetPassword, signInEmail, signOut, signUpEmail, state, wantHub } from "../data/store";
+onMounted(wantHub); // only here does a non-member send an access request (customers on the public pages don't)
 import { emailError, signInWithHelp } from "../lib/signin";
 import { copyText } from "../ui";
 import BrandLogo from "./BrandLogo.vue";

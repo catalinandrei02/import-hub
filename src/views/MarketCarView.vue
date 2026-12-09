@@ -11,9 +11,15 @@ import { landed } from "../lib/costs";
 import { carToListing, getCar, marketReady, translateDesc, type MarketCar, getRates } from "../lib/market";
 import { cad, fmt } from "../lib/format";
 import { state, submitLead } from "../data/store";
+import { ACCT } from "../i18n/account";
+import { isSaved, signedIn, toggleCar } from "../data/account";
 
 // Team members (signed in) can turn this car into a client file: the hub's add form opens filled in.
 const router = useRouter();
+function heart() {
+  if (!signedIn()) { router.push({ path: "/cont", query: { next: route.fullPath } }); return; }
+  if (car.value) toggleCar(car.value).catch(() => {});
+}
 function saveToHub() {
   const c = car.value; if (!c) return;
   const d = carToListing(c);
@@ -63,6 +69,7 @@ const descShort = computed(() => descText.value.slice(0, 700));
 const SITE: Record<string, string> = { autotrader: "AutoTrader.ca" };
 
 const f = reactive({ name: "", phone: "", email: "", msg: "", consent: false });
+watch(() => state.user?.name, n => { if (n && !f.name) f.name = n; }, { immediate: true }); // signed in: the name fills itself in
 const sent = ref(false), busy = ref(false), err = ref("");
 async function send() {
   err.value = "";
@@ -106,6 +113,7 @@ async function send() {
             <p class="note">{{ [car.specs?.km != null ? fmt(Number(car.specs.km)) + " km" : "", car.city, car.d != null ? fill(M.away, { n: car.d }) : ""].filter(Boolean).join(" · ") }}</p>
             <p v-if="car.carfax" class="chip ok">{{ M.carfax }}</p>
             <a class="btn cta mc-cta" href="#mc-contact">{{ M.cta }}</a>
+            <button class="btn" type="button" data-act="heart" :aria-pressed="!!car && isSaved(car.u)" @click="heart">{{ car && isSaved(car.u) ? "♥ " + ACCT[lang].saved : "♡ " + ACCT[lang].save }}</button>
             <button v-if="state.auth === 'ok'" class="btn" type="button" data-act="save-hub" @click="saveToHub">{{ t.hub.saveHub }}</button>
             <a class="link" :href="car.u" target="_blank" rel="noopener noreferrer nofollow">{{ M.original }} ({{ SITE[car.src] }}) ↗</a>
           </section>

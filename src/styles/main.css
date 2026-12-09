@@ -712,7 +712,7 @@ dialog { box-shadow: none }
 .lp-right { display: flex; align-items: center; gap: 8px; margin-left: auto }
 .lp-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-2) } .lp-ghost:hover { border-color: var(--ink) }
 @media (max-width: 62rem) { .lp-nav { display: none } }
-@media (max-width: 40rem) { .lp-right .lp-ghost { display: none } .lp-right .cta { padding-inline: 14px } }
+@media (max-width: 40rem) { .lp-right .lp-ghost:not([data-act="account"]) { display: none } .lp-right [data-act="account"] { padding-inline: 10px } .lp-right .cta { padding-inline: 14px } }
 .lp-hero { position: relative; isolation: isolate; display: grid; align-items: end; min-height: min(86vh, 760px); overflow: hidden; background: #0a1424 }
 .lp-media { position: absolute; inset: 0; z-index: -1; container-type: size }
 .lp-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58% }
@@ -942,3 +942,26 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .lp-nav, .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .lp-nav::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none }
 .lp-nav a, .lp-nav button, .tabs a, .lp-right > *, .hright > * { white-space: nowrap; flex: none }
 .lp-find select, .mk-side select { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+/* Customer accounts: hearts on cards, save search */
+.mk-card { position: relative } .heart { all: unset; position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; font-size: 1.375rem; line-height: 1; color: #fff; background: rgba(10, 20, 36, .72) }
+.heart[aria-pressed="true"] { color: #ff5a6a } .heart:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
+.mk-card .se-drop { right: 56px }
+.mk-count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
+/* Customer account page (#/cont) */
+.acc { max-width: 60rem; margin: 0 auto; padding: 32px max(var(--gutter), env(safe-area-inset-left, 0px)) 64px; display: grid; gap: 18px }
+.acc-head h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem) } .acc-head .note { margin: 6px 0 0 }
+.acc-card { display: grid; gap: 14px; padding: 22px; background: var(--surface); border: 1px solid var(--line) } .acc-card h2 { margin: 0; font-size: 1.25rem }
+[data-theme="day"] .acc-card { box-shadow: var(--day-card) }
+.acc-login { max-width: 28rem } .acc-google { justify-content: center; gap: 10px; min-height: 48px } .acc-or { text-align: center; margin: 0 }
+.acc-form { display: grid; gap: 12px } .acc-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px }
+.acc-cars, .acc-searches { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.acc-cars li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line) }
+.acc-cars li:first-child { border-top: 0; padding-top: 0 }
+.acc-img { display: block; width: 120px; aspect-ratio: 4 / 3; background: var(--surface-2); overflow: hidden } .acc-img img { width: 100%; height: 100%; object-fit: cover; display: block }
+.acc-t { display: grid; gap: 3px; min-width: 0 } .acc-t a { color: var(--ink); text-decoration: none } .acc-t b { overflow-wrap: anywhere }
+.acc-p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px } .acc-p b { font-size: 1.125rem }
+.acc-down { color: var(--ok); font-weight: 700 } .acc-up { color: var(--red); font-weight: 700 }
+.acc-searches li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line) }
+.acc-searches li:first-child { border-top: 0; padding-top: 0 } .acc-act { display: flex; gap: 8px }
+.acc-foot { display: flex; flex-wrap: wrap; gap: 8px }
+@media (max-width: 40rem) { .acc-cars li { grid-template-columns: 88px minmax(0, 1fr) } .acc-img { width: 88px } .acc-cars li .btn { grid-column: 2; justify-self: start } }

@@ -51,7 +51,8 @@ function resetData() {
 
 function onErr(code: ErrCode) {
   clearTimeout(staleTimer);
-  if (code === "permission-denied") { resetData(); state.auth = "denied"; state.data = "off"; awaitAccess(); }
+  // Signed in but not on the team: a customer account on the public pages. The access request is sent only from the hub's login screen.
+  if (code === "permission-denied") { resetData(); state.auth = "denied"; state.data = "off"; if (wantsHub) requestAccess(); }
   else state.data = "off";
 }
 function ready() { if (state.data === "loading" || state.data === "stale") { state.data = "ok"; clearTimeout(staleTimer); } }
@@ -128,10 +129,16 @@ export function recordView(carId: string) {
 // ---- access ---------------------------------------------------------------
 const firstName = (n?: string) => (n || "").trim().split(/\s+/)[0].slice(0, 30);
 
+/** The hub's login screen is showing (set by LoginGate): only then does a non-member ask the admins for access. */
+let wantsHub = false;
+export function wantHub() { wantsHub = true; if (state.auth === "denied") requestAccess(); }
+/** The backend, for the customer account (src/data/account.ts). */
+export const getBackend = () => conn?.backend || null;
+
 /** Not a member: ask the admins once (requests/{uid}), then wait for my members doc and open the site by itself. */
-function awaitAccess() {
+function requestAccess() {
   const u = state.user, b = conn?.backend;
-  if (!u || !b) return;
+  if (!u || !b || state.request) return;
   state.request = "sending";
   b.set("requests/" + u.uid, { name: firstName(u.name), at: new Date().toISOString() }).then(() => (state.request = "sent"), () => (state.request = "failed"));
   waitUnsub = b.watchDoc("members/" + u.uid, d => {

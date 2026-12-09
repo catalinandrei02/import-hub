@@ -9,6 +9,9 @@ import { ALL_MAKES, TOP_MAKES } from "../lib/makes";
 import { getModels, marketReady, searchMarket, trimOf, type MarketHit } from "../lib/market";
 import { cad, fmt } from "../lib/format";
 import PublicHead from "../components/PublicHead.vue";
+import { ACCT } from "../i18n/account";
+import { isSaved, saveSearch, signedIn, toggleCar } from "../data/account";
+import { toast } from "../ui";
 
 const M = computed(() => MARKET[lang.value]);
 const route = useRoute(), router = useRouter();
@@ -18,7 +21,16 @@ const make = ref(ALL_MAKES.includes(q("make")) ? q("make") : "");
 const model = ref(make.value ? q("model") : "");
 const models = ref<string[]>([]);
 watch(make, async m => { const list = await getModels(m); if (make.value === m) models.value = list; }, { immediate: true });
-const f = reactive({ sort: "d", yearMin: q("yearMin").replace(/\D/g, ""), yearMax: q("yearMax").replace(/\D/g, ""), cyl: "", trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "" });
+const f = reactive({ sort: "d", yearMin: q("yearMin").replace(/\D/g, ""), yearMax: q("yearMax").replace(/\D/g, ""), cyl: q("cyl").replace(/[^\d+]/g, ""), trim: "", priceMin: q("priceMin").replace(/\D/g, ""), priceMax: q("priceMax").replace(/\D/g, ""), kmMax: "", trans: "", fuel: "" });
+const A = computed(() => ACCT[lang.value]);
+// Hearts and saved searches need a customer account; signed out, the account page opens and comes back here after.
+function needIn() { router.push({ path: "/cont", query: { next: route.fullPath } }); }
+async function heart(h: MarketHit) { if (!signedIn()) return needIn(); try { await toggleCar(h); } catch { toast(M.value.error); } }
+async function keepSearch() {
+  if (!signedIn()) return needIn();
+  try { await saveSearch({ make: make.value, model: model.value, yearMin: f.yearMin, yearMax: f.yearMax, priceMin: f.priceMin, priceMax: f.priceMax, cyl: f.cyl }); toast(A.value.savedSearch); }
+  catch { toast(M.value.error); }
+}
 const PAGE = 12; // 3 rows × 4 columns, then more on scroll
 const limit = ref(PAGE);
 const hits = ref<MarketHit[]>([]), next = ref<number | null>(null), busy = ref(false), error = ref(false), searched = ref(false);
@@ -101,7 +113,8 @@ const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.sr
         <p v-if="!marketReady()" class="note pb-warn">{{ M.notReady }}</p>
         <p v-else-if="error" class="note pb-warn">{{ M.error }}</p>
         <p v-else-if="busy && !hits.length" class="note">{{ M.loading }}</p>
-        <p v-else-if="searched" class="note"><b>{{ fill(M.results, { n: shown.length }) }}</b></p>
+        <p v-else-if="searched" class="note mk-count"><b>{{ fill(M.results, { n: shown.length }) }}</b>
+          <button class="btn mk-savesearch" type="button" data-act="save-search" @click="keepSearch">♡ {{ A.saveSearch }}</button></p>
         <p v-if="searched && !busy && !error && !shown.length" class="note">{{ M.none }}</p>
         <div class="se-grid">
           <article v-for="h in visible" :key="h.src + h.id" class="se-card mk-card" :data-src="h.src">
@@ -110,6 +123,7 @@ const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.sr
               <span class="se-src">{{ SITE[h.src] }}</span>
               <span v-if="h.eval != null && h.eval <= 2" class="se-drop">{{ M.deal[h.eval] }}</span>
             </button>
+            <button class="heart" type="button" data-act="heart" :aria-pressed="isSaved(h.u)" :aria-label="isSaved(h.u) ? A.saved : A.save" :title="isSaved(h.u) ? A.saved : A.save" @click="heart(h)">{{ isSaved(h.u) ? "♥" : "♡" }}</button>
             <div class="se-body">
               <button class="se-t mk-t" type="button" @click="open(h)">{{ h.t }}</button>
               <p v-if="h.trim" class="note">{{ h.trim }}</p>

@@ -9,6 +9,8 @@ import { landed } from "../lib/costs";
 import { state, submitLead } from "../data/store";
 import BrandLogo from "../components/BrandLogo.vue";
 import ThemeToggle from "../components/ThemeToggle.vue";
+import { ACCT } from "../i18n/account";
+import { signedIn } from "../data/account";
 import heroCar from "../assets/hero-car.jpg";
 import heroCarSm from "../assets/hero-car-sm.jpg";
 import { useRoute, useRouter } from "vue-router";
@@ -72,7 +74,8 @@ function find() {
       <nav class="lp-nav" aria-label="Québec Auto"><RouterLink to="/masini">{{ L.cars }}</RouterLink><button v-for="n in L.nav" :key="n[0]" type="button" @click="go(n[0].slice(1))">{{ n[1] }}</button></nav>
       <div class="lp-right">
         <ThemeToggle /><label class="lang"><span class="sr-only">Limba</span><select id="lp-lang" v-model="lang"><option value="ro">RO</option><option value="en">EN</option><option value="fr">FR</option></select></label>
-        <RouterLink class="btn lp-ghost" to="/clients" data-act="login">{{ member ? L.hubOpen : L.login }}</RouterLink>
+        <RouterLink v-if="member" class="btn lp-ghost" to="/clients" data-act="login">{{ L.hubOpen }}</RouterLink>
+        <RouterLink class="btn lp-ghost" to="/cont" data-act="account">{{ signedIn() ? ACCT[lang].my : ACCT[lang].login }}</RouterLink>
         <button class="cta" type="button" data-act="lp-offer" @click="go('oferta')">{{ L.cta }}</button>
       </div>
     </header>
