@@ -892,3 +892,5 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .lp-hero .lp-find input:focus-visible, .lp-hero .lp-find select:focus-visible { outline: 2px solid var(--cta); outline-offset: -2px }
 @media (max-width: 1100px) { .lp-hero .lp-find { grid-template-columns: repeat(4, minmax(0, 1fr)) } .lp-hero .lp-find > label:nth-child(-n+2) { grid-column: span 2 } .lp-hero .lp-find .cta { grid-column: 1 / -1 } }
 @media (max-width: 760px) { .lp-hero .lp-find { grid-template-columns: 1fr 1fr } .lp-hero .lp-find > label:nth-child(-n+2) { grid-column: auto } }
+/* Car cards: the photo button fills the card (a block button shrinks to its content otherwise), long seller text wraps */
+.mk-card { overflow: hidden } .mk-card .se-img { width: 100%; box-sizing: border-box } .mk-card .se-body { min-width: 0; overflow-wrap: anywhere }
