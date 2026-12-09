@@ -135,14 +135,13 @@ const extZip = import.meta.env.BASE_URL + "import-hub-extension.zip"; // the mem
     </div></section>
 
     <section id="oferta" class="lp-band lp-alt"><div class="lp-in lp-form-wrap">
-      <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p><p><RouterLink class="link" to="/masini">{{ L.formSearch }} →</RouterLink></p></div>
+      <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p></div>
       <p v-if="sent" class="lp-sent" role="status" data-lead="sent">{{ L.sent }}</p>
       <form v-else class="lp-form" novalidate @submit.prevent="send">
         <label class="lp-field"><span>{{ L.f.name }}</span><input id="lp-name" v-model="f.name" autocomplete="name" maxlength="80"></label>
         <label class="lp-field"><span>{{ L.f.phone }}</span><input id="lp-phone" v-model="f.phone" type="tel" autocomplete="tel" maxlength="40"></label>
         <label class="lp-field"><span>{{ L.f.email }}</span><input id="lp-email" v-model="f.email" type="email" autocomplete="email" maxlength="120"></label>
-        <label class="lp-field wide"><span>{{ L.f.want }}</span><input id="lp-want" v-model="f.want" type="url" inputmode="url" maxlength="200" :placeholder="L.wantPh"></label>
-        <label class="lp-field wide"><span>{{ L.f.msg }}</span><textarea id="lp-msg" v-model="f.msg" rows="3" maxlength="2000"></textarea></label>
+        <label class="lp-field wide"><span>{{ L.f.msg }}</span><textarea id="lp-msg" v-model="f.msg" rows="5" maxlength="2000"></textarea></label>
         <label class="lp-check wide"><input id="lp-consent" v-model="f.consent" type="checkbox"> <span>{{ L.f.consent }}</span></label>
         <p v-if="err" class="lp-err wide" role="alert">{{ err }}</p>
         <button class="cta wide" type="submit" data-act="lp-send" :disabled="busy">{{ L.f.send }}</button>
