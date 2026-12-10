@@ -902,3 +902,60 @@ h1, h2, h3, .brand-t, .total, .lp-big, .price, .ctt, .seclabel, .dhead h2, .foot
 .acc-searches li:first-child { border-top: 0; padding-top: 0 } .acc-act { display: flex; gap: 8px }
 .acc-foot { display: flex; flex-wrap: wrap; gap: 8px }
 .mc-sec, .mc-form > * { grid-template-columns: minmax(0, 1fr); min-width: 0 } .lp-field textarea, .lp-field input { min-width: 0 }
+/* ===== Admin panel (src/admin, Dec 2026 rebuild) ===== */
+.adm { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100dvh; background: var(--bg) }
+.adm-side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 24px; padding: 20px 16px; background: var(--surface); border-right: 1px solid var(--line) }
+.adm-brand { display: block; color: var(--ink); text-decoration: none }
+.adm-nav { display: grid; gap: 4px } .adm-nav a { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; color: var(--ink-2); text-decoration: none; font-weight: 600 }
+.adm-nav a:hover { color: var(--ink); background: var(--soft) } .adm-nav a.router-link-active { color: var(--ink); background: var(--soft); box-shadow: inset 3px 0 0 var(--cta) }
+.adm-badge { min-width: 22px; height: 22px; display: inline-grid; place-items: center; padding: 0 6px; background: var(--cta); color: var(--on-cta); font-size: .75rem; font-weight: 700 }
+.adm-me { margin-top: auto; display: grid; gap: 8px; justify-items: start; font-size: .9375rem } .adm-who { font-weight: 700 }
+.adm-main { min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 64px; display: grid; gap: 16px; align-content: start }
+.adm-head h1 { margin: 0; font-size: 1.75rem } .adm-head .note { margin: 4px 0 0 }
+.adm-card { display: grid; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--line); min-width: 0 } .adm-card h2 { margin: 0; font-size: 1.0625rem } .adm-card.dim { opacity: .6 }
+.adm-rows { list-style: none; margin: 0; padding: 0; display: grid } .adm-rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line) } .adm-rows li:first-child { border-top: 0 }
+.adm-act { display: flex; flex-wrap: wrap; gap: 8px } .btn.danger { border-color: var(--red); color: var(--red) }
+.adm-leads { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)) }
+.adm-lead-top { display: flex; justify-content: space-between; gap: 8px } .adm-contact { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px } .adm-msg { margin: 0; white-space: pre-line; overflow-wrap: anywhere }
+.adm-leads p.note { margin: 0 }
+/* clients: list + file */
+.cl { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 20px; align-items: start; margin: -28px 0 0; padding-top: 28px }
+.cl-list { position: sticky; top: 16px; display: grid; gap: 10px; max-height: calc(100dvh - 32px); overflow: auto; padding-right: 4px }
+.cl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px } .cl-head h1 { margin: 0; font-size: 1.5rem }
+.cl-add { padding: 14px } .cl-q { all: unset; box-sizing: border-box; width: 100%; min-height: 42px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line-2); color: var(--ink) }
+.cl-tabs { display: flex; gap: 4px } .cl-tabs button { all: unset; cursor: pointer; padding: 6px 10px; color: var(--ink-2); font-size: .875rem; font-weight: 600 } .cl-tabs button[aria-selected="true"] { color: var(--ink); background: var(--soft) }
+.cl-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.cl-items a { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none }
+.cl-items a:hover { border-color: var(--line-2) } .cl-items a.on { border-color: var(--cta); box-shadow: inset 3px 0 0 var(--cta) }
+.cl-items img, .cl-ph { width: 64px; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--surface-2) }
+.cl-t { display: grid; gap: 2px; min-width: 0 } .cl-t b, .cl-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .cl-t small { color: var(--ink-2) }
+.cl-meta { display: flex; gap: 8px; align-items: center }
+.cl-st { display: inline-block; padding: 1px 7px; font-size: .75rem; font-weight: 700; background: var(--soft); color: var(--ink-2) }
+.cl-st[data-st="contacted"], .cl-st[data-st="offer"] { background: rgba(63, 125, 255, .18); color: #8fb2ff } .cl-st[data-st="inspection"] { background: rgba(255, 184, 0, .16); color: #ffc94d }
+.cl-st[data-st="bought"], .cl-st[data-st="shipped"], .cl-st[data-st="arrived"] { background: rgba(46, 204, 113, .16); color: #5fdc93 } .cl-st[data-st="dropped"] { background: rgba(255, 90, 106, .14); color: #ff8a96 }
+.cl-file { min-width: 0 } .cl-pick { padding: 40px 0; text-align: center }
+/* client file */
+.cf { display: grid; gap: 14px } .cf-back { display: none; justify-self: start }
+.cf-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px } .cf-head h1 { margin: 0; font-size: 1.75rem; overflow-wrap: anywhere } .cf-head .note { margin: 2px 0 0 }
+.cf-st select { all: unset; box-sizing: border-box; min-height: 40px; padding: 0 14px; font-weight: 700; background: var(--soft); color: var(--ink); border: 1px solid var(--line-2); cursor: pointer }
+.cf-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)) } .cf-grid > h2 { grid-column: 1 / -1 } .cf-grid .full { grid-column: 1 / -1 }
+.cf-car { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) } @media (min-width: 72rem) { .cf-car { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) } }
+.cf-gal > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #000 }
+.cf-thumbs { display: flex; gap: 4px; overflow-x: auto; padding-top: 4px } .cf-thumbs button { all: unset; flex: 0 0 64px; height: 48px; cursor: pointer; opacity: .6 } .cf-thumbs button.on { opacity: 1; outline: 2px solid var(--cta); outline-offset: -2px }
+.cf-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block }
+.cf-cost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line) } .cf-cost b { font-size: 1.25rem }
+.cf-bar { height: 6px; background: var(--soft) } .cf-bar span { display: block; height: 100%; background: var(--cta) }
+.cf-group { display: grid; gap: 2px } .cf-group h3 { margin: 8px 0 4px; font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3) }
+.cf-check { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 6px; cursor: pointer } .cf-check:hover { background: var(--soft) }
+.cf-check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--cta) } .cf-check span { display: grid; gap: 2px } .cf-check.done span { color: var(--ink-2) } .cf-check.done b { text-decoration: line-through; text-decoration-color: var(--ink-3) }
+@media (max-width: 56rem) {
+  .adm { grid-template-columns: minmax(0, 1fr) }
+  .adm-side { position: sticky; z-index: 30; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line) }
+  .adm-nav { order: 3; flex: 1 0 100%; display: flex; overflow-x: auto } .adm-nav a { flex: none; padding: 8px 12px } .adm-nav a.router-link-active { box-shadow: inset 0 -3px 0 var(--cta) }
+  .adm-me { margin: 0 0 0 auto; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px } .adm-who { display: none }
+  .adm-main { padding: 18px 12px 48px }
+  .cl { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0 } .cl-list { position: static; max-height: none; overflow: visible; padding: 0 }
+  .cl.has-open .cl-list { display: none } .cl:not(.has-open) .cl-file { display: none } .cf-back { display: inline-block }
+}
+.adm-set { display: grid; gap: 16px } .lp-field input[aria-invalid="true"] { border-color: var(--red) }
+.site-contact { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0 } .site-contact a { color: var(--ink); font-weight: 600; text-decoration: none } .site-contact a:hover { color: var(--cta) }

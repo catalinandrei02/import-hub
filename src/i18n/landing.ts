@@ -1,7 +1,5 @@
 // Public Québec Auto page (LandingView.vue), RO / EN / FR. Brand and fee in one place.
 export const BRAND = "Québec Auto";
-export const FEE_EUR = 1500; // VAT included
-export const ROAD_CLUJ_EUR = 1000; // car transporter Netherlands → Cluj (we only operate in Cluj), indicative
 type L = {
   nav: [string, string][]; cars: string; gstInfo: string; cta: string;
   h1: string; proof: string[];
@@ -17,7 +15,7 @@ type L = {
 };
 const ro: L = {
   cars: "Mașini de vânzare",
-  gstInfo: "GST e taxa de 5 % din Canada, adăugată de dealer. Nu se plătește dacă mașina se cumpără pe o firmă.",
+  gstInfo: "Pe firmă nu plătești GST-ul de 5 % din Canada și poți evita TVA-ul la import.",
   nav: [["#cum", "Cum funcționează"], ["#calculator", "Calculator"], ["#preturi", "Preț"], ["#intrebari", "Întrebări"]],
   cta: "Contact",  h1: "Mașina ta din Québec",
   proof: ["Inspecție pe loc înainte de cumpărare", "Plătești direct vânzătorului", "Costul total, pe fiecare mașină"],
@@ -25,7 +23,7 @@ const ro: L = {
   why: [
     ["Dealeri, nu licitații", "Mașini din stocul dealerilor din Québec, cu istoric. Nu cumpărăm din Copart sau IAAI mașini avariate după poze."],
     ["Cineva al nostru, la fața locului", "Partenerul nostru din Montréal vede mașina, o verifică cu un tester de diagnoză, face un test drive și poze și îți trimite raportul înainte să plătești. La cerere, reprezentanța mărcii poate face o inspecție în 200 de puncte, separat, la prețul cerut de ea."],
-    ["Taxă fixă, costuri la vedere", "1.500 € cu TVA pentru verificare și intermediere, indiferent de prețul mașinii. Transportul, taxele de import și RAR-ul le vezi separat, pe fiecare mașină, cu istoricul prețului din anunț."],
+    ["Taxă fixă, costuri la vedere", "{fee} cu TVA pentru verificare și intermediere, indiferent de prețul mașinii. Transportul, taxele de import și RAR-ul le vezi separat, pe fiecare mașină, cu istoricul prețului din anunț."],
     ["Banii tăi nu trec prin noi", "Mașina se cumpără pe numele tău și o plătești direct vânzătorului, prin bancă. Noi încasăm doar taxa noastră."],
     ["Urmărești totul online", "Ai cont în portalul nostru: anunțurile găsite, raportul de inspecție, Carfax, actele și fiecare pas, pe mașina ta."],
     ["Mașini pentru iarnă", "Mașinile din Québec sunt făcute pentru ierni grele, des cu încălzire, tracțiune integrală și dotări bune. Kilometrii sunt în km."],
@@ -40,17 +38,17 @@ const ro: L = {
     ["Omologare RAR", "Te ajutăm cu omologarea RAR, doar în Cluj. Înmatricularea o faci apoi tu."],
   ],
   calcH: "Cât te costă, adusă în Cluj", calcLead: "Prețul mașinii din anunț, în dolari canadieni:",
-  price: "Prețul din anunț (CAD)", seller: "Cumpărător", dealer: "Persoană fizică (cu GST)", priv: "Firmă (fără GST)",
+  price: "Prețul din anunț (CAD)", seller: "Cumpărător", dealer: "Persoană fizică (cu GST)", priv: "Firmă (fără GST și TVA)",
   rows: ["Mașina", "GST 5 % (dealer)", "Transport maritim (orientativ)", "Asigurare maritimă 1,5 %", "Taxă vamală 10 % (orientativ)", "TVA 21 %", "Vamă și port (NL)", "Transport Olanda → Cluj (orientativ)", "RAR (omologare)", "Taxa Québec Auto (TVA inclus)"],
   total: "Total estimat, în Cluj",
   calcNote: "Curs de azi: {rate} €/CAD. Transportul și vama sunt orientative.",
   priceH: "Un singur preț",
-  packs: [["Import complet", "1.500 €", "Pe mașină, TVA inclus. Verificare, inspecție, negociere, acte și export. Transportul și vama, prin firmele cu care colaborăm."], ["Doar inspecție", "150 €", "Tester, test drive și raport cu poze. Se scade din 1.500 € dacă mergi mai departe."], ["La reprezentanță", "Extra", "Opțional, la oricare din cele două: inspecție în 200 de puncte la reprezentanța mărcii. Plătești cât cere ea."]],
+  packs: [["Import complet", "{fee}", "Pe mașină, TVA inclus. Verificare, inspecție, negociere, acte și export. Transportul și vama, prin firmele cu care colaborăm."], ["Doar inspecție", "{insp}", "Tester, test drive și raport cu poze. Se scade din {fee} dacă mergi mai departe."], ["La reprezentanță", "Extra", "Opțional, la oricare din cele două: inspecție în 200 de puncte la reprezentanța mărcii. Plătești cât cere ea."]],
   priceNote: "Containerul, taxele de import, transportul și RAR-ul se plătesc separat, la cost. Le vezi în calculator.",
   faqH: "Întrebări",
   faq: [
     ["Cum funcționează, pe scurt?", "Îți alegi mașina în motorul nostru de căutare sau ne trimiți un anunț din Québec. Îți spunem costul total până în Cluj, o vedem la Montréal, o cumperi pe numele tău, iar firmele cu care colaborăm o aduc în Cluj, vămuită; te ajutăm și cu omologarea RAR."],
-    ["Ce include taxa de 1.500 €?", "Tot ce facem noi: verificarea VIN, Carfax și RDPRM, vizionarea cu tester de diagnoză și test drive, raportul cu poze, negocierea, actele de cumpărare și export, organizarea transportului și a vămuirii prin firmele cu care colaborăm și ajutor la omologarea RAR în Cluj. Nu include costurile pe care le plătim mai departe (container, asigurare, taxe de import, transport, RAR); pe acestea le plătești la costul real."],
+    ["Ce include taxa de {fee}?", "Tot ce facem noi: verificarea VIN, Carfax și RDPRM, vizionarea cu tester de diagnoză și test drive, raportul cu poze, negocierea, actele de cumpărare și export, organizarea transportului și a vămuirii prin firmele cu care colaborăm și ajutor la omologarea RAR în Cluj. Nu include costurile pe care le plătim mai departe (container, asigurare, taxe de import, transport, RAR); pe acestea le plătești la costul real."],
     ["Cât mă costă în total?", "Prețul mașinii plus costurile de transport și import și taxa noastră. Calculatorul de mai sus și pagina fiecărei mașini îți arată totalul estimat până în Cluj, rând cu rând. Oferta finală are cursul și prețurile zilei."],
     ["Banii trec prin voi?", "Nu. Mașina se cumpără pe numele tău și o plătești direct vânzătorului, prin transfer bancar. Noi încasăm doar taxa noastră."],
     ["Ce verificați la mașină?", "Înainte de vizionare: Carfax (accidente, kilometraj, proprietari) și RDPRM (registrul din Québec, să nu aibă credit sau gaj). La vizionare: citim erorile cu testerul de diagnoză, facem un test drive și poze. La cerere, reprezentanța mărcii face o inspecție în 200 de puncte, plătită separat, la prețul ei."],
@@ -68,7 +66,7 @@ const ro: L = {
 };
 const en: L = {
   cars: "Cars for sale",
-  gstInfo: "GST is Canada's 5 % tax, added by the dealer. It isn't paid if the car is bought by a company.",
+  gstInfo: "Through a company you skip Canada's 5 % GST and can avoid the import VAT.",
   nav: [["#cum", "How it works"], ["#calculator", "Calculator"], ["#preturi", "Price"], ["#intrebari", "Questions"]],
   cta: "Contact",  h1: "Your car from Québec",
   proof: ["Inspected in person before you buy", "You pay the seller directly", "The full cost, for every car"],
@@ -76,7 +74,7 @@ const en: L = {
   why: [
     ["Dealers, not auctions", "Cars from dealer stock in Québec, with history. We don't buy damaged cars off photos from Copart or IAAI."],
     ["Someone of ours, on the spot", "Our partner in Montréal sees the car, checks it with a diagnostic tester, test-drives it, takes photos and sends you the report before you pay. On request, the brand's dealership can do a 200-point inspection, as an extra, at the dealership's price."],
-    ["Fixed fee, costs in view", "1,500 € with VAT for checking and brokering, whatever the car costs. Shipping, import taxes and RAR are shown separately for each car, with the listing's price history."],
+    ["Fixed fee, costs in view", "{fee} with VAT for checking and brokering, whatever the car costs. Shipping, import taxes and RAR are shown separately for each car, with the listing's price history."],
     ["Your money doesn't go through us", "The car is bought in your name and you pay the seller directly, by bank. We only take our fee."],
     ["Follow everything online", "You get an account in our portal: the cars found, the inspection report, Carfax, the papers and every step, for your car."],
     ["Cars built for winter", "Québec cars are made for hard winters, often with heating, all-wheel drive and good equipment. Mileage is in km."],
@@ -91,17 +89,17 @@ const en: L = {
     ["RAR approval", "We help with the RAR approval, only in Cluj. You then register the car yourself."],
   ],
   calcH: "What it costs, delivered to Cluj", calcLead: "The car's listed price, in Canadian dollars:",
-  price: "Listed price (CAD)", seller: "Buyer", dealer: "Individual (with GST)", priv: "Company (no GST)",
+  price: "Listed price (CAD)", seller: "Buyer", dealer: "Individual (with GST)", priv: "Company (no GST or VAT)",
   rows: ["The car", "GST 5 % (dealer)", "Ocean freight (indicative)", "Marine insurance 1.5 %", "Customs duty 10 % (indicative)", "VAT 21 %", "Customs and port (NL)", "Transport Netherlands → Cluj (indicative)", "RAR (registration approval)", "Québec Auto fee (VAT incl.)"],
   total: "Estimated total, in Cluj",
   calcNote: "Today's rate: {rate} €/CAD. Transport and customs are estimates.",
   priceH: "One price",
-  packs: [["Full import", "1,500 €", "Per car, VAT included. Checks, inspection, negotiation, papers and export. Transport and customs through the companies we work with."], ["Inspection only", "150 €", "Tester, test drive and photo report. Deducted from the 1,500 € if you go ahead."], ["At the dealership", "Extra", "Optional, with either one: a 200-point inspection at the brand's dealership. You pay what it charges."]],
+  packs: [["Full import", "{fee}", "Per car, VAT included. Checks, inspection, negotiation, papers and export. Transport and customs through the companies we work with."], ["Inspection only", "{insp}", "Tester, test drive and photo report. Deducted from the {fee} if you go ahead."], ["At the dealership", "Extra", "Optional, with either one: a 200-point inspection at the brand's dealership. You pay what it charges."]],
   priceNote: "Container, import taxes, transport and RAR are paid separately, at cost. See them in the calculator.",
   faqH: "Questions",
   faq: [
     ["How does it work, in short?", "Pick a car in our search engine or send us a listing from Québec. We tell you the full cost to Cluj, see the car in Montréal, you buy it in your name, and the companies we work with bring it to Cluj, cleared; we also help with the RAR approval."],
-    ["What does the 1,500 € fee cover?", "Everything we do: VIN, Carfax and RDPRM checks, the viewing with a diagnostic tester and test drive, the photo report, negotiation, purchase and export papers, organising transport and customs through the companies we work with, and help with the RAR approval in Cluj. It doesn't cover the costs we pass on (container, insurance, import taxes, transport, RAR); you pay those at cost."],
+    ["What does the {fee} fee cover?", "Everything we do: VIN, Carfax and RDPRM checks, the viewing with a diagnostic tester and test drive, the photo report, negotiation, purchase and export papers, organising transport and customs through the companies we work with, and help with the RAR approval in Cluj. It doesn't cover the costs we pass on (container, insurance, import taxes, transport, RAR); you pay those at cost."],
     ["What will it cost me in total?", "The car's price plus transport and import costs and our fee. The calculator above and each car's page show the estimated total to Cluj, line by line. The final offer uses the day's rates and prices."],
     ["Does the money go through you?", "No. The car is bought in your name and you pay the seller directly, by bank transfer. We only collect our fee."],
     ["What do you check on the car?", "Before the viewing: Carfax (accidents, mileage, owners) and RDPRM (Québec's register, so there's no loan or lien on it). At the viewing: we read the fault codes with a diagnostic tester, test-drive it and take photos. On request, the brand's dealership does a 200-point inspection, paid separately at its price."],
@@ -119,7 +117,7 @@ const en: L = {
 };
 const fr: L = {
   cars: "Véhicules à vendre",
-  gstInfo: "La TPS est la taxe de 5 % du Canada, ajoutée par le concessionnaire. Elle n'est pas payée si le véhicule est acheté par une entreprise.",
+  gstInfo: "Par une entreprise, pas de TPS de 5 % et la TVA à l'importation peut être évitée.",
   nav: [["#cum", "Comment ça marche"], ["#calculator", "Calculateur"], ["#preturi", "Prix"], ["#intrebari", "Questions"]],
   cta: "Contact",  h1: "Votre auto du Québec",
   proof: ["Inspection sur place avant l'achat", "Vous payez le vendeur directement", "Le coût total, pour chaque véhicule"],
@@ -127,7 +125,7 @@ const fr: L = {
   why: [
     ["Concessionnaires, pas enchères", "Des véhicules en stock chez des concessionnaires du Québec, avec historique. Pas de véhicules accidentés achetés sur photo chez Copart ou IAAI."],
     ["Quelqu'un à nous, sur place", "Notre partenaire à Montréal voit le véhicule, le vérifie avec un outil de diagnostic, fait un essai routier et des photos, et vous envoie le rapport avant que vous payiez. Sur demande, le concessionnaire de la marque peut faire une inspection en 200 points, en extra, au prix qu'il demande."],
-    ["Frais fixes, coûts visibles", "1 500 € TVA incluse pour la vérification et le courtage, quel que soit le prix du véhicule. Le transport, les taxes d'importation et la RAR sont indiqués à part pour chaque véhicule, avec l'historique de prix."],
+    ["Frais fixes, coûts visibles", "{fee} TVA incluse pour la vérification et le courtage, quel que soit le prix du véhicule. Le transport, les taxes d'importation et la RAR sont indiqués à part pour chaque véhicule, avec l'historique de prix."],
     ["Votre argent ne passe pas par nous", "Le véhicule est acheté à votre nom et vous payez le vendeur directement, par virement. Nous ne touchons que nos frais."],
     ["Suivez tout en ligne", "Vous avez un compte sur notre portail : les véhicules trouvés, le rapport d'inspection, Carfax, les documents et chaque étape."],
     ["Faits pour l'hiver", "Les véhicules du Québec sont faits pour des hivers rudes, souvent bien équipés et à traction intégrale. Le kilométrage est en km."],
@@ -142,17 +140,17 @@ const fr: L = {
     ["Homologation RAR", "Nous vous aidons avec l'homologation RAR, uniquement à Cluj. Vous immatriculez ensuite le véhicule vous-même."],
   ],
   calcH: "Ce que ça coûte, livré à Cluj", calcLead: "Le prix de l'annonce, en dollars canadiens :",
-  price: "Prix de l'annonce ($ CA)", seller: "Acheteur", dealer: "Particulier (avec TPS)", priv: "Entreprise (sans TPS)",
+  price: "Prix de l'annonce ($ CA)", seller: "Acheteur", dealer: "Particulier (avec TPS)", priv: "Entreprise (sans TPS ni TVA)",
   rows: ["Le véhicule", "TPS 5 % (concessionnaire)", "Fret maritime (indicatif)", "Assurance maritime 1,5 %", "Droits de douane 10 % (indicatif)", "TVA 21 %", "Douane et port (NL)", "Transport Pays-Bas → Cluj (indicatif)", "RAR (homologation)", "Frais Québec Auto (TVA incl.)"],
   total: "Total estimé, à Cluj",
   calcNote: "Taux du jour : {rate} €/$ CA. Transport et douane sont indicatifs.",
   priceH: "Un seul prix",
-  packs: [["Importation complète", "1 500 €", "Par véhicule, TVA incluse. Vérifications, inspection, négociation, documents et exportation. Transport et douane par les entreprises avec qui nous travaillons."], ["Inspection seule", "150 €", "Outil de diagnostic, essai routier et rapport photo. Déduit des 1 500 € si vous continuez."], ["Chez le concessionnaire", "Extra", "En option, avec l'une ou l'autre : inspection en 200 points chez le concessionnaire de la marque. Vous payez son prix."]],
+  packs: [["Importation complète", "{fee}", "Par véhicule, TVA incluse. Vérifications, inspection, négociation, documents et exportation. Transport et douane par les entreprises avec qui nous travaillons."], ["Inspection seule", "{insp}", "Outil de diagnostic, essai routier et rapport photo. Déduit des {fee} si vous continuez."], ["Chez le concessionnaire", "Extra", "En option, avec l'une ou l'autre : inspection en 200 points chez le concessionnaire de la marque. Vous payez son prix."]],
   priceNote: "Conteneur, taxes d'importation, transport et RAR se paient à part, au coût. Voir le calculateur.",
   faqH: "Questions",
   faq: [
     ["Comment ça marche, en bref ?", "Choisissez un véhicule dans notre moteur de recherche ou envoyez-nous une annonce du Québec. Nous vous donnons le coût total jusqu'à Cluj, voyons le véhicule à Montréal, vous l'achetez à votre nom, et les entreprises avec qui nous travaillons l'amènent à Cluj, dédouané ; nous vous aidons aussi pour l'homologation RAR."],
-    ["Que comprennent les frais de 1 500 € ?", "Tout ce que nous faisons : vérifications NIV, Carfax et RDPRM, visite avec outil de diagnostic et essai routier, rapport photo, négociation, documents d'achat et d'exportation, l'organisation du transport et de la douane par les entreprises avec qui nous travaillons, et l'aide pour l'homologation RAR à Cluj. Ils ne couvrent pas les coûts que nous refacturons (conteneur, assurance, taxes d'importation, transport, RAR) ; vous les payez au coût réel."],
+    ["Que comprennent les frais de {fee} ?", "Tout ce que nous faisons : vérifications NIV, Carfax et RDPRM, visite avec outil de diagnostic et essai routier, rapport photo, négociation, documents d'achat et d'exportation, l'organisation du transport et de la douane par les entreprises avec qui nous travaillons, et l'aide pour l'homologation RAR à Cluj. Ils ne couvrent pas les coûts que nous refacturons (conteneur, assurance, taxes d'importation, transport, RAR) ; vous les payez au coût réel."],
     ["Combien cela me coûte au total ?", "Le prix du véhicule, plus le transport, l'importation et nos frais. Le calculateur ci-dessus et la page de chaque véhicule montrent le total estimé jusqu'à Cluj, ligne par ligne. L'offre finale utilise les taux et les prix du jour."],
     ["L'argent passe-t-il par vous ?", "Non. Le véhicule est acheté à votre nom et vous payez le vendeur directement, par virement bancaire. Nous encaissons seulement nos frais."],
     ["Que vérifiez-vous sur le véhicule ?", "Avant la visite : Carfax (accidents, kilométrage, propriétaires) et RDPRM (le registre du Québec, pour qu'il n'y ait ni prêt ni hypothèque). À la visite : nous lisons les codes d'erreur avec un outil de diagnostic, faisons un essai routier et des photos. Sur demande, le concessionnaire de la marque fait une inspection en 200 points, payée à part, à son prix."],

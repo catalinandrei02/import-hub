@@ -65,5 +65,9 @@ export function carToListing(c: MarketCar): ListingData {
 }
 export const getCar = (u: string): Promise<MarketCar> => api(`/car?u=${encodeURIComponent(u)}`);
 /** The seller's description translated into the page language (Workers AI). */
-export const translateDesc = (u: string, lang: string): Promise<{ text: string }> => api(`/tr?u=${encodeURIComponent(u)}&lang=${lang}&v=4`);
-
+export const translateDesc = (u: string, lang: string, full = false): Promise<{ text: string }> => api(`/tr?u=${encodeURIComponent(u)}&lang=${lang}&v=4${full ? "&full=1" : ""}`);
+/** Reads a listing link into the importer's shape: AutoTrader.ca offers through our Worker; other sites aren't read. */
+export async function readUrl(url: string): Promise<ListingData | null> {
+  if (!/autotrader\.ca\/offers\//i.test(url) && !MOCK) return null;
+  try { return carToListing(await getCar(url)); } catch { return null; }
+}

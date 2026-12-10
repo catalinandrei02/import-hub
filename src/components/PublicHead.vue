@@ -2,11 +2,12 @@
 // Header of the car search and car pages: logo, cars + the landing sections (#/?s=<id>), language, hub/sign-in, offer.
 import { computed } from "vue";
 import { lang } from "../i18n";
+import { withPrices } from "../lib/site";
 import { LANDING } from "../i18n/landing";
 import { isAdmin } from "../data/store";
 import BrandLogo from "./BrandLogo.vue";
 import AccountMenu from "./AccountMenu.vue";
-const L = computed(() => LANDING[lang.value]);
+const L = computed(() => withPrices(LANDING[lang.value], lang.value));
 const member = isAdmin; // admins: the account button opens the hub directly, labelled "Admin"
 </script>
 

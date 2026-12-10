@@ -3,7 +3,9 @@
 // The family/partner hub stays behind the login at #/cars. Texts: src/i18n/landing.ts (RO/EN/FR).
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { lang } from "../i18n";
-import { FEE_EUR, LANDING, ROAD_CLUJ_EUR } from "../i18n/landing";
+import { LANDING } from "../i18n/landing";
+import { site, withPrices } from "../lib/site";
+import SiteContact from "../components/SiteContact.vue";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { isAdmin, submitLead } from "../data/store";
@@ -17,7 +19,7 @@ import { getRates } from "../lib/market";
 import { MARKET } from "../i18n/market";
 import { getModels } from "../lib/market";
 
-const L = computed(() => LANDING[lang.value]);
+const L = computed(() => withPrices(LANDING[lang.value], lang.value)); // {fee} / {insp} from the site settings
 const base = import.meta.env.BASE_URL;
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 // The other public pages link to a section here as #/?s=<id>.
@@ -28,12 +30,14 @@ watch(() => route.query.s, async s => { if (typeof s === "string" && s) { await 
 const price = ref("30000"), dealer = ref(true);
 const rates = ref({ ...DEF_COSTS }); // today's CAD/USD → EUR, falls back to the defaults
 getRates().then(r => { if (r) rates.value = { ...DEF_COSTS, ...r }; });
+const costs = computed(() => ({ ...rates.value, ...Object.fromEntries(Object.entries(site).filter(([k]) => k in DEF_COSTS)), cadEur: rates.value.cadEur, usdEur: rates.value.usdEur }) as typeof DEF_COSTS); // site settings + today's rates
 const eur = (n: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" : lang.value === "fr" ? "fr-FR" : "ro-RO", { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(n);
 const calc = computed(() => {
   const p = Number(String(price.value).replace(/[^\d.]/g, "")) || 0;
-  const r = landed(p, dealer.value, rates.value);
-  const vals = [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, ROAD_CLUJ_EUR, r.rar, FEE_EUR];
-  return { vals, total: r.total - r.road + ROAD_CLUJ_EUR + FEE_EUR };
+  const r = landed(p, dealer.value, costs.value);
+  const vals = [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, r.road, r.rar, site.feeEur];
+  if (!dealer.value) vals[5] = 0; // a company (VAT-registered) can avoid the import VAT too
+  return { vals, total: r.total + site.feeEur - (dealer.value ? 0 : r.vat) };
 });
 
 // Request form → leads/{autoId} (anyone may create one; only admins read them).
@@ -118,7 +122,7 @@ function find() {
       </div>
       <div>
         <table class="lp-table"><tbody>
-          <tr v-for="(r, i) in L.rows" :key="r" v-show="i !== 1 || dealer"><td>{{ r }}</td><td class="n">{{ eur(calc.vals[i]) }}</td></tr>
+          <tr v-for="(r, i) in L.rows" :key="r" v-show="(i !== 1 && i !== 5) || dealer"><td>{{ r }}</td><td class="n">{{ eur(calc.vals[i]) }}</td></tr>
           <tr class="tot"><td>{{ L.total }}</td><td class="n">{{ eur(calc.total) }}</td></tr>
         </tbody></table>
         <p class="note">{{ L.calcNote.replace("{rate}", rates.cadEur.toFixed(3).replace(".", lang === "en" ? "." : ",")) }}</p>
@@ -137,7 +141,7 @@ function find() {
     </div></section>
 
     <section id="oferta" class="lp-band lp-alt"><div class="lp-in lp-form-wrap">
-      <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p></div>
+      <div><h2>{{ L.formH }}</h2><p>{{ L.formLead }}</p><SiteContact /></div>
       <p v-if="sent" class="lp-sent" role="status" data-lead="sent">{{ L.sent }}</p>
       <form v-else class="lp-form" novalidate @submit.prevent="send">
         <label class="lp-field"><span>{{ L.f.name }}</span><input id="lp-name" v-model="f.name" autocomplete="name" maxlength="80"></label>

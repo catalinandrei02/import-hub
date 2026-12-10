@@ -2,6 +2,16 @@
 
 Guidelines for Claude Code when building and maintaining the Import Hub. Read `PROJECT_BRIEF.md` first: it holds all the domain knowledge (costs, legal steps, contacts, cars). This file says **what to build and how**.
 
+## 0. Current state (Dec 2026, read this first; older text below may describe removed parts)
+
+- **Admin panel** (`src/admin/`, rebuilt from scratch): `AdminShell.vue` (side menu: Requests `#/cereri` · Clients `#/clients/:id?` · Settings `#/admin`), `RequestsPage.vue` (site messages + team access requests), `ClientsPage.vue` (list + `ClientFile.vue`: client, stage, car fields saved on change, cost in Cluj, steps and documents as plain checklists, notes, Carfax), `SettingsPage.vue`, writes in `src/admin/data.ts`, texts `src/i18n/admin.ts`. The old hub views/components (CarsView, StepsView, DocsView, AdminView, CarDetail, CarDialog, AppHeader…) are deleted.
+- **Site settings** `config/site` (`src/lib/site.ts`): our prices (`feeEur`, `inspectEur`), calculator figures (ship, insurance, duty, VAT, Marlog, transport Netherlands → Cluj `roadEur`, RAR) and the public contact (phone, email, WhatsApp; `SiteContact.vue`). Anyone reads, admins write. Landing texts use `{fee}` / `{insp}` placeholders filled by `withPrices()`. `config/costs` is no longer used.
+- **No Chrome extension**: AutoTrader listings are read by the Worker (`readUrl()` in market.ts); other sites aren't read. The daily price check (`priceCheck.ts`) runs from the hub without it. No auto-search.
+- **Sign-in** is a dropdown in the public headers (`AccountMenu.vue`): customer accounts (saved cars, searches). Admins see "Admin" instead, which opens the hub. Hub routes send everyone else to `/` with the dropdown open (and an access request for signed-in non-members).
+- **Company purchase**: no GST and no import VAT in both calculators (individual vs company switch).
+- **Car page description**: AI summary by default; "original listing" is the seller's full text translated (Worker `/tr?full=1`).
+- **Search page** keeps every filter in the URL and restores the list and scroll on Back.
+
 ## 1. Goal
 
 A small web tool the family uses for every future car import from Québec to Romania:

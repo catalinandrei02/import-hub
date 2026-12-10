@@ -43,29 +43,6 @@ describe("VIN decoder (CLAUDE.md §5)", () => {
   it("rejects wrong length", () => expect(decodeVin("WA1")).toEqual({ err: "bad" }));
 });
 
-import { matchCars, siteLinks, splitModel } from "../../src/lib/search";
-
-describe("search", () => {
-  const q = { text: "Audi Q5", yearMin: 2021, yearMax: 2024, maxPrice: 28000, maxKm: 120000, center: "Laval", radiusKm: 100 };
-  it("splits make and model", () => expect(splitModel("Audi Q5 Technik")).toEqual({ make: "audi", model: "q5", rest: "Technik" }));
-  it("builds AutoTrader and Kijiji links with filters in the URL", () => {
-    const l = Object.fromEntries(siteLinks(q, ["autotrader", "kijiji"]).map(x => [x.id, x.url]));
-    expect(l.autotrader).toBe("https://www.autotrader.ca/cars/audi/q5/reg_qc/cit_laval/ot_used/pr_28000?modelyearfrom=2021&modelyearto=2024&kmto=120000&radius=100");
-    expect(l.kijiji).toBe("https://www.kijiji.ca/b-cars-trucks/quebec/audi-q5/k0c174l9001?price=__28000&caryear=2021__2024&carmileageinkms=__120000");
-  });
-  it("only lists the chosen sites", () => expect(siteLinks(q, ["kijiji"]).map(x => x.id)).toEqual(["kijiji"]));
-  it("matches saved cars by text and filters, never by unknown equipment", () => {
-    const cars = [
-      { _id: "a", title: "Audi Q5", year: 2021, price: 27000, km: 80000, cam: "", status: "watching", vin: "WA1FAAFY2M2004811" },
-      { _id: "b", title: "Audi Q5", year: 2023, price: 31000, km: 40000, status: "watching" },
-      { _id: "c", title: "Audi Q5", year: 2021, price: 25000, km: 90000, cam: "no", status: "watching" },
-      { _id: "d", title: "Audi Q5", year: 2022, price: 26000, km: 50000, status: "dropped" },
-    ] as any;
-    expect(matchCars(cars, { ...q, must360: true }).map(c => c._id)).toEqual(["a"]);
-    expect(matchCars(cars, { text: "technik" }).map(c => c._id)).toEqual(["a"]);
-  });
-});
-
 import { cleanNum, parseImport } from "../../src/lib/importer";
 
 describe("listing import", () => {
@@ -112,29 +89,6 @@ describe("PDF pieces", () => {
     expect(parts.length).toBe(3);
     expect(Math.max(...parts.map(p => p.length))).toBeLessThan(1_000_000);
     expect(parts.join("")).toBe(s);
-  });
-});
-
-import { skipReason, hitToCar } from "../../src/lib/priceCheck";
-import { DEF_SEARCH } from "../../src/lib/constants";
-describe("auto-search filters", () => {
-  const h = { id: "1", t: "2022 Audi Q5 45 TFSI quattro Technik", v: "WA1FAAFY0N2000001", p: 27500, k: 60000, d: 20, s: "Good Dealer", st: "dealer", l: "", o: ["Adaptive Cruise Control", "360 Camera"], i: "" };
-  const S = DEF_SEARCH as any;
-  it("keeps a matching car and says why others are skipped", () => {
-    expect(skipReason(h, S)).toBe("");
-    expect(skipReason({ ...h, t: "2019 Audi Q5 Technik" }, S)).toBe("year");
-    expect(skipReason({ ...h, p: 31000 }, S)).toBe("price");
-    expect(skipReason({ ...h, k: 150000 }, S)).toBe("km");
-    expect(skipReason({ ...h, t: "2022 Audi Q5 Progressiv", v: "WA1EAAFY0N2000001" }, S)).toBe("trim");
-    expect(skipReason({ ...h, o: ["Adaptive Cruise Control"] }, S)).toBe("cam");
-    expect(skipReason({ ...h, s: "VW Lauzon Blainville" }, S)).toBe("excluded");
-    expect(skipReason({ ...h, d: 150 }, S)).toBe("distance"); // km
-    expect(skipReason({ ...h, pr: "ON" }, S)).toBe("province"); expect(skipReason({ ...h, pr: "QC" }, S)).toBe("");
-    expect(skipReason({ ...h, o: [] }, S)).toBe(""); // no options listed: unknown, not excluded
-  });
-  it("turns a result into a watched car without inventing options", () => {
-    const c = hitToCar({ ...h, o: [] }, ["https://x.test/1.jpg"], "2026-11-16T10:00:00Z");
-    expect([c.title, c.year, c.trim, c.price, c.status, c.addedBy, c.acc, c.cam, (c.priceHistory as any[]).length]).toEqual(["Audi Q5", 2022, "Technik", 27500, "watching", "claude", "", "", 1]);
   });
 });
 

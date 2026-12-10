@@ -111,7 +111,6 @@ const open = (h: MarketHit) => router.push({ path: "/masina", query: { src: h.sr
       <form class="lp-find" role="search" @submit.prevent="run()">
         <label><span class="sr-only">{{ M.make }}</span><select id="mk-make" v-model="make"><option value="">{{ M.allMakes }}</option><optgroup :label="M.popular"><option v-for="m in TOP_MAKES" :key="m" :value="m">{{ m }}</option></optgroup><optgroup :label="M.allMakes"><option v-for="m in ALL_MAKES" :key="m" :value="m">{{ m }}</option></optgroup></select></label>
         <label><span class="sr-only">{{ M.model }}</span><select id="mk-model" v-model="model" :disabled="!make"><option value="">{{ M.allModels }}</option><option v-for="m in models" :key="m" :value="m">{{ m }}</option></select></label>
-        <span class="lp-area">📍 Montréal + 100 km</span>
         <button class="cta" type="submit" data-act="mk-go" :disabled="busy">{{ M.go }}</button>
       </form>
     </section>

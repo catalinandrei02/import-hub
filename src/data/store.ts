@@ -1,13 +1,13 @@
 // Shared app state: one subscription per query, opened once after sign-in; one write at a time per document.
-import { computed, reactive } from "vue";
+import { computed, reactive, watch } from "vue";
 import type { Backend, Connection, ErrCode, Unsub } from "./backend";
 import type { AccessRequest, Car, Contact, Member, PriceRun, Scan, SearchSettings, ViewDoc } from "./types";
 import { DEF_COSTS, DEF_SEARCH, type Costs } from "../lib/constants";
-import { numCosts } from "../lib/costs";
+import { watchSite, site } from "../lib/site";
 import { firebaseConfig } from "../firebase.config";
 import { getRates } from "../lib/market";
 
-// Exchange rates come every day from the ECB (our Worker); the rest of config/costs is set in Settings.
+// Costs for the client files = the site settings (config/site) + today's ECB rates from our Worker.
 let liveRates: { cadEur: number; usdEur: number } | null = null;
 getRates().then(r => { if (r) { liveRates = r; Object.assign(state.costs, r); } });
 
@@ -32,6 +32,8 @@ export const state = reactive({
   leads: [] as Record<string, any>[], // requests from the public page (admins only)
   request: "" as "" | "sending" | "sent" | "failed", // my access request, while I have no access
 });
+// The client files' costs follow the site settings (state.costs is defined above, so this runs after it).
+watch(() => ({ ...site }), s => { state.costs = { ...DEF_COSTS, ...Object.fromEntries(Object.entries(s).filter(([k]) => k in DEF_COSTS)), ...(liveRates || {}) } as Costs; }, { immediate: true });
 export const isAdmin = computed(() => state.auth === "ok" && state.me?.role === "admin");
 
 export const canWrite = computed(() => state.auth === "ok" && (state.data === "ok" || state.data === "stale"));
@@ -65,18 +67,9 @@ function subscribe(b: Backend) {
       state.cars = docs.map(d => ({ _id: d.id, ...d.data }) as Car);
       if (!cache) { state.carsLoaded = true; ready(); } else if (docs.length) state.carsLoaded = true;
     }, onErr),
-    b.watchCollection("contacts", (docs, cache) => {
-      state.contacts = docs.map(d => ({ _id: d.id, ...d.data }) as Contact);
-      if (!cache || docs.length) state.contactsLoaded = true;
-    }, onErr),
-    b.watchDoc("config/costs", d => { state.costs = { ...numCosts(d), ...(liveRates || {}) }; state.costsAt = (d?.updatedAt as string) || ""; }, onErr),
-    b.watchDoc("config/search", d => { state.search = { ...DEF_SEARCH, ...(d || {}) } as SearchSettings; }, onErr),
-    b.watchDoc("config/scan", d => { state.scan = d as Scan | null; }, onErr),
     b.watchDoc("config/prices", (d, cache) => { state.prices = d as PriceRun | null; if (!cache) state.pricesLoaded = true; }, () => { state.pricesLoaded = true; }),
     // My own member doc (role); admins then also watch members and access requests.
     b.watchDoc("members/" + state.user!.uid, d => { state.me = d as Member | null; watchAdmin(b); }, () => {}),
-    // View counts are extra: if the rules don't allow them yet, the rest of the site keeps working.
-    b.watchCollection("views", docs => { state.views = Object.fromEntries(docs.map(d => [d.id, d.data as ViewDoc])); state.viewsOn = true; }, () => { state.views = {}; state.viewsOn = false; }),
   );
 }
 
@@ -88,6 +81,7 @@ export async function connect() {
     if (!cfg) { state.auth = "none"; state.data = "off"; return; }
     conn = (await import("./firebase")).connectFirebase(cfg);
   }
+  watchSite(conn.backend); // site settings: public, read before and after sign-in
   conn.auth.onChange(u => {
     resetData();
     state.user = u;

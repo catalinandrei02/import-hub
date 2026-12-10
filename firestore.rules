@@ -62,6 +62,11 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isMember() && request.resource.data.keys().hasOnly(['total', 'byUser']);
     }
+    // Site settings (prices, calculator figures, public contact): anyone reads them, admins write them.
+    match /config/site {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.data.size() <= 30;
+    }
     match /config/{id} {
       allow read: if isMember();
       allow write: if isMember() && id in ['costs', 'search', 'prices'];

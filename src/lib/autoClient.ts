@@ -3,7 +3,7 @@
 // (photos, price, km, VIN, equipment, dealer), then marks the request handled. Requests without a car link stay in the list.
 import { watch } from "vue";
 import { COL, addDoc, admin, canWrite, isAdmin, state } from "../data/store";
-import { readWithExtension } from "./extension";
+import { readUrl } from "./market";
 import { findSaved, mergeExtras, parseImport } from "./importer";
 
 const AT = /https:\/\/www\.autotrader\.ca\/offers\/[A-Za-z0-9_.~+%-]{10,400}/i;
@@ -16,7 +16,7 @@ async function convert(l: Record<string, any>) {
   if (!url || busy.has(l._id) || state.cars.some(c => c.leadId === l._id)) return;
   busy.add(l._id);
   try {
-    const d = await readWithExtension(url);
+    const d = await readUrl(url);
     const p = d ? parseImport(JSON.stringify(d)) : null;
     if (!p) return; // the Worker didn't answer: try again next time the hub is opened
     const now = new Date().toISOString();

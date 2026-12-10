@@ -5,7 +5,9 @@ import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { fill, lang, t } from "../i18n";
 import { MARKET, tw } from "../i18n/market";
-import { FEE_EUR, LANDING, ROAD_CLUJ_EUR } from "../i18n/landing";
+import { LANDING } from "../i18n/landing";
+import { site, withPrices } from "../lib/site";
+import SiteContact from "../components/SiteContact.vue";
 import { DEF_COSTS } from "../lib/constants";
 import { landed } from "../lib/costs";
 import { carToListing, getCar, marketReady, translateDesc, type MarketCar, getRates } from "../lib/market";
@@ -43,11 +45,14 @@ const car = ref<MarketCar | null>(null), error = ref(false), loading = ref(true)
 
 const rates = ref({ ...DEF_COSTS }); // today's CAD/USD → EUR, falls back to the defaults
 getRates().then(r => { if (r) rates.value = { ...DEF_COSTS, ...r }; });
+const LT = computed(() => withPrices(LANDING[lang.value], lang.value));
+const costs = computed(() => ({ ...rates.value, ...Object.fromEntries(Object.entries(site).filter(([k]) => k in DEF_COSTS)), cadEur: rates.value.cadEur, usdEur: rates.value.usdEur }) as typeof DEF_COSTS); // site settings + today's rates
 const eur = (v: number) => new Intl.NumberFormat(lang.value === "en" ? "en-IE" : lang.value === "fr" ? "fr-FR" : "ro-RO", { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(v);
 const cost = computed(() => {
   if (!car.value?.p) return null;
-  const r = landed(car.value.p, dealer.value, rates.value);
-  return { vals: [r.car, r.gst, r.ship, r.ins, r.duty, r.vat, r.marlog, ROAD_CLUJ_EUR, r.rar, FEE_EUR], total: r.total - r.road + ROAD_CLUJ_EUR + FEE_EUR };
+  const r = landed(car.value.p, dealer.value, costs.value);
+  const co = !dealer.value; // a company pays no GST and (VAT-registered) can avoid the import VAT
+  return { vals: [r.car, r.gst, r.ship, r.ins, r.duty, co ? 0 : r.vat, r.marlog, r.road, r.rar, site.feeEur], total: r.total + site.feeEur - (co ? r.vat : 0) };
 });
 const specRows = computed(() => {
   const c = car.value; if (!c) return [] as [string, string][];
@@ -65,7 +70,14 @@ watch([car, lang], async ([c, l]) => {
   if (!c?.desc) return;
   try { const u = c.u; const r = await translateDesc(u, l); if (car.value?.u === u && lang.value === l) descTr.value = r.text; } catch { /* keep the original */ }
 }, { immediate: true });
-const descText = computed(() => (!showOrig.value && descTr.value) || car.value?.desc || "");
+// "Original listing" = the seller's whole text, translated into the page language (Worker /tr?full=1), not the raw French.
+const descFull = ref("");
+watch([showOrig, car, lang], async ([o, c, l]) => {
+  descFull.value = "";
+  if (!o || !c?.desc) return;
+  try { const u = c.u; const r = await translateDesc(u, l, true); if (car.value?.u === u && lang.value === l && showOrig.value) descFull.value = r.text; } catch { /* keep the raw text */ }
+});
+const descText = computed(() => (showOrig.value ? descFull.value || car.value?.desc : descTr.value || car.value?.desc) || "");
 const descShort = computed(() => descText.value.slice(0, 700));
 const SITE: Record<string, string> = { autotrader: "AutoTrader.ca" };
 
@@ -130,16 +142,16 @@ async function send() {
           <button v-if="!allEq && eqCount > 18" class="link" type="button" @click="allEq = true">{{ M.showMore }}</button></section>
 
         <section v-if="cost" class="mc-sec mc-cost"><h2>{{ M.costH }}</h2><p class="note">{{ M.costLead }}</p>
-          <label class="se-ck"><input v-model="dealer" type="checkbox"> {{ M.gst }}</label>
-          <p class="note">{{ LANDING[lang].gstInfo }} {{ LANDING[lang].calcNote.replace("{rate}", rates.cadEur.toFixed(3).replace(".", lang === "en" ? "." : ",")) }}</p>
-          <dl class="mc-costs"><div v-for="(v, i) in cost.vals" :key="i" :class="{ zero: !v }"><dt>{{ M.cost[i] }}</dt><dd>{{ eur(v) }}</dd></div>
+          <div class="seg" role="group"><button type="button" :aria-pressed="dealer" @click="dealer = true">{{ LT.dealer }}</button><button type="button" :aria-pressed="!dealer" @click="dealer = false">{{ LT.priv }}</button></div>
+          <p class="note">{{ LT.gstInfo }} {{ LT.calcNote.replace("{rate}", rates.cadEur.toFixed(3).replace(".", lang === "en" ? "." : ",")) }}</p>
+          <dl class="mc-costs"><div v-for="(v, i) in cost.vals" v-show="v || (i !== 1 && i !== 5)" :key="i" :class="{ zero: !v }"><dt>{{ M.cost[i] }}</dt><dd>{{ eur(v) }}</dd></div>
             <div class="tot"><dt>{{ M.total }}</dt><dd>{{ eur(cost.total) }}</dd></div></dl></section>
 
         <section v-if="car.desc" class="mc-sec"><h2>{{ M.desc }}</h2><p v-if="descTr" class="note">{{ M.descNote }} · <button class="link" type="button" @click="showOrig = !showOrig">{{ showOrig ? M.descTr : M.descOrig }}</button></p>
           <p class="mc-desc">{{ allDesc ? descText : descShort }}<template v-if="!allDesc && descText.length > 700">…</template></p>
           <button v-if="!allDesc && descText.length > 700" class="link" type="button" @click="allDesc = true">{{ M.showMore }}</button></section>
 
-        <section id="mc-contact" class="mc-sec mc-contact"><h2>{{ M.ctaH }}</h2><p>{{ M.ctaLead }}</p>
+        <section id="mc-contact" class="mc-sec mc-contact"><h2>{{ M.ctaH }}</h2><p>{{ M.ctaLead }}</p><SiteContact />
           <p v-if="sent" class="chip ok" role="status">{{ M.sent }}</p>
           <form v-else class="mc-form" novalidate @submit.prevent="send">
             <label class="lp-field"><span>{{ M.name }}</span><input id="mc-name" v-model="f.name" maxlength="80" autocomplete="name"></label>
